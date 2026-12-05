@@ -191,6 +191,25 @@
     body.theme-money-dark #chiScopePanel .text-amber-900 {
       color: #fcd34d !important;
     }
+    body.theme-money-dark #customDrillPanel {
+      background: rgba(99, 102, 241, 0.11) !important;
+      border-color: rgba(129, 140, 248, 0.28) !important;
+      border-radius: 16px !important;
+    }
+    body.theme-money-dark #customDrillPanel .text-indigo-900,
+    body.theme-money-dark #customDrillPanel .text-indigo-800 {
+      color: #c7d2fe !important;
+    }
+    body.theme-money-dark #customDrillPanel label.bg-white {
+      background: #242636 !important;
+      border-color: rgba(129, 140, 248, 0.4) !important;
+    }
+    body.theme-money-dark #customDrillPanel label.bg-indigo-50\/40 {
+      background: rgba(36, 38, 54, 0.55) !important;
+    }
+    body.theme-money-dark #customDrillPanel strong.text-slate-800 {
+      color: #f4f4f6 !important;
+    }
     body.theme-money-dark #chiScopePanel .border-amber-200\/80,
     body.theme-money-dark #promptDrawerBody,
     body.theme-money-dark #promptDrawerBody .border-slate-100 {
@@ -374,15 +393,15 @@
         <div>
           <h1 class="font-bold text-base sm:text-lg tracking-wide flex items-center gap-2 flex-wrap">
             試卷寶 AI・小學全科溫習工作坊
-            <span id="headerGradePill" class="text-xs bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 px-2.5 py-0.5 rounded-full font-medium">5 科 25 模組・v2.0.2</span>
+            <span id="headerGradePill" class="text-xs bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 px-2.5 py-0.5 rounded-full font-medium">🎓 小六專屬模式</span>
           </h1>
-          <p class="text-xs text-zinc-400">中・英・數・人文・科學全科溫習・普通話分段讀默・一鍵列印 A4</p>
+          <p class="text-xs text-zinc-400 hidden sm:block">中・英・數・人文・科學全科溫習・雙檔案獨立紀錄・自動錯題重溫</p>
         </div>
       </div>
 
-      <!-- Mode Switcher, Timer & Theme Toggle -->
+      <!-- Mode Switcher (Desktop; Mobile uses bottom dock to avoid duplicate buttons), Timer & Theme Toggle -->
       <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-        <div class="flex items-center bg-zinc-800/90 rounded-xl p-1 border border-white/10">
+        <div class="hidden lg:flex items-center bg-zinc-800/90 rounded-xl p-1 border border-white/10">
           <button id="tabInteractiveBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition">✍️ 互動做卷</button>
           <button id="tabPrintBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white transition">🖨️ 列印 / PDF</button>
           <button id="tabBlueprintBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white transition">🔍 結構分析</button>
@@ -422,7 +441,7 @@
             <span id="pendingReviewBadge" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black">0</span>
           </button>
           <button type="button" id="cloudSyncStatusPill" onclick="window.forceAppUpdate()" title="點擊即時檢查並強制套用最新雲端版本" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 font-bold transition">
-            ☁️ v2.0.2・更新
+            ☁️ v2.1.0・更新
           </button>
           <button type="button" id="pwaInstallBtn" onclick="window.triggerPwaInstall()" class="px-2.5 py-1 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-100 border border-indigo-400/40 font-bold transition flex items-center gap-1">
             <span>📲 安裝程式</span>
@@ -436,48 +455,21 @@
   <div id="workspaceGrid" class="max-w-7xl w-full mx-auto px-4 py-6 pb-24 lg:pb-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
     <!-- Left Control Sidebar (No Print) -->
-    <aside class="lg:col-span-4 space-y-5 no-print">
+    <aside class="lg:col-span-4 space-y-4 no-print">
 
-      <!-- Card 1: Upload Reference Paper -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-bold text-slate-800 flex items-center gap-2 text-base">
-            <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">1</span>
-            上傳參考試卷 (PDF / 圖片)
-          </h2>
-          <span id="blueprintStatusBadge" class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-medium">已載入 P3 / P6 期中模版</span>
-        </div>
-
-        <label for="fileUploadInput" id="dropZone" class="cursor-pointer border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-4 text-center block transition bg-slate-50/70 hover:bg-blue-50/40">
-          <input type="file" id="fileUploadInput" accept=".pdf,image/*,.json,.txt" class="hidden">
-          <div class="text-2xl mb-1">📄</div>
-          <div class="text-sm font-semibold text-slate-700">點擊或拖放考卷 PDF / 相片</div>
-          <div class="text-xs text-slate-500 mt-0.5">支援離線預覽考卷頁面，並自動識別年級生成新卷</div>
-        </label>
-
-        <!-- Uploaded Preview Strip -->
-        <div id="uploadPreviewBox" class="mt-3 hidden bg-slate-100 rounded-xl p-3 border border-slate-200">
-          <div class="flex items-center justify-between text-xs text-slate-600 mb-2">
-            <span id="uploadedFileName" class="font-semibold truncate max-w-[180px]">試卷.pdf</span>
-            <span id="uploadedPageInfo" class="text-blue-600 font-medium">已解析</span>
-          </div>
-          <div id="pdfCanvasContainer" class="max-h-48 overflow-y-auto rounded-lg border border-slate-300 bg-white flex flex-col items-center p-2 gap-2">
-            <img id="imgPreviewEl" alt="Uploaded exam preview" class="hidden max-w-full h-auto rounded">
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 2: Grade, Generator Parameters & Difficulty -->
+      <!-- Card 1 (Primary): Subject, Profile-Filtered Modules & Difficulty -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-        <h2 class="font-bold text-slate-800 flex items-center gap-2 text-base">
-          <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">2</span>
-          選擇年級、難度與出題參數
-        </h2>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-bold text-slate-800 flex items-center gap-2 text-base">
+            <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs flex items-center justify-center font-bold">1</span>
+            <span id="sidebarProfileCardTitle">選擇科目與練習模組</span>
+          </h2>
+          <span id="sidebarGradeTag" class="text-[11px] bg-indigo-500/15 text-indigo-400 border border-indigo-400/30 px-2 py-0.5 rounded-full font-bold">🎓 小六範圍</span>
+        </div>
 
-        <!-- Subject Tabs + Module Dropdown Menu -->
+        <!-- Subject Tabs + Profile-Filtered Module Dropdown -->
         <div class="space-y-2.5">
-          <label class="block text-xs font-bold text-slate-600">1. 選擇科目與練習模組</label>
-          <div class="grid grid-cols-5 gap-1.5">
+          <div id="subjectTabsGrid" class="grid grid-cols-5 gap-1.5">
             <button type="button" id="subjTabChi" onclick="window.setSubjectTab('chi', true)" class="py-2 px-1 rounded-xl border text-[11px] font-bold transition bg-blue-600 text-white border-blue-600 shadow-sm flex flex-col items-center justify-center gap-0.5 leading-tight">
               <span class="text-base leading-none">🀄</span><span>中文</span>
             </button>
@@ -621,25 +613,8 @@
               <option value="10">每類 10 題（全套特訓）</option>
             </select>
           </div>
-          <div class="grid grid-cols-2 gap-1.5 pt-1">
-            <button type="button" onclick="window.syncDrillSelection()" class="py-1.5 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">🎲 換一批新題</button>
-            <button type="button" onclick="window.exportCurrentDrillSchemaJson()" class="py-1.5 px-2.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-300 text-xs font-bold transition">📦 匯出 JSON</button>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1.5">試卷自訂抬頭（不顯示真實校名）</label>
-          <input type="text" id="schoolTitleInput" value="小學數學科模擬練習卷" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-blue-600 font-medium">
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">模擬主角名字</label>
-            <input type="text" id="protagonistInput" value="小文" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-blue-600">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">好朋友名字</label>
-            <input type="text" id="friendInput" value="小誠" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-blue-600">
+          <div class="flex justify-end pt-1">
+            <button type="button" onclick="window.exportCurrentDrillSchemaJson()" class="py-1 px-2.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-300 text-[11px] font-bold transition">📦 匯出本卷 JSON</button>
           </div>
         </div>
 
@@ -672,18 +647,67 @@
             </button>
           </div>
 
-          <button id="printPaperBtn" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition flex items-center justify-center gap-2">
-            <span>🖨️ 列印試卷 / 儲存為 A4 PDF</span>
-          </button>
+          <!-- Hidden print anchor preserved for compatibility; primary print lives cleanly in Top Bar & Mobile Dock -->
+          <button id="printPaperBtn" class="hidden" type="button">列印</button>
         </div>
+
+        <details class="pt-2 border-t border-slate-200/60">
+          <summary class="cursor-pointer text-xs font-bold text-slate-500 hover:text-indigo-400 select-none">⚙️ 自訂試卷抬頭與主角名（選填）</summary>
+          <div class="mt-2.5 space-y-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">試卷自訂抬頭（不顯示真實校名）</label>
+              <input type="text" id="schoolTitleInput" value="小學數學科模擬練習卷" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-blue-600 font-medium">
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">模擬主角名字</label>
+                <input type="text" id="protagonistInput" value="小文" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-blue-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">好朋友名字</label>
+                <input type="text" id="friendInput" value="小誠" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-blue-600">
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
 
-      <!-- Card 3: Ultra-Low-Token AI JSON Importer -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <!-- Card 2 (Collapsible): Upload Reference Paper -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <details>
+          <summary class="cursor-pointer list-none flex items-center justify-between text-left font-bold text-slate-800 text-sm">
+            <span class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">2</span>
+              上傳參考試卷 (PDF / 相片預覽)
+            </span>
+            <span id="blueprintStatusBadge" class="text-[11px] text-slate-400 font-medium">▼ 展開</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-100">
+            <label for="fileUploadInput" id="dropZone" class="cursor-pointer border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-4 text-center block transition bg-slate-50/70 hover:bg-blue-50/40">
+              <input type="file" id="fileUploadInput" accept=".pdf,image/*,.json,.txt" class="hidden">
+              <div class="text-2xl mb-1">📄</div>
+              <div class="text-sm font-semibold text-slate-700">點擊或拖放考卷 PDF / 相片</div>
+              <div class="text-xs text-slate-500 mt-0.5">支援離線預覽考卷頁面，並自動識別年級生成新卷</div>
+            </label>
+            <div id="uploadPreviewBox" class="mt-3 hidden bg-slate-100 rounded-xl p-3 border border-slate-200">
+              <div class="flex items-center justify-between text-xs text-slate-600 mb-2">
+                <span id="uploadedFileName" class="font-semibold truncate max-w-[180px]">試卷.pdf</span>
+                <span id="uploadedPageInfo" class="text-blue-600 font-medium">已解析</span>
+              </div>
+              <div id="pdfCanvasContainer" class="max-h-48 overflow-y-auto rounded-lg border border-slate-300 bg-white flex flex-col items-center p-2 gap-2">
+                <img id="imgPreviewEl" alt="Uploaded exam preview" class="hidden max-w-full h-auto rounded">
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Card 3 (Collapsible): Ultra-Low-Token AI JSON Importer -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
         <button id="togglePromptDrawerBtn" class="w-full flex items-center justify-between text-left font-bold text-slate-800 text-sm">
           <span class="flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs flex items-center justify-center font-bold">3</span>
-            AI 輕量級 JSON 新題匯入 (最慳 Token)
+            AI 手動 JSON 新題匯入 (進階)
           </span>
           <span id="drawerArrow" class="text-slate-400 text-xs">▼ 展開</span>
         </button>
@@ -4914,20 +4938,33 @@ window.renderCustomDrillPanel = function() {
     titleEl.textContent = isChi ? '🎯 中文科・自選題型專項組卷' : '🎯 數學科・自選題型專項組卷';
   }
 
-  // Grade selector buttons
+  // Profile-scoped grade options: P3 sees ONLY P3; P6 sees ONLY P6 & P5 revision (no P3!)
+  const activePid = window.getActiveProfileId ? window.getActiveProfileId() : 'p6';
+  const allowedGrades = activePid === 'p3' ? ['P3'] : ['P6', 'P5'];
+  let effectiveGrade = curGrade;
+  if (!allowedGrades.includes(effectiveGrade)) {
+    effectiveGrade = allowedGrades[0];
+    if (isChi) cfg.chiGrade = effectiveGrade; else cfg.mathGrade = effectiveGrade;
+    saveDrillConfig();
+  }
+
   const gradeBox = document.getElementById('drillGradeBtns');
   if (gradeBox) {
-    gradeBox.innerHTML = ['P3', 'P5', 'P6'].map(g => {
-      const label = g === 'P3' ? '小三 (P3)' : (g === 'P5' ? '小五 (P5)' : '小六 (P6)');
-      const active = curGrade === g;
+    gradeBox.className = allowedGrades.length === 1 ? 'grid grid-cols-1 gap-1.5' : 'grid grid-cols-2 gap-1.5';
+    gradeBox.innerHTML = allowedGrades.map(g => {
+      const label = g === 'P3' ? '🎒 小三程度 (P3 專屬)' : (g === 'P5' ? '📘 小五溫故 (P5)' : '🎓 小六主戰 (P6)');
+      const active = effectiveGrade === g;
       return `<button type="button" onclick="window.setDrillGrade('${g}')" class="px-2 py-1.5 rounded-lg text-xs font-bold border transition ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-indigo-200 hover:bg-indigo-50'}">${label}</button>`;
     }).join('');
   }
 
-  const catHeadingEl = document.getElementById('drillCatHeading');
-  if (catHeadingEl) catHeadingEl.textContent = `3. 自由勾選練習題目類型（共 ${allCats.length} 大分類）：`;
+  // Filter categories strictly to those applicable to effectiveGrade so P3 never sees P6-only topics
+  const visibleCats = allCats.filter(cat => !cat.grades || cat.grades.includes(effectiveGrade));
 
-  // Quick presets
+  const catHeadingEl = document.getElementById('drillCatHeading');
+  if (catHeadingEl) catHeadingEl.textContent = `3. 自由勾選練習題目類型（${effectiveGrade} 共 ${visibleCats.length} 大分類）：`;
+
+  // Quick presets filtered by profile grade
   const presetBox = document.getElementById('drillPresetBtns');
   if (presetBox) {
     const presets = isChi ? [
@@ -4935,31 +4972,32 @@ window.renderCustomDrillPanel = function() {
       { id: 'chi_rhetoric', label: '✨ 修辭＋說明＋拼音' },
       { id: 'chi_core', label: '📘 綜合精華' },
       { id: 'all', label: '✅ 全選' }
+    ] : (effectiveGrade === 'P3' ? [
+      { id: 'math_traps', label: '🔥 小三高頻陷阱' },
+      { id: 'all', label: '✅ 全選小三題型' }
     ] : [
       { id: 'math_pct_teacher', label: '💯 百分數特訓(老師卷)' },
       { id: 'math_vol_5day', label: '🧪 容量體積5天特訓' },
-      { id: 'math_frac_p5', label: '🍰 分數比較(P5專攻)' },
-      { id: 'math_traps', label: '🔥 全科高頻陷阱' },
+      { id: 'math_frac_p5', label: '🍰 分數比較(P5溫故)' },
+      { id: 'math_traps', label: '🔥 高小高頻陷阱' },
       { id: 'math_geo', label: '📐 圖形＋排水＋速率' },
       { id: 'all', label: '✅ 全選' }
-    ];
+    ]);
     presetBox.innerHTML = presets.map(p =>
       `<button type="button" onclick="window.applyDrillPreset('${p.id}')" class="px-2 py-1 rounded-md bg-white border border-indigo-200 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100 transition">${p.label}</button>`
     ).join('');
   }
 
-  // Category checkboxes
+  // Category checkboxes (grade-pure)
   const catBox = document.getElementById('drillCategoryList');
   if (catBox) {
-    catBox.innerHTML = allCats.map(cat => {
+    catBox.innerHTML = visibleCats.map(cat => {
       const checked = curCats.includes(cat.key);
-      const fit = cat.grades.includes(curGrade);
-      const gradeBadge = fit ? '' : `<span class="text-[10px] px-1 py-0.2 rounded bg-amber-100 text-amber-800 ml-1">高小進階</span>`;
       return `
         <label class="flex items-start gap-2 p-1.5 rounded-lg border cursor-pointer transition ${checked ? 'bg-white border-indigo-300 shadow-sm' : 'bg-indigo-50/40 border-transparent hover:bg-white/70'}">
           <input type="checkbox" class="drill-cat-cb mt-0.5 accent-indigo-600" value="${cat.key}" ${checked ? 'checked' : ''} onchange="window.syncDrillSelection()">
           <span class="text-xs leading-snug">
-            <strong class="text-slate-800">${cat.label}</strong>${gradeBadge}
+            <strong class="text-slate-800">${cat.label}</strong>
             <span class="block text-[10.5px] text-slate-500">${cat.desc}</span>
           </span>
         </label>`;
@@ -9112,34 +9150,40 @@ function generateChiUpperEvalPaper() {
     };
 
     function generateChiMandarinDictPaper() {
+      const isP3Profile = (window.getActiveProfileId && window.getActiveProfileId() === 'p3');
+      const defaultLines = isP3Profile ? MANDARIN_PRESETS.p3_l10 : MANDARIN_PRESETS.l9;
+      const passageBtnsHtml = isP3Profile
+        ? `<button type="button" onclick="window.mdLoadPreset('p3_l10')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-bold transition">🧠 小三第10課《奇妙的海底》背默</button>`
+        : `<button type="button" onclick="window.mdLoadPreset('l9')" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 text-xs font-bold transition">📖 小六第9課《雨中紅蓮》讀默</button>
+           <button type="button" onclick="window.mdLoadPreset('l13')" class="px-2.5 py-1.5 rounded-lg bg-white border border-purple-300 text-purple-800 hover:bg-purple-100 text-xs font-bold transition">🧠 小六第13課《「沙士」雜感》背默</button>
+           <button type="button" onclick="window.mdLoadPreset('p6_sentences')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 hover:bg-amber-100 text-xs font-bold transition">📝 小六識字加油站原文（全部17句）</button>`;
+      const vocabBtnsHtml = isP3Profile
+        ? `<button type="button" onclick="window.mdLoadPreset('p3_vocab15')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-bold transition">小三評估二 15 詞語</button>
+           <button type="button" onclick="window.mdLoadPreset('p3_pinyin10')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-bold transition">小三評估二 10 拼音詞</button>`
+        : `<button type="button" onclick="window.mdLoadPreset('vocab15')" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 text-xs font-bold transition">小六評估二 15 個詞語</button>
+           <button type="button" onclick="window.mdLoadPreset('pinyin4')" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 text-xs font-bold transition">小六 4 課拼音句子</button>`;
+      const bankOptHtml = isP3Profile
+        ? `<option value="p3" selected>小三中文（58詞・10課）</option>`
+        : `<option value="p6" selected>小六中文（50詞・10課）</option>`;
       const uiHtml = `
         <div class="space-y-4 no-print">
           <div class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 space-y-2.5">
             <div class="space-y-1.5">
-              <div class="text-xs font-bold text-indigo-900">📖 評估課文【讀默／背默】專區（統一從各評估模擬卷歸類至此）：</div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="window.mdLoadPreset('l9')" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 text-xs font-bold transition">📖 小六第9課《雨中紅蓮》讀默</button>
-                <button type="button" onclick="window.mdLoadPreset('l13')" class="px-2.5 py-1.5 rounded-lg bg-white border border-purple-300 text-purple-800 hover:bg-purple-100 text-xs font-bold transition">🧠 小六第13課《「沙士」雜感》背默</button>
-                <button type="button" onclick="window.mdLoadPreset('p3_l10')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-bold transition">🧠 小三第10課《奇妙的海底》背默</button>
-                <button type="button" onclick="window.mdLoadPreset('p6_sentences')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 hover:bg-amber-100 text-xs font-bold transition">📝 小六識字加油站原文（全部17句）</button>
-              </div>
+              <div class="text-xs font-bold text-indigo-900">📖 ${isP3Profile ? '小三' : '小六'}評估課文【讀默／背默】專區：</div>
+              <div class="flex flex-wrap gap-1.5">${passageBtnsHtml}</div>
             </div>
             <div class="pt-2 border-t border-indigo-200/80 space-y-1.5">
-              <div class="text-xs font-bold text-indigo-900">🎯 評估二詞語與拼音聽寫：</div>
+              <div class="text-xs font-bold text-indigo-900">🎯 ${isP3Profile ? '小三' : '小六'}評估二詞語與拼音聽寫：</div>
               <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="window.mdLoadPreset('vocab15')" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 text-xs font-bold transition">小六評估二 15 個詞語</button>
-                <button type="button" onclick="window.mdLoadPreset('pinyin4')" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 text-xs font-bold transition">小六 4 課拼音句子</button>
-                <button type="button" onclick="window.mdLoadPreset('p3_vocab15')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-bold transition">小三評估二 15 詞語</button>
-                <button type="button" onclick="window.mdLoadPreset('p3_pinyin10')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-bold transition">小三評估二 10 拼音詞</button>
+                ${vocabBtnsHtml}
                 <button type="button" onclick="window.mdLoadPreset('clear')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-bold transition">🗑️ 清空自訂</button>
               </div>
             </div>
             <div class="pt-2 border-t border-indigo-200/80 space-y-2">
-              <div class="text-xs font-bold text-indigo-900">📚 載入「識字加油站」日常默書範圍（小六／小三）：</div>
+              <div class="text-xs font-bold text-indigo-900">📚 載入「識字加油站」日常默書範圍（${isP3Profile ? '小三' : '小六'}）：</div>
               <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
                 <select id="mdBankGrade" onchange="window.mdUpdateBankLessons()" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-slate-800 font-bold">
-                  <option value="p6">小六中文（50詞・10課）</option>
-                  <option value="p3">小三中文（58詞・10課）</option>
+                  ${bankOptHtml}
                 </select>
                 <select id="mdBankScope" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-slate-800"></select>
                 <select id="mdBankMode" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-slate-800">
@@ -9150,7 +9194,7 @@ function generateChiUpperEvalPaper() {
                 <button type="button" onclick="window.mdLoadBankPreset()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">📥 載入日常默書</button>
               </div>
             </div>
-            <textarea id="mdInputArea" rows="5" oninput="window.mdRenderQueue()" placeholder="每行輸入一個詞語或句子（長句會自動分段讀出，亦可在句子中加入「/」手動分段）..." class="w-full p-3 rounded-lg border border-indigo-200 bg-white text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-400">${MANDARIN_PRESETS.l9.join('\n')}</textarea>
+            <textarea id="mdInputArea" rows="5" oninput="window.mdRenderQueue()" placeholder="每行輸入一個詞語或句子（長句會自動分段讀出，亦可在句子中加入「/」手動分段）..." class="w-full p-3 rounded-lg border border-indigo-200 bg-white text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-400">${defaultLines.join('\n')}</textarea>
           </div>
 
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -11796,41 +11840,47 @@ function generateChiUpperEvalPaper() {
 
     const SUBJECT_MODULES = {
       chi: [
-        { grade: 'chi_custom_drill', label: '🎯 中文科・自選題型專項練習（P3／P5／P6・10大分類）', desc: '自由勾選年級、10大分類題型（近義成語／短段主旨／排句／修辭／病句／四式拼音／閱讀）與難度分層' },
-        { grade: 'chi_p3_eval2', label: '🎯 小三中文評估二（12月16日範圍・100分）', desc: '15詞不供詞全考・單元三15成語全考・10詞拼音・10篇閱讀不重複（背默見普通話讀默）' },
-        { grade: 'chi_p6_eval2', label: '🎯 小六中文評估二（12月7日範圍・100分）', desc: '15詞不供詞全考・單元三15成語全考・4課拼音・10篇閱讀不重複（讀默背默見普通話讀默）' },
-        { grade: 'chi_p5_term2_exam', label: '📘 小五中文・下學期期考閱讀卷（108分・10大題型）', desc: '字詞運用・6詞不供詞・9成語全考・重組・造句・排句・拼音・綜合・雙閱讀各10篇不重複' },
-        { grade: 'chi_p6_term1_exam', label: '🏆 小六中文・上學期大考閱讀卷（110分・10大題型）', desc: '選詞/7詞不供詞・重組・排句・22字造句・9成語全考・拼音・歷史＋說明文雙閱讀各10篇不重複' },
-        { grade: 'chi_mandarin_dict', label: '🎙️ 普通話讀默／背默朗讀器（評估課文＋日常默書）', desc: '集中收錄小三／小六評估課文讀默背默、識字加油站金句及自訂詞句，可調語速與停頓' },
-        { grade: 'chi_p6', label: '🏮 小六中文・識字加油站（單元1–5・50詞全考）', desc: '自由勾選單元 1–5 全部詞語填充（不重複）與語文運用（讀默背默金句已歸類至普通話讀默）' },
-        { grade: 'chi_p3', label: '🀄 小三中文・識字加油站（單元1–5・58詞全考）', desc: '自由勾選單元 1–5 全部詞語填充（不重複）與課文金句' },
-        { grade: 'chi_upper_eval', label: '🏛️ 高小中文語文運用評估卷（91分）', desc: '18個範圍成語全考・排句成段・修辭・說明方法・10篇人物傳記閱讀不重複・拼音' },
-        { grade: 'chi_narrative', label: '📝 高小中文記敘文寫作工作坊（100分）', desc: '倒敘＋詳略大綱表・佳詞諺語・400格稿紙' },
-        { grade: 'chi_letter', label: '✉️ 中文實用文・書信寫作工作坊（30分）', desc: '5大情景輪播・格式自檢・附可列印稿紙' },
-        { grade: 'reading_hub', label: '📖 中英文閱讀理解專項訓練（P3／P6）', desc: '12篇原創故事輪播＋無限匯入／刪除自訂篇章' }
+        { grade: 'chi_custom_drill', profiles: ['p3', 'p6'], label: '🎯 中文科・自選題型專項練習（10大分類）', desc: '按所選學生年級自由勾選題型分類（近義成語／短段主旨／排句／修辭／病句／拼音／閱讀）與難度分層' },
+        { grade: 'chi_p3_eval2', profiles: ['p3'], label: '🎯 小三中文評估二（12月16日範圍・100分）', desc: '15詞不供詞全考・單元三15成語全考・10詞拼音・10篇閱讀不重複（背默見普通話讀默）' },
+        { grade: 'chi_p3', profiles: ['p3'], label: '🀄 小三中文・識字加油站（單元1–5・58詞全考）', desc: '自由勾選單元 1–5 全部詞語填充（不重複）與課文金句' },
+        { grade: 'chi_p6_eval2', profiles: ['p6'], label: '🎯 小六中文評估二（12月7日範圍・100分）', desc: '15詞不供詞全考・單元三15成語全考・4課拼音・10篇閱讀不重複（讀默背默見普通話讀默）' },
+        { grade: 'chi_p6_term1_exam', profiles: ['p6'], label: '🏆 小六中文・上學期大考閱讀卷（110分・10大題型）', desc: '選詞/7詞不供詞・重組・排句・22字造句・9成語全考・拼音・歷史＋說明文雙閱讀各10篇不重複' },
+        { grade: 'chi_p5_term2_exam', profiles: ['p6'], label: '📘 小五中文・下學期期考閱讀卷（溫故・108分）', desc: '字詞運用・6詞不供詞・9成語全考・重組・造句・排句・拼音・綜合・雙閱讀各10篇不重複' },
+        { grade: 'chi_p6', profiles: ['p6'], label: '🏮 小六中文・識字加油站（單元1–5・50詞全考）', desc: '自由勾選單元 1–5 全部詞語填充（不重複）與語文運用（讀默背默金句已歸類至普通話讀默）' },
+        { grade: 'chi_upper_eval', profiles: ['p6'], label: '🏛️ 高小中文語文運用評估卷（91分）', desc: '18個範圍成語全考・排句成段・修辭・說明方法・10篇人物傳記閱讀不重複・拼音' },
+        { grade: 'chi_mandarin_dict', profiles: ['p3', 'p6'], label: '🎙️ 普通話讀默／背默朗讀器（評估課文＋日常默書）', desc: '自動對應當前學生年級的評估課文讀默背默、識字加油站金句及自訂詞句，可調語速與停頓' },
+        { grade: 'chi_narrative', profiles: ['p6'], label: '📝 高小中文記敘文寫作工作坊（100分）', desc: '倒敘＋詳略大綱表・佳詞諺語・400格稿紙' },
+        { grade: 'chi_letter', profiles: ['p3', 'p6'], label: '✉️ 中文實用文・書信寫作工作坊（30分）', desc: '5大情景輪播・格式自檢・附可列印稿紙' },
+        { grade: 'reading_hub', profiles: ['p3', 'p6'], label: '📖 閱讀理解專項訓練（自動對應年級）', desc: '原創故事不重複輪播＋無限匯入／刪除自訂篇章' }
       ],
       eng: [
-        { grade: 'eng_p5_term2_exam', label: '📘 小五英文・下學期期考閱讀及運用卷（80分・A–I部）', desc: '時態・疑問詞・問路地圖・詞彙・不定代詞・改錯・間接引語・Space・10篇閱讀不重複' },
-        { grade: 'eng_p6_term1_exam', label: '🏆 小六英文・上學期大考全卷（100分・A–K部）', desc: '時態・used to・現在完成式・被動語態・介詞・改錯・詞彙・Reader・10篇閱讀不重複・寫作' },
-        { grade: 'eng_p6u3', label: '🔠 小六英文 Unit 3 實戰小測（50分）', desc: '語音默書・混合時態・詞彙・改錯・造句・10篇閱讀不重複' },
-        { grade: 'eng_p3u3', label: '🔤 小三英文 Unit 3 Quiz（50分）', desc: '頻率副詞・寵物詞彙・單位拼寫・時態・10篇閱讀不重複' },
-        { grade: 'reading_hub', label: '📖 中英文閱讀理解專項訓練（P3／P6）', desc: '12篇原創故事輪播＋無限匯入／刪除自訂篇章' }
+        { grade: 'eng_p3u3', profiles: ['p3'], label: '🔤 小三英文 Unit 3 Quiz（50分）', desc: '頻率副詞・寵物詞彙・單位拼寫・時態・10篇閱讀不重複' },
+        { grade: 'eng_p6_term1_exam', profiles: ['p6'], label: '🏆 小六英文・上學期大考全卷（100分・A–K部）', desc: '時態・used to・現在完成式・被動語態・介詞・改錯・詞彙・Reader・10篇閱讀不重複・寫作' },
+        { grade: 'eng_p6u3', profiles: ['p6'], label: '🔠 小六英文 Unit 3 實戰小測（50分）', desc: '語音默書・混合時態・詞彙・改錯・造句・10篇閱讀不重複' },
+        { grade: 'eng_p5_term2_exam', profiles: ['p6'], label: '📘 小五英文・下學期期考閱讀及運用卷（溫故・80分）', desc: '時態・疑問詞・問路地圖・詞彙・不定代詞・改錯・間接引語・Space・10篇閱讀不重複' },
+        { grade: 'reading_hub', profiles: ['p3', 'p6'], label: '📖 英文閱讀理解專項訓練（自動對應年級）', desc: '原創故事不重複輪播＋無限匯入／刪除自訂篇章' }
       ],
       math: [
-        { grade: 'math_custom_drill', label: '🎯 數學科・自選題型專項練習（P3／P5／P6・12大分類・含老師特訓）', desc: '自由勾選12大分類：百分數14陷阱、容量體積5天特訓、P5分數比較、量尺鐘面、平均數、複合圓、排水法與行程圖' },
-        { grade: 'p6b', label: '📙 小六數學・下期單元（28題）', desc: '角和度・圓形圖・時間・速率・行程圖' },
-        { grade: 'p6', label: '📗 小六數學・期中範圍（45題）', desc: '小數・平均數・圓周面積・百分率・體積' },
-        { grade: 'p3', label: '📘 小三數學・上學期期中（43題）', desc: '五位數・乘法・長度・時間推算' }
+        { grade: 'math_custom_drill', profiles: ['p3', 'p6'], label: '🎯 數學科・自選題型專項練習（按年級分類）', desc: '按所選學生年級自由勾選數學專項（小三：位值／量尺／鐘面；小六：百分數14陷阱／容量體積5天特訓／平均數／圓／排水法／速率）' },
+        { grade: 'p3', profiles: ['p3'], label: '📘 小三數學・上學期期中（43題）', desc: '五位數・乘法・長度・時間推算' },
+        { grade: 'p6b', profiles: ['p6'], label: '📙 小六數學・下期單元（28題）', desc: '角和度・圓形圖・時間・速率・行程圖' },
+        { grade: 'p6', profiles: ['p6'], label: '📗 小六數學・期中範圍（45題）', desc: '小數・平均數・圓周面積・百分率・體積' }
       ],
       hum: [
-        { grade: 'hum_p5_term2_exam', label: '🏛️ 小五綜合人文科・下學期期考模擬卷（60分）', desc: '中國朝代・秦代歷史・電子消費・家庭理財・立法會及政府架構・香港出口・國安新聞' },
-        { grade: 'hum_p6_exam', label: '🌍 小六綜合人文科・期考模擬卷（60分）', desc: '中國地理・人口金字塔・世界人口・詞彙選填・不公平貿易・貧富新聞・國家發展對比' },
-        { grade: 'hum_p3_eval2', label: '💰 小三綜合人文科・單元二口頭匯報（10分）', desc: '如何善用金錢（購物比較表＋4個理由＋說話表達自評・3大情境輪播）' }
+        { grade: 'hum_p3_eval2', profiles: ['p3'], label: '💰 小三綜合人文科・單元二口頭匯報（10分）', desc: '如何善用金錢（購物比較表＋4個理由＋說話表達自評・3大情境輪播）' },
+        { grade: 'hum_p6_exam', profiles: ['p6'], label: '🌍 小六綜合人文科・期考模擬卷（60分）', desc: '中國地理・人口金字塔・世界人口・詞彙選填・不公平貿易・貧富新聞・國家發展對比' },
+        { grade: 'hum_p5_term2_exam', profiles: ['p6'], label: '🏛️ 小五綜合人文科・下學期期考模擬卷（溫故・60分）', desc: '中國朝代・秦代歷史・電子消費・家庭理財・立法會及政府架構・香港出口・國安新聞' }
       ],
       sci: [
-        { grade: 'sci_p5_term2_exam', label: '🌱 P.5 Science 下學期期考模擬卷（30分・25分鐘）', desc: '植物花朵結構・動物生命週期・棲息地與食物鏈・植物分類・環境污染 (附SVG圖解)' },
-        { grade: 'sci_p6_exam', label: '🔬 P.6 Science 期考模擬卷（30分・25分鐘）', desc: 'Simple Machines・Inertia (MTR)・Levers・Inclined Plane・Gears・Pulleys (附SVG圖解)' }
+        { grade: 'sci_p6_exam', profiles: ['p6'], label: '🔬 P.6 Science 期考模擬卷（30分・25分鐘）', desc: 'Simple Machines・Inertia (MTR)・Levers・Inclined Plane・Gears・Pulleys (附SVG圖解)' },
+        { grade: 'sci_p5_term2_exam', profiles: ['p6'], label: '🌱 P.5 Science 下學期期考模擬卷（溫故・30分）', desc: '植物花朵結構・動物生命週期・棲息地與食物鏈・植物分類・環境污染 (附SVG圖解)' }
       ]
+    };
+
+    window.getProfileFilteredModules = function(subj) {
+      const pid = window.getActiveProfileId ? window.getActiveProfileId() : 'p6';
+      const raw = SUBJECT_MODULES[subj] || SUBJECT_MODULES.chi;
+      return raw.filter(it => !it.profiles || it.profiles.includes(pid));
     };
 
     window._activeSubjectTab = 'chi';
@@ -11839,41 +11889,72 @@ function generateChiUpperEvalPaper() {
       if (grade === 'eng_p5_term2_exam' || grade === 'eng_p6_term1_exam' || grade === 'eng_p6u3' || grade === 'eng_p3u3') return 'eng';
       if (grade === 'sci_p5_term2_exam' || grade === 'sci_p6_exam') return 'sci';
       if (grade === 'hum_p3_eval2' || grade === 'hum_p5_term2_exam' || grade === 'hum_p6_exam') return 'hum';
-      if (grade === 'p6b' || grade === 'p6' || grade === 'p3') return 'math';
+      if (grade === 'math_custom_drill' || grade === 'p6b' || grade === 'p6' || grade === 'p3') return 'math';
       if (grade === 'reading_hub' && window._activeSubjectTab === 'eng') return 'eng';
       return 'chi';
     };
 
     window.syncSubjectMenu = function(grade) {
+      const pid = window.getActiveProfileId ? window.getActiveProfileId() : 'p6';
       const subj = window.detectSubjectForGrade(grade);
       window._activeSubjectTab = subj;
-      const tabActive = 'py-2 px-2 rounded-xl border text-xs font-bold transition bg-blue-600 text-white border-blue-600 shadow-sm';
-      const tabInactive = 'py-2 px-2 rounded-xl border text-xs font-bold transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+
+      // Hide Science tab cleanly under P3 profile (Science is P5/P6 only)
+      const tabsGrid = document.getElementById('subjectTabsGrid');
+      const tSci = document.getElementById('subjTabSci');
+      if (tSci) tSci.classList.toggle('hidden', pid === 'p3');
+      if (tabsGrid) tabsGrid.className = pid === 'p3' ? 'grid grid-cols-4 gap-1.5' : 'grid grid-cols-5 gap-1.5';
+
+      const tabActive = 'py-2 px-1 rounded-xl border text-[11px] font-bold transition bg-blue-600 text-white border-blue-600 shadow-sm flex flex-col items-center justify-center gap-0.5 leading-tight';
+      const tabInactive = 'py-2 px-1 rounded-xl border text-[11px] font-bold transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 flex flex-col items-center justify-center gap-0.5 leading-tight';
       const tChi = document.getElementById('subjTabChi');
       const tEng = document.getElementById('subjTabEng');
       const tMath = document.getElementById('subjTabMath');
+      const tHum = document.getElementById('subjTabHum');
       if (tChi) tChi.className = subj === 'chi' ? tabActive : tabInactive;
       if (tEng) tEng.className = subj === 'eng' ? tabActive : tabInactive;
       if (tMath) tMath.className = subj === 'math' ? tabActive : tabInactive;
-      const tHum = document.getElementById('subjTabHum');
       if (tHum) tHum.className = subj === 'hum' ? tabActive : tabInactive;
-      const tSci = document.getElementById('subjTabSci');
-      if (tSci) tSci.className = subj === 'sci' ? tabActive : tabInactive;
+      if (tSci && pid !== 'p3') tSci.className = subj === 'sci' ? tabActive : tabInactive;
 
       const sel = document.getElementById('moduleSelectMenu');
       const hint = document.getElementById('moduleDescHint');
-      const items = SUBJECT_MODULES[subj] || SUBJECT_MODULES.chi;
+      const items = window.getProfileFilteredModules(subj);
       if (sel) {
         sel.innerHTML = items.map(it => `<option value="${it.grade}" ${it.grade === grade ? 'selected' : ''}>${it.label}</option>`).join('');
         const matched = items.find(it => it.grade === grade) || items[0];
         if (hint && matched) hint.textContent = matched.desc;
       }
+
+      // Filter Reading Hub track buttons strictly by active profile
+      const rP3C = document.getElementById('rTrackP3Chi');
+      const rP3E = document.getElementById('rTrackP3Eng');
+      const rP6C = document.getElementById('rTrackP6Chi');
+      const rP6E = document.getElementById('rTrackP6Eng');
+      if (rP3C) rP3C.classList.toggle('hidden', pid !== 'p3');
+      if (rP3E) rP3E.classList.toggle('hidden', pid !== 'p3');
+      if (rP6C) rP6C.classList.toggle('hidden', pid !== 'p6');
+      if (rP6E) rP6E.classList.toggle('hidden', pid !== 'p6');
+
+      // Filter Blueprint Analysis buttons strictly by active profile
+      ['bpShowP3Btn', 'bpShowP3EngBtn', 'bpShowP3ChiBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', pid !== 'p3');
+      });
+      ['bpShowP6Btn', 'bpShowP6BBtn', 'bpShowP6EngBtn', 'bpShowP6ChiBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', pid !== 'p6');
+      });
     };
 
     window.setSubjectTab = function(subj, autoSelectFirst = true) {
       window._activeSubjectTab = subj;
-      const items = SUBJECT_MODULES[subj] || SUBJECT_MODULES.chi;
+      const items = window.getProfileFilteredModules(subj);
       if (autoSelectFirst && items.length) {
+        if (subj === 'eng' && items.some(it => it.grade === 'reading_hub') && appState.grade === 'reading_hub') {
+          const pid = window.getActiveProfileId ? window.getActiveProfileId() : 'p6';
+          appState.readingTrack = pid === 'p3' ? 'p3_eng' : 'p6_eng';
+        }
         const target = items.some(it => it.grade === appState.grade) ? appState.grade : items[0].grade;
         setGrade(target, true);
       } else {
@@ -12576,6 +12657,16 @@ function generateChiUpperEvalPaper() {
         return { st, profile: st.profiles[st.active] };
       }
 
+      let _profilesBooted = false;
+
+      function isModuleAllowedForProfile(grade, pid) {
+        if (!grade || grade === 'mistake_drill') return true;
+        const all = Object.values(SUBJECT_MODULES).flat();
+        const found = all.find(m => m.grade === grade);
+        if (!found) return false;
+        return !found.profiles || found.profiles.includes(pid);
+      }
+
       function refreshProfileHeaderUI() {
         const { st, profile } = getCurrentProfile();
         const btnP3 = document.getElementById('profileBtnP3');
@@ -12585,13 +12676,19 @@ function generateChiUpperEvalPaper() {
         if (btnP3) btnP3.className = st.active === 'p3' ? activeCls : inactiveCls;
         if (btnP6) btnP6.className = st.active === 'p6' ? activeCls : inactiveCls;
 
+        const headerPill = document.getElementById('headerGradePill');
+        if (headerPill) headerPill.textContent = st.active === 'p3' ? '🎒 小三專屬模式' : '🎓 小六專屬模式';
+        const sideTag = document.getElementById('sidebarGradeTag');
+        if (sideTag) sideTag.textContent = st.active === 'p3' ? '🎒 只顯示小三範圍' : '🎓 只顯示小六範圍';
+
         const badge = document.getElementById('mistakeCountBadge');
         if (badge) badge.textContent = String((profile.mistakes || []).length);
       }
 
       window.rememberProfileGrade = function(grade) {
-        if (!grade || grade === 'mistake_drill') return;
+        if (!_profilesBooted || !grade || grade === 'mistake_drill') return;
         const { st, profile } = getCurrentProfile();
+        if (!isModuleAllowedForProfile(grade, st.active)) return;
         profile.lastGrade = grade;
         profile.difficulty = appState.difficulty || profile.difficulty;
         saveProfilesState(st);
@@ -12623,7 +12720,15 @@ function generateChiUpperEvalPaper() {
         });
 
         refreshProfileHeaderUI();
-        const targetGrade = next.lastGrade || 'chi_custom_drill';
+        let targetGrade = next.lastGrade || 'chi_custom_drill';
+        if (!isModuleAllowedForProfile(targetGrade, pid)) targetGrade = 'chi_custom_drill';
+        // Sync active reading track button styling
+        document.querySelectorAll('.rtrack-btn').forEach(b => {
+          const isAct = b.getAttribute('data-track') === appState.readingTrack;
+          b.className = isAct
+            ? 'rtrack-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition'
+            : 'rtrack-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-100 transition';
+        });
         setGrade(targetGrade, false);
         const sb = document.getElementById('scoreSummaryBanner');
         if (sb) sb.classList.add('hidden');
@@ -13293,7 +13398,7 @@ function generateChiUpperEvalPaper() {
         }
       };
 
-      const APP_BUILD_VERSION = '2.0.2';
+      const APP_BUILD_VERSION = '2.1.0';
 
       window.forceAppUpdate = async function() {
         showToast('正在檢查並更新至最新版本…', '🔄');
@@ -13348,9 +13453,10 @@ function generateChiUpperEvalPaper() {
         const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
         if (isStandalone) {
           const btn = document.getElementById('pwaInstallBtn');
-          if (btn) btn.innerHTML = '<span>✅ App 運行中</span>';
+          if (btn) btn.classList.add('hidden');
         }
         const { st } = getCurrentProfile();
+        _profilesBooted = true;
         refreshProfileHeaderUI();
         // Restore active profile state smoothly without redundant toast
         window.switchStudentProfile(st.active, true);

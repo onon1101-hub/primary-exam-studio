@@ -1,4 +1,4 @@
-const CACHE_NAME = 'primary-exam-studio-v2-0-2';
+const CACHE_NAME = 'primary-exam-studio-v2-1-0';
 const CORE_ASSETS = [
   './',
   './index.html',
