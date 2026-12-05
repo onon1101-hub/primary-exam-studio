@@ -11,7 +11,7 @@ on:
         required: false
         default: "6"
       grade:
-        description: "Target grade filter (ALL / P3 / P5 / P6)"
+        description: "Target grade filter (ALL / P3 / P4 / P5 / P6)"
         required: false
         default: "ALL"
 

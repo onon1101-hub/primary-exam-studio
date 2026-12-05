@@ -426,8 +426,10 @@
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-zinc-400 font-semibold hidden sm:inline">👨‍👩‍👧 學生檔案：</span>
           <div class="inline-flex items-center bg-zinc-800/90 rounded-xl p-0.5 border border-white/10">
-            <button type="button" id="profileBtnP3" onclick="window.switchStudentProfile('p3')" class="px-2.5 py-1 rounded-lg font-bold transition text-zinc-300 hover:text-white">🎒 小三檔案</button>
-            <button type="button" id="profileBtnP6" onclick="window.switchStudentProfile('p6')" class="px-2.5 py-1 rounded-lg font-bold transition bg-indigo-600 text-white shadow-sm">🎓 小六檔案</button>
+            <button type="button" id="profileBtnP3" onclick="window.switchStudentProfile('p3')" class="px-2 sm:px-2.5 py-1 rounded-lg font-bold transition text-zinc-300 hover:text-white">🎒 小三</button>
+            <button type="button" id="profileBtnP4" onclick="window.switchStudentProfile('p4')" class="px-2 sm:px-2.5 py-1 rounded-lg font-bold transition text-zinc-300 hover:text-white">📗 小四</button>
+            <button type="button" id="profileBtnP5" onclick="window.switchStudentProfile('p5')" class="px-2 sm:px-2.5 py-1 rounded-lg font-bold transition text-zinc-300 hover:text-white">📘 小五</button>
+            <button type="button" id="profileBtnP6" onclick="window.switchStudentProfile('p6')" class="px-2 sm:px-2.5 py-1 rounded-lg font-bold transition bg-indigo-600 text-white shadow-sm">🎓 小六</button>
           </div>
           <button type="button" id="openMistakeBookBtn" onclick="window.openMistakeBookModal()" class="px-2.5 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/30 font-bold transition flex items-center gap-1.5">
             <span>📕 錯題本與進度</span>
@@ -441,7 +443,7 @@
             <span id="pendingReviewBadge" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black">0</span>
           </button>
           <button type="button" id="cloudSyncStatusPill" onclick="window.forceAppUpdate()" title="點擊即時檢查並強制套用最新雲端版本" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 font-bold transition">
-            ☁️ v2.1.0・更新
+            ☁️ v2.2.0・更新
           </button>
           <button type="button" id="pwaInstallBtn" onclick="window.triggerPwaInstall()" class="px-2.5 py-1 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-100 border border-indigo-400/40 font-bold transition flex items-center gap-1">
             <span>📲 安裝程式</span>
@@ -546,8 +548,12 @@
           </div>
           <div class="grid grid-cols-2 gap-1.5">
             <button type="button" id="rTrackP3Chi" data-track="p3_chi" class="rtrack-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-100 transition">📕 小三中文</button>
-            <button type="button" id="rTrackP6Chi" data-track="p6_chi" class="rtrack-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition">📗 小六中文</button>
             <button type="button" id="rTrackP3Eng" data-track="p3_eng" class="rtrack-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-100 transition">📘 小三英文</button>
+            <button type="button" id="rTrackP4Chi" data-track="p4_chi" class="rtrack-btn hidden px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-100 transition">📗 小四中文</button>
+            <button type="button" id="rTrackP4Eng" data-track="p4_eng" class="rtrack-btn hidden px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-100 transition">📘 小四英文</button>
+            <button type="button" id="rTrackP5Chi" data-track="p5_chi" class="rtrack-btn hidden px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-100 transition">📘 小五中文</button>
+            <button type="button" id="rTrackP5Eng" data-track="p5_eng" class="rtrack-btn hidden px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-100 transition">📙 小五英文</button>
+            <button type="button" id="rTrackP6Chi" data-track="p6_chi" class="rtrack-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition">📗 小六中文</button>
             <button type="button" id="rTrackP6Eng" data-track="p6_eng" class="rtrack-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-100 transition">📙 小六英文</button>
           </div>
           <button type="button" id="nextStoryBtn" class="w-full py-2 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
@@ -864,7 +870,7 @@
       narrativeIdx: 0,
       readingTrack: 'p6_chi',
       customTitleEdited: false,
-      readingIdx: { p3_chi: 0, p6_chi: 0, p3_eng: 0, p6_eng: 0 },
+      readingIdx: { p3_chi: 0, p4_chi: 0, p5_chi: 0, p6_chi: 0, p3_eng: 0, p4_eng: 0, p5_eng: 0, p6_eng: 0 },
       chiUnits: [1, 2, 3, 4, 5],
       drillConfig: null,
       chiShowWordBank: false,
@@ -887,7 +893,7 @@
         const raw = localStorage.getItem('exam_studio_profiles_v2');
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && (parsed.active === 'p3' || parsed.active === 'p6')) return parsed.active;
+          if (parsed && ['p3', 'p4', 'p5', 'p6'].includes(parsed.active)) return parsed.active;
         }
       } catch (_) {}
       return 'p6';
@@ -2051,16 +2057,16 @@ window.pickClozeSentence = function(word, origSentence, blankStyle = '[[0]]') {
 
 
 const CHI_DRILL_CATEGORIES = [
-  { key: 'vocab_cloze', label: '語境詞語填充', desc: '課文核心詞語語境運用（不供詞／按難度給提示）', grades: ['P3', 'P5', 'P6'], defaultMarks: 2 },
-  { key: 'idiom_diff', label: '近義成語辨析', desc: '高混淆度成語語境區分與褒貶辨析', grades: ['P3', 'P5', 'P6'], defaultMarks: 2 },
-  { key: 'synonym_choice', label: '近義詞與詞性辨析', desc: '四選一精準動詞／形容詞語境配搭', grades: ['P3', 'P5', 'P6'], defaultMarks: 3 },
-  { key: 'main_idea', label: '短段寓理與轉折主旨', desc: '正反論述、借物喻理與審題提煉主旨', grades: ['P3', 'P5', 'P6'], defaultMarks: 3 },
-  { key: 'sentence_order', label: '排句成段推理', desc: '時間軸、因果轉折與總分總邏輯排序', grades: ['P3', 'P5', 'P6'], defaultMarks: 3 },
-  { key: 'rhetoric', label: '修辭手法與表達效果', desc: '明暗喻、擬人、誇張、反問及雙重修辭', grades: ['P3', 'P5', 'P6'], defaultMarks: 3 },
-  { key: 'expository', label: '說明方法與標點運用', desc: '列數字、作比較、打比方與分號破折號', grades: ['P3', 'P5', 'P6'], defaultMarks: 2 },
-  { key: 'connective_grammar', label: '關聯詞・句式・改病句', desc: '八大關聯詞、成分殘缺與前後矛盾診斷', grades: ['P3', 'P5', 'P6'], defaultMarks: 3 },
-  { key: 'pinyin_mix', label: '漢語拼音四式混合', desc: '補聲母、補韻母、寫全拼、看拼音寫詞語', grades: ['P3', 'P5', 'P6'], defaultMarks: 2 },
-  { key: 'reading_deep', label: '分級閱讀理解專項', desc: '按年級不重複抽取校準篇幅短文＋評分要點', grades: ['P3', 'P5', 'P6'], defaultMarks: 12, isReading: true }
+  { key: 'vocab_cloze', label: '語境詞語填充', desc: '課文核心詞語語境運用（不供詞／按難度給提示）', grades: ['P3', 'P4', 'P5', 'P6'], defaultMarks: 2 },
+  { key: 'idiom_diff', label: '近義成語辨析', desc: '高混淆度成語語境區分與褒貶辨析', grades: ['P3', 'P4', 'P5', 'P6'], defaultMarks: 2 },
+  { key: 'synonym_choice', label: '近義詞與詞性辨析', desc: '四選一精準動詞／形容詞語境配搭', grades: ['P3', 'P4', 'P5', 'P6'], defaultMarks: 3 },
+  { key: 'main_idea', label: '短段寓理與轉折主旨', desc: '正反論述、借物喻理與審題提煉主旨', grades: ['P3', 'P4', 'P5', 'P6'], defaultMarks: 3 },
+  { key: 'sentence_order', label: '排句成段推理', desc: '時間軸、因果轉折與總分總邏輯排序', grades: ['P3', 'P4', 'P5', 'P6'], defaultMarks: 3 },
+  { key: 'rhetoric', label: '修辭手法與表達效果', desc: '明暗喻、擬人、誇張、反問及雙重修辭', grades: ['P3', 'P4', 'P5', 'P6'], defaultMarks: 3 },
+  { key: 'expository', label: '說明方法與標點運用', desc: '列數字、作比較、打比方與分號破折號', grades: ['P3', 'P4', 'P5', 'P6'], defaultMarks: 2 },
+  { key: 'connective_grammar', label: '關聯詞・句式・改病句', desc: '八大關聯詞、成分殘缺與前後矛盾診斷', grades: ['P3', 'P4', 'P5', 'P6'], defaultMarks: 3 },
+  { key: 'pinyin_mix', label: '漢語拼音四式混合', desc: '補聲母、補韻母、寫全拼、看拼音寫詞語', grades: ['P3', 'P4', 'P5', 'P6'], defaultMarks: 2 },
+  { key: 'reading_deep', label: '分級閱讀理解專項', desc: '按年級不重複抽取校準篇幅短文＋評分要點', grades: ['P3', 'P4', 'P5', 'P6'], defaultMarks: 12, isReading: true }
 ];
 
 const CHI_DEEP_POOLS = {
@@ -3189,6 +3195,102 @@ const CHI_DEEP_POOLS = {
   ]
 };
 
+
+// =========================================================================
+// P4 CHINESE DEEP QUESTIONS (24 Original HK P4 Items across 8 Categories)
+// + P4 Calibrated Reading Bank (~420-460 chars, 4 paragraphs)
+// =========================================================================
+(function injectP4ChineseBanks() {
+  const p4Additions = {
+    idiom_diff: [
+      { grade: 'P4', diff: 'standard', catTag: 'P4 成語語境', type: 'mc', prompt: '選出最適合填入橫線上的成語：<br>「這場魔術表演變化莫測，台下觀眾看得 ____ ，不約而同地鼓掌叫好。」', options: { A: '目不轉睛', B: '垂頭喪氣', C: '半途而廢', D: '自相矛盾' }, ans: 'A', trapTip: '「目不轉睛」指注意力高度集中、眼睛一動不動地注視，最配合精彩的魔術表演。', explain: '觀眾被精彩表演吸引並鼓掌，應選形容專注觀看的「目不轉睛」。' },
+      { grade: 'P4', diff: 'advanced', catTag: 'P4 近義成語', type: 'mc', prompt: '選出最適合填入橫線上的成語：<br>「哥哥做事向來 ____ ，每次出發遠足前都會仔細檢查地圖、急救包和天氣報告。」', options: { A: '一絲不苟', B: '馬馬虎虎', C: '畫蛇添足', D: '守株待兔' }, ans: 'A', trapTip: '「一絲不苟」指做事非常細心認真，連極小細節也不馬虎；切勿誤選含多餘意思的「畫蛇添足」。', explain: '句中強調出發前仔細檢查多項裝備，正體現「一絲不苟」的嚴謹態度。' },
+      { grade: 'P4', diff: 'olympiad', catTag: 'P4 褒貶成語', type: 'mc', prompt: '下列哪一句中畫線成語的運用最<strong>恰當</strong>？', options: { A: '他為了早點交功課，總是【精益求精】地隨便亂寫一通。', B: '老師耐心講解後，我原本不明白的算式頓時【茅塞頓開】。', C: '這隊籃球員合作無間、互相補位，真是【一盤散沙】。', D: '小狗聽見打雷聲嚇得躲在床底，顯得【趾高氣揚】。' }, ans: 'B', trapTip: '「茅塞頓開」形容原本思路閉塞，經點撥後忽然明白過來；其餘三句皆語境褒貶相反！', explain: '經老師講解後忽然明白，用「茅塞頓開」完全準確，故選 B。' }
+    ],
+    synonym_choice: [
+      { grade: 'P4', diff: 'standard', catTag: 'P4 近義動詞', type: 'mc', prompt: '選出最適合填入橫線上的詞語：<br>「這條歷史悠久的石板街 ____ 了不少老香港的生活足跡與集體回憶。」', options: { A: '見證', B: '觀看', C: '發現', D: '檢驗' }, ans: 'A', trapTip: '「見證」常用於搭配歷史、歲月、變遷或成長足跡，比普通「觀看」更準確莊重。', explain: '石板街記錄並印證了香港的歷史變遷，配搭「見證」最恰當。' },
+      { grade: 'P4', diff: 'advanced', catTag: 'P4 詞性搭配', type: 'mc', prompt: '選出最適合填入橫線上的詞語：<br>「雖然連日陰雨令運動會被迫延期，但同學們練習接力賽的熱情絲毫沒有 ____ 。」', options: { A: '減退', B: '縮短', C: '下降', D: '減少' }, ans: 'A', trapTip: '形容「熱情、興致、記憶」變弱，書面語最標準配搭是「減退」；「縮短」配時間／距離。', explain: '「熱情減退」是固定動賓配搭，故選 A。' },
+      { grade: 'P4', diff: 'olympiad', catTag: 'P4 精準形容', type: 'mc', prompt: '選出最適合填入橫線上的詞語：<br>「經過三個多月的刻苦排練，合唱團在音樂廳的演出可謂 ____ ，贏得全場持久掌聲。」', options: { A: '扣人心弦', B: '無關痛癢', C: '平淡無奇', D: '草草了事' }, ans: 'A', trapTip: '「扣人心弦」多用來形容音樂、故事或表演極具感染力，深深打動觀眾心靈。', explain: '與「合唱團演出」及「全場持久掌聲」呼應的只有「扣人心弦」。' }
+    ],
+    main_idea: [
+      { grade: 'P4', diff: 'standard', catTag: 'P4 短段主旨', type: 'mc', prompt: '細閱以下短段，選出最準確概括段意的一項：<br>「蜜蜂在花叢間忙碌採蜜時，身上絨毛會沾滿花粉。當牠們飛到另一朵花上時，花粉便會自然掉落到花蕊中完成授粉。如果沒有蜜蜂幫忙，世上超過七成農作物和果樹都會大幅減產。因此，保護蜜蜂其實就是在守護人類自己的糧食。」', options: { A: '蜜蜂身上長滿柔軟的絨毛', B: '介紹蜜蜂授粉對農作物的重要性，呼籲人們保護蜜蜂', C: '說明蜂蜜味道香甜而且營養豐富', D: '比較蜜蜂與蝴蝶的飛行速度' }, ans: 'B', trapTip: '留意尾句「因此……」總結句！主旨題要把「授粉作用」與「保護蜜蜂」兩層意思扣在一起。', explain: '段落先寫蜜蜂授粉原理，再以「因此」點出保護蜜蜂等同守護人類糧食，故選 B。' },
+      { grade: 'P4', diff: 'advanced', catTag: 'P4 寓理概括', type: 'mc', prompt: '細閱以下短段，選出最準確概括主旨的一項：<br>「剛學踏單車時，小文因為害怕跌倒，雙手死死捉緊車把、眼睛只敢盯着前輪，結果車身反而左右搖晃。爸爸提醒他：『抬起頭望向遠方路牌，放鬆肩膀大膽往前踏！』小文照做後，單車竟然穩穩地滑行起來。」', options: { A: '買一輛較輕的單車比較容易學會', B: '說明過度緊張與只顧眼前的恐懼反易失衡，放眼遠方並放鬆心情才能穩步前行', C: '爸爸比小文更擅長踏單車', D: '單車徑上應該豎立更多路牌' }, ans: 'B', trapTip: '四年級主旨題開始考「從事件提煉道理」，不可只停留在表面細節（如路牌或單車重量）。', explain: '小文因過度緊張盯前輪而搖晃，抬頭望遠並放鬆即穩步前行，帶出克服恐懼、放眼遠方的道理。' },
+      { grade: 'P4', diff: 'olympiad', catTag: 'P4 轉折提煉', type: 'mc', prompt: '細閱以下短段，選出最符合文意的一項：<br>「智能手機讓搜尋資料變得輕而易舉，只需幾秒便能找到答案。然而，如果我們一遇難題就立刻上網抄襲現成結果，跳過自己動腦思考和反覆推敲的過程，久而久之便會失去獨立解難的能力。」', options: { A: '智能手機搜尋資料速度太慢', B: '完全禁止學生接觸任何電子產品是最好的方法', C: '提醒人們善用科技之餘，不可因過度依賴搜尋而荒廢獨立思考能力', D: '上網搜尋的資料全部都是錯誤的' }, ans: 'C', trapTip: '「然而」之後才是作者核心觀點；同時要排除過於絕對的選項（如 B「完全禁止」、D「全部錯誤」）。', explain: '短文肯定手機查資料的便利，再以「然而」警示過度依賴會削弱獨立解難能力，故選 C。' }
+    ],
+    sentence_order: [
+      { grade: 'P4', diff: 'standard', catTag: 'P4 時間順序', lines: ['A. 我們先在營地齊心合力搭起兩個帳篷。', 'B. 星期六清晨，我和家人帶齊裝備出發去郊野公園露營。', 'C. 夜幕降臨時，大家圍坐在草地上欣賞滿天繁星。', 'D. 午飯後，爸爸帶我沿着山徑認識了許多本地野生植物。', 'E. 這次親近大自然的週末旅程，讓我留下了難忘的回憶。'], ans: 'BADCE', trapTip: '抓緊時間線索詞：「清晨出發」(B) →「先搭帳篷」(A) →「午飯後」(D) →「夜幕降臨」(C) → 總結感受(E)！', explain: '按清晨→搭帳篷→午飯後→夜幕降臨→總結排序，正確順序為 BADCE。' },
+      { grade: 'P4', diff: 'advanced', catTag: 'P4 邏輯總分', lines: ['A. 原來牠們懂得根據季節變化換上不同顏色的毛皮。', 'B. 在冰天雪地的北極地區，生活着一種非常聰明的北極狐。', 'C. 到了寒冬大雪紛飛時，牠的毛皮便會變成純白色與雪地融為一體。', 'D. 夏天冰雪融化後，牠又會換上灰褐色的毛皮藏身於岩石之間。', 'E. 這種神奇的「變裝本領」，讓北極狐既能躲避天敵又容易捕獵。'], ans: 'BACDE', trapTip: '先引出主角(B) → 總述特點「按季節換毛」(A) → 分述冬天(C)與夏天(D) → 總結作用(E)！', explain: '典型「引出對象 → 總說 → 分說冬夏 → 總結作用」結構，正確順序為 BACDE。' },
+      { grade: 'P4', diff: 'olympiad', catTag: 'P4 因果轉折', lines: ['A. 起初，他把整盤水彩顏料弄得一團糟，差點想放棄畫畫。', 'B. 經過兩個月堅持不懈的練習，他的水彩風景畫終於入選了校內展覽。', 'C. 志明一直很嚮往畫出色彩柔和的水彩風景畫。', 'D. 後來，視藝科陳老師教他先控制畫筆水分，再分層暈染色彩。', 'E. 由此可見，只要用對方法並持之以恆，困難終究可以克服。'], ans: 'CADBE', trapTip: '按「起初遇挫」(A) →「後來得老師指導」(D) →「經過兩個月成功」(B) →「由此可見」總結(E) 推進！', explain: '先交代願望(C)，再敘述起初挫敗(A)、老師指導(D)、努力成果(B)及結論(E)，順序為 CADBE。' }
+    ],
+    rhetoric: [
+      { grade: 'P4', diff: 'standard', catTag: 'P4 明喻擬人', type: 'mc', prompt: '下列哪一個句子運用了<strong>擬人</strong>修辭手法？', options: { A: '平靜的湖面像一面巨大的銀鏡，倒映着藍天白雲。', B: '微風輕輕吹過，稻田裏的金黃稻穗紛紛彎腰向農夫點頭致意。', C: '這座摩天大廈高聳入雲，好像一把直插天際的寶劍。', D: '操場上既有跑步的同學，也有打籃球和跳繩的同學。' }, ans: 'B', trapTip: '擬人是把無生命或動植物寫得像人一樣有動作或情感（「彎腰點頭致意」）；A、C 含有「像／好像」是明喻！', explain: '選項 B 賦予稻穗「彎腰點頭致意」的人類動作，屬擬人修辭。' },
+      { grade: 'P4', diff: 'advanced', catTag: 'P4 排比反問', type: 'mc', prompt: '「閱讀是一把鑰匙，為我們打開知識的大門；閱讀是一盞明燈，為我們照亮前行的道路；閱讀是一艘小船，帶我們遨遊浩瀚的書海。」這句主要運用了哪兩種修辭手法？', options: { A: '暗喻、排比', B: '誇張、設問', C: '反問、對偶', D: '擬人、反覆' }, ans: 'A', trapTip: '三句結構相同（「閱讀是……，……」並列三組）是排比；用「是」把閱讀比喻為鑰匙、明燈、小船是暗喻！', explain: '句中連續使用三個「閱讀是……」並列分句，同時運用暗喻與排比，故選 A。' },
+      { grade: 'P4', diff: 'olympiad', catTag: 'P4 誇張辨析', type: 'mc', prompt: '下列哪一句運用了<strong>誇張</strong>修辭手法？', options: { A: '圖書館裏安靜極了，連一根針掉在地上的聲音都聽得一清二楚。', B: '秋天到了，楓葉像一片片紅色的蝴蝶在空中飛舞。', C: '難道我們不應該珍惜每一滴得來不易的食水嗎？', D: '小鳥在枝頭上快樂地唱着動聽的晨歌。' }, ans: 'A', trapTip: '誇張是故意把程度放大或縮小以增強效果（「連針掉地上都聽得一清二楚」極寫安靜）。', explain: '選項 A 以極端放大聽覺細節來突顯極度安靜，是典型誇張；B 明喻、C 反問、D 擬人。' }
+    ],
+    expository: [
+      { grade: 'P4', diff: 'standard', catTag: 'P4 說明方法', type: 'mc', prompt: '「藍鯨是地球上體型最龐大的動物，成年藍鯨體長可達 30 米，體重超過 150 噸。」這句主要運用了哪種說明方法？', options: { A: '列數字', B: '打比方', C: '舉例子', D: '引用' }, ans: 'A', trapTip: '句中出現精確數據「30 米」「150 噸」，屬於典型「列數字」說明方法。', explain: '透過具體數據說明藍鯨龐大，運用了列數字。' },
+      { grade: 'P4', diff: 'advanced', catTag: 'P4 作比較', type: 'mc', prompt: '「與陸地上奔跑最快的獵豹相比，旗魚在海中游動的時速可超過 110 公里，堪稱海洋中的短跑冠軍。」這句運用了哪種說明方法？', options: { A: '作比較、列數字', B: '引用、設問', C: '舉例子、反問', D: '下定義、分類別' }, ans: 'A', trapTip: '「與……相比」是作比較的鮮明標誌，加上「110 公里」即同時運用作比較與列數字。', explain: '把旗魚與獵豹作比較，並列出時速 110 公里，故選 A。' },
+      { grade: 'P4', diff: 'olympiad', catTag: 'P4 標點運用', type: 'mc', prompt: '下列哪一句的標點符號使用完全<strong>正確</strong>？', options: { A: '媽媽問我：「你今晚想吃番茄炒蛋、還是清蒸魚？」', B: '郊野公園裏有許多常見植物，如：杜鵑、洋紫荊、紅花羊蹄甲等。', C: '爸爸叮囑我：「過馬路時要緊記『先望右，再望左』，切勿貪快衝紅燈！」', D: '我最喜歡閱讀的課外書是「十萬個為甚麼」。' }, ans: 'C', trapTip: '雙引號內再引話語須用單引號『』；書名要用書名號《》（D 錯）；「還是」前不應用頓號（A 錯）；「如」後通常不加冒號（B 錯）。', explain: '選項 C 正確運用雙引號套單引號及感歎號，完全規範。' }
+    ],
+    connective_grammar: [
+      { grade: 'P4', diff: 'standard', catTag: 'P4 關聯詞', type: 'mc', prompt: '選出最適合填入橫線上的關聯詞：<br>「____ 明天下起傾盆大雨，郊野公園的秋季旅行 ____ 會照常改在室內禮堂舉行。」', options: { A: '即使……也……', B: '因為……所以……', C: '只要……就……', D: '不但……而且……' }, ans: 'A', trapTip: '「即使……也……」表示讓步假設（退一步說，就算發生壞情況，結果仍然不變）。', explain: '句意為就算下大雨仍會如期改室內舉行，屬假設讓步關係，應選「即使……也……」。' },
+      { grade: 'P4', diff: 'advanced', catTag: 'P4 病句診斷', type: 'mc', prompt: '下列哪一句是沒有語病的<strong>正確</strong>句子？', options: { A: '透過這次科學實驗，使我明白了浮力的基本原理。', B: '同學們興高采烈地欣賞着維多利亞港璀璨的夜景。', C: '他每天早上都會堅持準時大約七時正起床刷牙。', D: '操場上到處充滿了歡樂的笑聲和快樂的身影。' }, ans: 'B', trapTip: 'A「透過……使……」缺少主語；C「準時」與「大約」前後矛盾；D「充滿了身影」搭配不當。', explain: '只有選項 B 主謂賓完整且配搭自然，沒有語病。' },
+      { grade: 'P4', diff: 'olympiad', catTag: 'P4 條件因果', type: 'mc', prompt: '選出最適合填入橫線上的關聯詞：<br>「____ 每天持之以恆地閱讀和積累詞彙，寫作水平 ____ 能穩步提升。」', options: { A: '只有……才……', B: '雖然……但是……', C: '無論……都……', D: '與其……不如……' }, ans: 'A', trapTip: '「只有……才……」強調唯一必要條件；看後半句「能」配「才」最合語法！', explain: '持之以恆閱讀是提升寫作水平的必要條件，配「只有……才……」。' }
+    ],
+    pinyin_mix: [
+      { grade: 'P4', diff: 'standard', catTag: 'P4 漢語拼音', type: 'mc', prompt: '選出詞語「<strong>博物館</strong>」的正確普通話拼音：', options: { A: 'bó wù guǎn', B: 'pó wù guǎn', C: 'bó wū guǎn', D: 'bò wù guān' }, ans: 'A', trapTip: '留意「博」聲母是 b（第二聲 bó），不是送氣音 p；「館」是第三聲 guǎn！', explain: '「博」bó、「物」wù、「館」guǎn，故選 A。' },
+      { grade: 'P4', diff: 'advanced', catTag: 'P4 平翹舌辨析', type: 'mc', prompt: '下列哪一組詞語的普通話拼音全部<strong>正確</strong>？', options: { A: '整理 (zhěng lǐ) ／ 資源 (zī yuán)', B: '整理 (zěng lǐ) ／ 資源 (zhī yuán)', C: '整理 (zhěng nǐ) ／ 資源 (zī yán)', D: '整理 (chěng lǐ) ／ 資源 (cī yuán)' }, ans: 'A', trapTip: '廣東話學生常混淆平舌音 z/c/s 與翹舌音 zh/ch/sh：「整」是翹舌 zhěng，「資」是平舌 zī！', explain: '整理 zhěng lǐ、資源 zī yuán 聲韻調全對，故選 A。' },
+      { grade: 'P4', diff: 'olympiad', catTag: 'P4 看拼音寫詞語', type: 'single', prompt: '看普通話拼音，寫出正確的繁體中文詞語：<strong>huán bǎo</strong>（提示：愛護地球、減少浪費的簡稱）', ans: '環保', trapTip: 'huán（環）為第二聲，bǎo（保）為第三聲；注意「環」字右半部筆畫不要寫錯！', explain: 'huán bǎo 對應詞語為「<strong>環保</strong>」。' }
+    ]
+  };
+  Object.entries(p4Additions).forEach(([k, arr]) => {
+    if (Array.isArray(CHI_DEEP_POOLS[k])) CHI_DEEP_POOLS[k].push(...arr);
+  });
+
+  // Add 3 original HK P4 Chinese Reading Passages (~430 chars, 4 paragraphs) to EXAM_READING_BANKS
+  EXAM_READING_BANKS.chi_p4_eval = [
+    {
+      title: '《天台上的小小氣象站》',
+      paragraphs: [
+        '今年四年級開學後，常識科陳老師帶領我們在學校天台角落，親手建立了一個「小小氣象站」。站裏整齊地安裝了最高最低溫度計、風向標、雨量筒和百葉箱。每天小息，我和其他五名氣象小先鋒都會輪流走上天台，一絲不苟地記錄當天的氣溫、濕度和風速，再寫在大堂的壁報板上提醒全校同學。',
+        '起初，我覺得記錄氣象數據只是枯燥地抄寫數字，並沒有甚麼特別。直到十月中旬一個悶熱的星期四早上，我發現氣壓計數值比昨天突然下降了一大截，天空西南方也堆起厚重的灰黑色積雨雲，連平日愛在高空盤旋的麻雀也紛紛低飛避風。我立刻把觀察結果報告給陳老師。',
+        '陳老師細心核對天文台實時雷達圖後，讚許我觀察敏銳，並立刻通知體育科把原定在露天操場舉行的四年級接力預賽改到有蓋禮堂進行。果然不到半小時，天空便雷聲隆隆，傾盆大雨瞬間把操場澆成一片水澤，但全級同學都因為提早轉場而絲毫沒有淋濕，比賽順利完成！',
+        '自那天起，我再也不覺得抄錄數據沉悶了。原來大自然每天都在悄悄向我們發出信號，只要肯留心觀察、運用科學知識細心分析，這些看似微小的數字就能發揮意想不到的作用，守護身邊每一個人。'
+      ],
+      q1: { prompt: '請從第一段找出一個形容「做事非常細心認真，一點也不馬虎」的四字成語：', ans: '一絲不苟', explain: '第一段「一絲不苟地記錄當天的氣溫、濕度和風速」。' },
+      q2: { prompt: '星期四早上，作者從哪些自然與儀器跡象預測快將下大雨？', opts: { A: '氣溫降至零度而且下起冰雹', B: '氣壓計數值大降、西南方積起厚重烏雲、麻雀低飛', C: '雨量筒突然破了一個洞', D: '風向標完全停止轉動' }, ans: 'B', explain: '第二段清楚列出這三項預兆。' },
+      q3: { prompt: '根據文章內容，下列哪一項描述是<strong>不正確</strong>的？', opts: { A: '作者起初覺得記錄氣象數據頗為枯燥', B: '陳老師核對雷達圖後決定將接力預賽改在有蓋禮堂舉行', C: '四年級同學最終冒着傾盆大雨在露天操場完成比賽', D: '這件事讓作者體會到細心觀察與科學數據的價值' }, ans: 'C', explain: '第三段說明同學們因為提早改到有蓋禮堂而絲毫沒有淋濕，故 C 不正確。' },
+      q4: { prompt: '這次經歷令作者對「記錄氣象數據」的態度有甚麼轉變？他明白了甚麼道理？', ans: '作者由最初覺得枯燥沉悶，轉變為重視和欣賞；他明白只要留心觀察並用科學分析微小數據，便能發揮大作用幫助別人。', kw: ['觀察', '科學'], explain: '答題要點：寫出前後態度對比（枯燥 → 覺得有意義）及第四段所悟道理。' }
+    },
+    {
+      title: '《舊書交換日的奇蹟》',
+      paragraphs: [
+        '為了響應環保與推廣閱讀，學校圖書館在復活節假期前舉辦了「舊書飄香交換日」。每位同學可以把家裏看過、但依然保持整潔完好的課外書帶來換取「書券」，再憑券挑選別人捐出的心儀好書。我翻遍書櫃，挑出兩本已經讀過三遍的恐龍百科和偵探小說，興沖沖地交給圖書館管理員。',
+        '活動開始時，禮堂裏擺滿了五花八門的圖書，從科幻漫畫、成語故事到自然科普應有盡有。我在科普區流連許久，忽然被一本封面微微泛黃的《香港離島尋奇》吸引住了。翻開扉頁，上面竟夾着一張畫滿手繪小貝殼的書籤，背面工整地寫着：「願這本書陪你展開奇妙旅程！——六年前畢業的校友留。」',
+        '我驚喜得目不轉睛地細讀起來，書中不但詳細介紹了南丫島、蒲台島和東平洲的奇岩地貌，還有那位校友用鉛筆在頁邊寫下的實地考察筆記。回家後，我一口氣讀完大半本，更拉着爸爸約好下個月週末乘渡輪到東平洲親眼看看書裏介紹的頁岩海岸！',
+        '合上書本時，我忽然明白為甚麼活動叫「舊書飄香」——一本好書並不會因為被讀過而失去價值；相反，當它在不同愛書人手中代代相傳時，知識與善意就像清香一樣越飄越遠。'
+      ],
+      q1: { prompt: '請從文中找出一個形容「種類繁多、各式各樣」的四字成語：', ans: '五花八門', explain: '第二段「禮堂裏擺滿了五花八門的圖書」。' },
+      q2: { prompt: '作者在《香港離島尋奇》的扉頁裏發現了甚麼特別的東西？', opts: { A: '一張全新的書展入場券', B: '一張由六年前畢業校友手繪並寫上祝福的書籤', C: '一張寫滿數學算式的草稿紙', D: '一張船票收據' }, ans: 'B', explain: '第二段指出扉頁夾着畫滿手繪小貝殼、寫有校友祝福語的書籤。' },
+      q3: { prompt: '讀完這本書後，作者產生了甚麼行動念頭？', opts: { A: '立刻把書放回儲物櫃不再打開', B: '約爸爸週末乘渡輪到東平洲親眼觀察頁岩海岸', C: '決定改寫一本全新的恐龍小說', D: '把書籤撕掉換上新的膠尺' }, ans: 'B', explain: '第三段寫作者約好爸爸週末乘渡輪到東平洲看頁岩海岸。' },
+      q4: { prompt: '文章最後一句為甚麼說舊書傳遞時「知識與善意就像清香一樣越飄越遠」？請用自己的話說明：', ans: '因為好書不會因讀過而失去價值，透過分享交換能讓不同讀者繼續吸收知識並感受到前一位讀者的心意。', kw: ['知識', '分享'], explain: '扣緊「舊書重用、薪火相傳」的環保與分享精神。' }
+    },
+    {
+      title: '《慢下來的烏龜阿慢》',
+      paragraphs: [
+        '公園蓮花池裏住着一隻名叫阿慢的小草龜。牠無論做甚麼事都慢吞吞的：早上爬上青石曬太陽要比同伴晚半小時，游到池邊吃水草也總是落在隊伍最後面。池裏性急的小錦鯉常常取笑牠動作遲緩，阿慢卻從不生氣，總是微笑着搖搖頭，繼續按自己的節奏生活。',
+        '一個陽光明媚的星期天，池塘舉辦「尋寶挑戰賽」，誰能最先找到藏在九曲橋附近石縫裏的三顆金色小石子，就能贏得一盤香甜的鮮嫩生菜。哨聲剛響，幾條小錦鯉便如離弦之箭般衝了出去，急匆匆地在水草間橫衝直撞，把清澈的池水攪得渾濁不堪。',
+        '阿慢沒有跟着盲目亂闖。牠先浮出水面深呼吸一口氣，趁池水未完全混濁前，仔細辨認九曲橋倒影的位置，再沿着池底最平緩的石階一步步向前摸索。由於牠動作輕柔、絕不揚起泥沙，眼前始終清澈明亮，不到十分鐘，牠便穩穩地把三顆金色小石子逐一拾齊！',
+        '當氣喘吁吁、一無所獲的小錦鯉們游回來時，看見阿慢早已捧着獎品微笑等待，個個羞愧得低下了頭。小錦鯉們終於明白：做事光求快而忽略冷靜觀察，往往欲速則不達；穩紮穩打、細心思考，反而能更快抵達目標。'
+      ],
+      q1: { prompt: '請從最後一段找出一個形容「急着想快點成功，結果反而達不到目的」的四字成語：', ans: '欲速則不達', explain: '第四段「做事光求快而忽略冷靜觀察，往往欲速則不達」。' },
+      q2: { prompt: '小錦鯉們在尋寶挑戰賽中為甚麼一無所獲？', opts: { A: '因為牠們忘記了比賽開始的時間', B: '因為牠們橫衝直撞把池水攪渾，又忽略冷靜觀察', C: '因為金色小石子被烏龜藏了起來', D: '因為突然下起暴風雨' }, ans: 'B', explain: '第二段與第四段說明小錦鯉只顧急衝，把池水攪得渾濁不堪。' },
+      q3: { prompt: '阿慢能夠順利找齊三顆金色小石子的關鍵原因是甚麼？', opts: { A: '牠游泳速度比所有魚類都要快', B: '牠先冷靜辨認位置，再動作輕柔不揚起泥沙地穩步尋找', C: '公園管理員偷偷告訴牠位置', D: '牠帶了一副潛水鏡' }, ans: 'B', explain: '第三段詳述阿慢先辨認九曲橋倒影、動作輕柔不揚泥沙。' },
+      q4: { prompt: '這個寓言故事想告訴我們一個甚麼做人或做事的道理？', ans: '做事不應只求速度而盲目衝動，應該保持冷靜觀察、細心思考並穩紮穩打，才能更有效達成目標。', kw: ['冷靜', '穩'], explain: '緊扣「欲速則不達、穩紮穩打」的核心寓意。' }
+    }
+  ];
+})();
+
 // Non-repeating Shuffle-Bag Picker for Drill & Exam Pools
 window.pickChiDeepItems = function(catKey, grade, diff, count) {
   const all = CHI_DEEP_POOLS[catKey] || [];
@@ -3197,7 +3299,7 @@ window.pickChiDeepItems = function(catKey, grade, diff, count) {
   // Filter by grade first (allow nearby grade fallback only if pool too small)
   let pool = all.filter(it => it.grade === grade);
   if (pool.length < count) {
-    const near = grade === 'P3' ? ['P3', 'P5'] : (grade === 'P5' ? ['P5', 'P6'] : ['P6', 'P5']);
+    const near = grade === 'P3' ? ['P3', 'P4'] : (grade === 'P4' ? ['P4', 'P5', 'P3'] : (grade === 'P5' ? ['P5', 'P6', 'P4'] : ['P6', 'P5']));
     pool = all.filter(it => near.includes(it.grade));
   }
   if (!pool.length) pool = all;
@@ -3279,18 +3381,20 @@ window.formatChiDeepQuestion = function(item, catKey, no, part, marks) {
 // Covers P3 / P5 / P6 x 10 Core Categories x 3 Difficulty Tiers
 // =========================================================================
 const MATH_DRILL_CATEGORIES = [
-  { key: 'math_calc_clever', label: '四則／小數巧算與位值', desc: '缺位補零展開、小數除小數、連乘巧算與分小百互化', grades: ['P3', 'P5', 'P6'], defaultMarks: 2 },
-  { key: 'math_number_puzzle', label: '組數・算柱・直式蟲食算', desc: '最接近目標數、算珠極值、帶零排列與直式謎推理', grades: ['P3', 'P5', 'P6'], defaultMarks: 3 },
-  { key: 'math_length_measure', label: '度量單位與非零起點量尺', desc: '動態厘米尺非零起點轉 mm、km/m 路線比較與來回', grades: ['P3', 'P5', 'P6'], defaultMarks: 3 },
-  { key: 'math_time_calendar', label: '實物鐘面・場次間隔・跨月計日', desc: '雙鐘面推算、跨午時間、電影清潔間隔與含頭含尾計日', grades: ['P3', 'P5', 'P6'], defaultMarks: 3 },
+  { key: 'math_calc_clever', label: '四則混合／小數巧算與位值', desc: '括號先算、乘法分配律巧算、缺位補零展開與小數計算', grades: ['P3', 'P4', 'P5', 'P6'], defaultMarks: 2 },
+  { key: 'math_p4_factors_multiples', label: '因數・倍數・HCF／LCM 與質數（P4主力）', desc: '全部因數列舉、最大公因數 HCF、最小公倍數 LCM 相遇題與質數辨析', grades: ['P4', 'P5'], defaultMarks: 3 },
+  { key: 'math_p4_area_perimeter', label: '周界與複合圖形面積（P4主力・附SVG）', desc: '周界反推長闊面積、正方形面積反推周界、動態 L-形分割補全與剪圖', grades: ['P4', 'P5'], defaultMarks: 3 },
+  { key: 'math_number_puzzle', label: '組數・算柱・直式蟲食算', desc: '最接近目標數、算珠極值、帶零排列與直式謎推理', grades: ['P3', 'P4'], defaultMarks: 3 },
+  { key: 'math_length_measure', label: '度量單位與非零起點量尺', desc: '動態厘米尺非零起點轉 mm、km/m 路線比較與來回', grades: ['P3', 'P4'], defaultMarks: 3 },
+  { key: 'math_time_calendar', label: '實物鐘面・場次間隔・跨月計日', desc: '雙鐘面推算、跨午時間、電影清潔間隔與含頭含尾計日', grades: ['P3', 'P4'], defaultMarks: 3 },
   { key: 'math_average_logic', label: '平均數逆推・極值與必真辨析', desc: '滿分反推最大平均、餘下同分逆推與概念四選一辨析', grades: ['P5', 'P6'], defaultMarks: 3 },
-  { key: 'math_fraction_compare', label: '分數的比較與通分排序（P5主力）', desc: 'LCM 通分比大小、半數基準巧比、異分母／帶分數排序與迷宮', grades: ['P5', 'P6'], defaultMarks: 3 },
+  { key: 'math_fraction_compare', label: '分數認識・互換・通分與比較（P4／P5主力）', desc: '假帶分數互換、同分母加減、LCM 通分比大小、半數基準巧比與排序', grades: ['P4', 'P5', 'P6'], defaultMarks: 3 },
   { key: 'math_fraction_percent', label: '百分數的應用（14大陷阱・老師卷）', desc: '基準量圈字法、>100%增量、連環增減、反向求原量與分數互化', grades: ['P5', 'P6'], defaultMarks: 3 },
   { key: 'math_vol_units', label: '容量與體積單位轉換（5天特訓）', desc: 'mL/cm³/L/m³ 換算、補零複名數、跨單位比較、混合加減與固液體概念', grades: ['P5', 'P6'], defaultMarks: 2 },
   { key: 'math_circle_geometry', label: '圓周・複合面積與干擾邊長', desc: '梯形斜邊干擾、三圓相切、多半圓周界與圓環面積', grades: ['P5', 'P6'], defaultMarks: 3 },
   { key: 'math_volume_displace', label: '容積・不溢水極值與排水法', desc: '水深反推、最多放物不溢水捨去法與兩段式排水量杯', grades: ['P5', 'P6'], defaultMarks: 3 },
   { key: 'math_speed_graph', label: '速率・行程圖與非零量角器', desc: '往返平均速率陷阱、雙線行程圖比較與量角器讀數', grades: ['P5', 'P6'], defaultMarks: 4 },
-  { key: 'math_word_traps', label: '高頻文字陷阱多步應用題', desc: '「主角＋N位朋友」、多步倍數和差、合資與連環折扣', grades: ['P3', 'P5', 'P6'], defaultMarks: 4 }
+  { key: 'math_word_traps', label: '高頻文字陷阱多步應用題', desc: '「主角＋N位朋友」、多步倍數和差、合資與連環折扣', grades: ['P3', 'P4', 'P5', 'P6'], defaultMarks: 4 }
 ];
 
 function cleanDec(n, digits = 2) {
@@ -4223,12 +4327,234 @@ function genMathFractionCompare(grade, diff, count) {
 }
 
 
+
+function buildLShapeSvg(W, H, cutW, cutH) {
+  const scale = 12;
+  const ox = 36, oy = 24;
+  const sw = W * scale, sh = H * scale, cw = cutW * scale, ch = cutH * scale;
+  const pts = [
+    `${ox},${oy}`,
+    `${ox + sw - cw},${oy}`,
+    `${ox + sw - cw},${oy + ch}`,
+    `${ox + sw},${oy + ch}`,
+    `${ox + sw},${oy + sh}`,
+    `${ox},${oy + sh}`
+  ].join(' ');
+  const svgW = ox + sw + 58;
+  const svgH = oy + sh + 34;
+  return `<div class="my-2"><svg viewBox="0 0 ${svgW} ${svgH}" width="${Math.min(340, svgW)}" height="${Math.min(200, svgH)}" class="max-w-full h-auto bg-white border border-slate-200 rounded-lg p-1">
+    <polygon points="${pts}" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2" />
+    <line x1="${ox + sw - cw}" y1="${oy}" x2="${ox + sw}" y2="${oy}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3" />
+    <line x1="${ox + sw}" y1="${oy}" x2="${ox + sw}" y2="${oy + ch}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3" />
+    <text x="${ox + sw / 2}" y="${oy + sh + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${W} cm</text>
+    <text x="${ox - 8}" y="${oy + sh / 2 + 4}" text-anchor="end" font-size="11" font-weight="700" fill="#0f172a">${H} cm</text>
+    <text x="${ox + (sw - cw) / 2}" y="${oy - 7}" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">${W - cutW} cm</text>
+    <text x="${ox + sw + 8}" y="${oy + ch + (sh - ch) / 2 + 4}" text-anchor="start" font-size="11" font-weight="700" fill="#1e40af">${H - cutH} cm</text>
+    <text x="${ox + sw - cw + 4}" y="${oy + ch / 2 + 4}" text-anchor="start" font-size="10" fill="#64748b">缺口 ${cutW}×${cutH}</text>
+  </svg></div>`;
+}
+
+function genMathP4FactorsMultiples(grade, diff, count, pName, fName) {
+  const out = [];
+  const builders = [
+    () => {
+      // HCF of two numbers constructed via g * a and g * b where gcd(a,b)=1
+      const g = pickOne([4, 6, 8, 9, 12]);
+      const pair = pickOne([[2, 3], [3, 4], [3, 5], [4, 5], [2, 5]]);
+      const n1 = g * pair[0], n2 = g * pair[1];
+      return {
+        catTag: '最大公因數 (HCF)', type: 'single',
+        prompt: `求 ${n1} 和 ${n2} 的最大公因數（H.C.F.）：____`,
+        ans: String(g),
+        workSteps: `${n1} = ${g} × ${pair[0]}，${n2} = ${g} × ${pair[1]}；由於 ${pair[0]} 與 ${pair[1]} 互質，最大公因數 = ${g}`,
+        trapTip: '用短除法求 H.C.F. 時，只把左側的公因數相乘（切勿誤把最底的商也乘進去變成了 L.C.M.）！',
+        explain: `${n1} 與 ${n2} 的最大公因數是 <strong>${g}</strong>。`
+      };
+    },
+    () => {
+      // LCM real-life meeting problem
+      const pair = pickOne([[4, 6, 12], [6, 8, 24], [6, 9, 18], [8, 12, 24], [5, 8, 40], [4, 10, 20]]);
+      const [a, b, lcm] = pair;
+      return {
+        catTag: '最小公倍數 (LCM) 應用', type: 'word',
+        prompt: `${pName}每 ${a} 天去一次圖書館，${fName}每 ${b} 天去一次圖書館。兩人今天在圖書館相遇，最少再過多少天後兩人會再次在同一天相遇？`,
+        ans: String(lcm), unit: '天',
+        workSteps: `求 ${a} 和 ${b} 的最小公倍數（L.C.M.）= ${lcm}（天）`,
+        trapTip: '切勿直接把兩數相乘（${a} × ${b} = ${a * b}）！例如 6 和 8 的最小公倍數是 24 而非 48！',
+        explain: `${a} 和 ${b} 的最小公倍數是 <strong>${lcm}</strong>，故最少再過 ${lcm} 天再次相遇。`
+      };
+    },
+    () => {
+      // Prime vs Composite concept trap MC
+      const q = pickOne([
+        {
+          p: '下列關於質數和合成數的說法，哪一項是<strong>正確</strong>的？',
+          opts: { A: '1 是最小的質數', B: '所有雙數都是合成數', C: '2 是唯一的雙數質數', D: '27 是一個質數' },
+          ans: 'C',
+          tip: '兩大必考死穴：① 「1」既不是質數也不是合成數；② 「2」是雙數但只有 1 和 2 兩個因數，所以是質數！',
+          exp: '1 不是質數（A 錯）；2 是雙數質數（B 錯、C 對）；27 = 3 × 9 是合成數（D 錯）。'
+        },
+        {
+          p: '下列哪一個數的因數個數<strong>恰好只有 2 個</strong>（即是質數）？',
+          opts: { A: '1', B: '21', C: '29', D: '39' },
+          ans: 'C',
+          tip: '檢查一個數是不是質數，記緊檢查能否被 3 或 7 整除（21 = 3×7，39 = 3×13 都是合成數）！',
+          exp: '29 只有 1 和 29 兩個因數，是質數；21=3×7，39=3×13，1 只有一個因數。'
+        }
+      ]);
+      return {
+        catTag: '質數與合成數陷阱', type: 'mc',
+        prompt: q.p, options: q.opts, ans: q.ans,
+        trapTip: q.tip, explain: q.exp
+      };
+    },
+    () => {
+      // Count all factors of a number
+      const rec = pickOne([
+        { n: 24, factors: [1, 2, 3, 4, 6, 8, 12, 24] },
+        { n: 36, factors: [1, 2, 3, 4, 6, 9, 12, 18, 36] },
+        { n: 30, factors: [1, 2, 3, 5, 6, 10, 15, 30] },
+        { n: 28, factors: [1, 2, 4, 7, 14, 28] }
+      ]);
+      return {
+        catTag: '列舉全部因數', type: 'single',
+        prompt: `數字 ${rec.n} 共有多少個不同的因數？（提示：包括 1 和 ${rec.n} 本身）____`,
+        ans: String(rec.factors.length), unit: '個',
+        workSteps: `${rec.n} 的全部因數：${rec.factors.join('、')}，共 ${rec.factors.length} 個`,
+        trapTip: '配對列舉因數（1×n, 2×…）最不易漏數；若出現平方數（如 36 = 6×6），「6」只能算 1 個因數不可重複數兩次！',
+        explain: `${rec.n} 的因數為 ${rec.factors.join('、')}，合共 <strong>${rec.factors.length}</strong> 個。`
+      };
+    }
+  ];
+  const seq = shuffle(builders);
+  for (let i = 0; i < count; i++) out.push(seq[i % seq.length]());
+  return out;
+}
+
+function genMathP4AreaPerimeter(grade, diff, count, pName) {
+  const out = [];
+  const builders = [
+    () => {
+      // Dynamic SVG L-shape Area!
+      const W = pickOne([12, 14, 15, 16]);
+      const H = pickOne([9, 10, 11]);
+      const cutW = pickOne([4, 5, 6]);
+      const cutH = pickOne([3, 4, 5]);
+      const area = W * H - cutW * cutH;
+      return {
+        catTag: '複合 L-形面積 (SVG)', type: 'single',
+        prompt: `觀察下圖，計算這個複合 L-形圖形的<strong>面積</strong>是多少 cm²？${buildLShapeSvg(W, H, cutW, cutH)}答：____`,
+        ans: String(area), unit: 'cm²',
+        workSteps: `補全法：大長方形面積 (${W} × ${H}) − 右上角缺口面積 (${cutW} × ${cutH}) = ${W * H} − ${cutW * cutH} = ${area} (cm²)`,
+        trapTip: '用「補全法」比「分割法」更快捷不易算錯邊長：大長方形面積減去缺口面積即可！',
+        explain: `${W} × ${H} − ${cutW} × ${cutH} = ${W * H} − ${cutW * cutH} = <strong>${area}</strong> cm²。`
+      };
+    },
+    () => {
+      // Dynamic SVG L-shape Perimeter (translation trick!)
+      const W = pickOne([13, 15, 16, 18]);
+      const H = pickOne([8, 10, 12]);
+      const cutW = pickOne([4, 5]);
+      const cutH = pickOne([3, 4]);
+      const peri = 2 * (W + H);
+      return {
+        catTag: '複合 L-形周界平移巧算 (SVG)', type: 'single',
+        prompt: `觀察下圖，計算這個複合 L-形圖形的<strong>周界</strong>是多少 cm？${buildLShapeSvg(W, H, cutW, cutH)}答：____`,
+        ans: String(peri), unit: 'cm',
+        workSteps: `平移法：把缺口的橫邊上移、直邊右移，周界剛好等於完整大長方形周界 = (${W} + ${H}) × 2 = ${peri} (cm)`,
+        trapTip: 'L-形缺角圖形的周界與完整大長方形完全相同，千萬不要把缺口邊長減掉！',
+        explain: `利用平移法，周界 = (${W} + ${H}) × 2 = <strong>${peri}</strong> cm。`
+      };
+    },
+    () => {
+      // Given perimeter & length, find area!
+      const L = randInt(9, 16);
+      const W = randInt(4, L - 2);
+      const P = 2 * (L + W);
+      const A = L * W;
+      return {
+        catTag: '由周界反推面積', type: 'word',
+        prompt: `一張長方形畫紙的周界是 ${P} cm，長是 ${L} cm。這張畫紙的面積是多少 cm²？`,
+        ans: String(A), unit: 'cm²',
+        workSteps: `先求闊度：${P} ÷ 2 − ${L} = ${L + W} − ${L} = ${W} (cm)；面積 = ${L} × ${W} = ${A} (cm²)`,
+        trapTip: '最常失分陷阱：忘記先把周界「÷ 2」求「長＋闊」，直接用周界減去長就會出錯！',
+        explain: `長＋闊 = ${P} ÷ 2 = ${L + W} cm，闊 = ${W} cm，面積 = ${L} × ${W} = <strong>${A}</strong> cm²。`
+      };
+    },
+    () => {
+      // Cut largest square from rectangle, find remaining area!
+      const W = pickOne([6, 7, 8, 9]);
+      const extra = randInt(4, 9);
+      const L = W + extra;
+      const remArea = extra * W;
+      return {
+        catTag: '剪出最大正方形餘下面積', type: 'word',
+        prompt: `${pName}從一張長 ${L} cm、闊 ${W} cm 的長方形手工紙上，剪出一個<strong>最大的正方形</strong>。餘下長方形手工紙的面積是多少 cm²？`,
+        ans: String(remArea), unit: 'cm²',
+        workSteps: `最大正方形邊長等於原長方形的闊（${W} cm）；餘下部分長 = ${L} − ${W} = ${extra} cm，面積 = ${extra} × ${W} = ${remArea} (cm²)`,
+        trapTip: '從長方形剪出最大正方形，正方形邊長必等於較短的一邊（闊 ${W} cm）！',
+        explain: `原面積 ${L * W} − 正方形面積 ${W * W} = <strong>${remArea}</strong> cm²（或 (${L} − ${W}) × ${W} = ${remArea} cm²）。`
+      };
+    }
+  ];
+  const seq = shuffle(builders);
+  for (let i = 0; i < count; i++) out.push(seq[i % seq.length]());
+  return out;
+}
+
 const MATH_DRILL_GENERATORS = {
+  math_p4_factors_multiples: genMathP4FactorsMultiples,
+  math_p4_area_perimeter: genMathP4AreaPerimeter,
   // 1. 四則／小數巧算與位值
   math_calc_clever(grade, diff, count, pName) {
     const out = [];
     for (let i = 0; i < count; i++) {
-      if (grade === 'P3') {
+      if (grade === 'P4') {
+        const mode = i % 4;
+        if (mode === 0) {
+          const a = randInt(12, 35), b = randInt(4, 9), c = randInt(15, 45);
+          const ans = a + b * c;
+          out.push({
+            catTag: '先乘除後加減陷阱', type: 'single',
+            prompt: `${a} + ${b} × ${c} = ____`, ans: String(ans),
+            workSteps: `先算乘法：${b} × ${c} = ${b * c}，再加 ${a} 得 ${ans}`,
+            trapTip: '切勿由左至右先算「${a} + ${b}」！沒有括號時必須「先乘除，後加減」。',
+            explain: `先乘後加：${b} × ${c} = ${b * c}，${a} + ${b * c} = <strong>${ans}</strong>。`
+          });
+        } else if (mode === 1) {
+          const k = pickOne([12, 15, 18, 24, 25]);
+          const a = randInt(18, 62), b = 100 - a;
+          const ans = k * 100;
+          out.push({
+            catTag: '乘法分配律巧算', type: 'single',
+            prompt: `${k} × ${a} + ${k} × ${b} = ____`, ans: String(ans),
+            workSteps: `提取公因數 ${k}：${k} × (${a} + ${b}) = ${k} × 100 = ${ans}`,
+            trapTip: '觀察兩個乘法算式都有相同數字 ${k}，運用分配律合併括號先湊成 100 最快又零失誤！',
+            explain: `${k} × (${a} + ${b}) = ${k} × 100 = <strong>${ans}</strong>。`
+          });
+        } else if (mode === 2) {
+          const d = randInt(12, 24), q = randInt(15, 38);
+          const ans = q;
+          const add = randInt(10, 40);
+          out.push({
+            catTag: '括號四則混合計算', type: 'single',
+            prompt: `(${d * q + add} − ${add}) ÷ ${d} = ____`, ans: String(ans),
+            workSteps: `先算括號內：${d * q + add} − ${add} = ${d * q}；再除 ${d} 得 ${ans}`,
+            trapTip: '有圓括號必須先計算括號內的數值，再進行括號外的乘除運算。',
+            explain: `${d * q} ÷ ${d} = <strong>${ans}</strong>。`
+          });
+        } else {
+          const a = randInt(4, 8), b = randInt(15, 32), c = randInt(5, 14);
+          const ans = a * (b - c);
+          out.push({
+            catTag: '括號先算乘法', type: 'single',
+            prompt: `${a} × (${b} − ${c}) = ____`, ans: String(ans),
+            workSteps: `先算括號：${b} − ${c} = ${b - c}；再乘 ${a}：${a} × ${b - c} = ${ans}`,
+            trapTip: '先算括號減法得 ${b - c}，再乘以 ${a}！',
+            explain: `${a} × ${b - c} = <strong>${ans}</strong>。`
+          });
+        }
+      } else if (grade === 'P3') {
         const mode = i % 4;
         if (mode === 0) {
           const w = randInt(3, 9), b = randInt(1, 9), g = randInt(1, 9);
@@ -4888,10 +5214,30 @@ function getProfileDefaultDrillConfig(pid) {
   if (pid === 'p3') {
     return {
       chiGrade: 'P3',
-      chiCats: ['vocab_cloze', 'idiom_diff', 'synonym_choice', 'sentence_order', 'pinyin'],
+      chiCats: ['vocab_cloze', 'idiom_diff', 'synonym_choice', 'sentence_order', 'pinyin_mix'],
       chiPerCat: 2,
       mathGrade: 'P3',
       mathCats: ['math_calc_clever', 'math_number_puzzle', 'math_length_measure', 'math_time_calendar', 'math_word_traps'],
+      mathPerCat: 2
+    };
+  }
+  if (pid === 'p4') {
+    return {
+      chiGrade: 'P4',
+      chiCats: ['idiom_diff', 'synonym_choice', 'main_idea', 'sentence_order', 'rhetoric'],
+      chiPerCat: 2,
+      mathGrade: 'P4',
+      mathCats: ['math_calc_clever', 'math_p4_factors_multiples', 'math_p4_area_perimeter', 'math_fraction_compare', 'math_word_traps'],
+      mathPerCat: 2
+    };
+  }
+  if (pid === 'p5') {
+    return {
+      chiGrade: 'P5',
+      chiCats: ['idiom_diff', 'synonym_choice', 'main_idea', 'sentence_order', 'expository'],
+      chiPerCat: 2,
+      mathGrade: 'P5',
+      mathCats: ['math_fraction_compare', 'math_vol_units', 'math_fraction_percent', 'math_average_logic', 'math_word_traps'],
       mathPerCat: 2
     };
   }
@@ -4938,24 +5284,25 @@ window.renderCustomDrillPanel = function() {
     titleEl.textContent = isChi ? '🎯 中文科・自選題型專項組卷' : '🎯 數學科・自選題型專項組卷';
   }
 
-  // Profile-scoped grade options: P3 sees ONLY P3; P6 sees ONLY P6 & P5 revision (no P3!)
+  // Strict 4-grade locking: each profile (p3/p4/p5/p6) cleanly targets its own exact grade!
   const activePid = window.getActiveProfileId ? window.getActiveProfileId() : 'p6';
-  const allowedGrades = activePid === 'p3' ? ['P3'] : ['P6', 'P5'];
-  let effectiveGrade = curGrade;
-  if (!allowedGrades.includes(effectiveGrade)) {
-    effectiveGrade = allowedGrades[0];
+  const pidToGrade = { p3: 'P3', p4: 'P4', p5: 'P5', p6: 'P6' };
+  const effectiveGrade = pidToGrade[activePid] || 'P6';
+  if ((isChi ? cfg.chiGrade : cfg.mathGrade) !== effectiveGrade) {
     if (isChi) cfg.chiGrade = effectiveGrade; else cfg.mathGrade = effectiveGrade;
     saveDrillConfig();
   }
 
   const gradeBox = document.getElementById('drillGradeBtns');
   if (gradeBox) {
-    gradeBox.className = allowedGrades.length === 1 ? 'grid grid-cols-1 gap-1.5' : 'grid grid-cols-2 gap-1.5';
-    gradeBox.innerHTML = allowedGrades.map(g => {
-      const label = g === 'P3' ? '🎒 小三程度 (P3 專屬)' : (g === 'P5' ? '📘 小五溫故 (P5)' : '🎓 小六主戰 (P6)');
-      const active = effectiveGrade === g;
-      return `<button type="button" onclick="window.setDrillGrade('${g}')" class="px-2 py-1.5 rounded-lg text-xs font-bold border transition ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-indigo-200 hover:bg-indigo-50'}">${label}</button>`;
-    }).join('');
+    gradeBox.className = 'grid grid-cols-1 gap-1.5';
+    const gLabels = {
+      P3: '🎒 小三程度 (P3 專屬題庫)',
+      P4: '📗 小四程度 (P4 專屬題庫)',
+      P5: '📘 小五程度 (P5 專屬題庫)',
+      P6: '🎓 小六程度 (P6 專屬題庫)'
+    };
+    gradeBox.innerHTML = `<div class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white text-center">${gLabels[effectiveGrade]}</div>`;
   }
 
   // Filter categories strictly to those applicable to effectiveGrade so P3 never sees P6-only topics
@@ -4975,14 +5322,23 @@ window.renderCustomDrillPanel = function() {
     ] : (effectiveGrade === 'P3' ? [
       { id: 'math_traps', label: '🔥 小三高頻陷阱' },
       { id: 'all', label: '✅ 全選小三題型' }
+    ] : (effectiveGrade === 'P4' ? [
+      { id: 'math_p4_core', label: '⭐ 小四核心（因倍＋L形面積＋巧算）' },
+      { id: 'math_p4_hcf', label: '🔢 HCF／LCM 與質數特訓' },
+      { id: 'math_p4_area', label: '📐 複合周界與面積特訓' },
+      { id: 'all', label: '✅ 全選小四題型' }
+    ] : (effectiveGrade === 'P5' ? [
+      { id: 'math_frac_p5', label: '🍰 分數比較(P5專攻)' },
+      { id: 'math_vol_5day', label: '🧪 容量體積5天特訓' },
+      { id: 'math_pct_teacher', label: '💯 百分數基礎特訓' },
+      { id: 'all', label: '✅ 全選小五題型' }
     ] : [
       { id: 'math_pct_teacher', label: '💯 百分數特訓(老師卷)' },
       { id: 'math_vol_5day', label: '🧪 容量體積5天特訓' },
-      { id: 'math_frac_p5', label: '🍰 分數比較(P5溫故)' },
-      { id: 'math_traps', label: '🔥 高小高頻陷阱' },
-      { id: 'math_geo', label: '📐 圖形＋排水＋速率' },
-      { id: 'all', label: '✅ 全選' }
-    ]);
+      { id: 'math_traps', label: '🔥 小六高頻陷阱' },
+      { id: 'math_geo', label: '📐 圓形＋排水＋速率' },
+      { id: 'all', label: '✅ 全選小六題型' }
+    ])));
     presetBox.innerHTML = presets.map(p =>
       `<button type="button" onclick="window.applyDrillPreset('${p.id}')" class="px-2 py-1 rounded-md bg-white border border-indigo-200 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100 transition">${p.label}</button>`
     ).join('');
@@ -5048,8 +5404,19 @@ window.applyDrillPreset = function(presetId) {
     else if (presetId === 'chi_core') appState.drillConfig.chiCats = ['vocab_cloze', 'idiom_diff', 'main_idea', 'sentence_order', 'reading_deep'];
     else appState.drillConfig.chiCats = CHI_DRILL_CATEGORIES.map(c => c.key);
   } else {
-    if (presetId === 'math_pct_teacher') {
-      appState.drillConfig.mathGrade = 'P6';
+    if (presetId === 'math_p4_core') {
+      appState.drillConfig.mathGrade = 'P4';
+      appState.drillConfig.mathCats = ['math_calc_clever', 'math_p4_factors_multiples', 'math_p4_area_perimeter', 'math_fraction_compare', 'math_word_traps'];
+      appState.drillConfig.mathPerCat = 2;
+    } else if (presetId === 'math_p4_hcf') {
+      appState.drillConfig.mathGrade = 'P4';
+      appState.drillConfig.mathCats = ['math_p4_factors_multiples'];
+      appState.drillConfig.mathPerCat = 5;
+    } else if (presetId === 'math_p4_area') {
+      appState.drillConfig.mathGrade = 'P4';
+      appState.drillConfig.mathCats = ['math_p4_area_perimeter'];
+      appState.drillConfig.mathPerCat = 5;
+    } else if (presetId === 'math_pct_teacher') {
       appState.drillConfig.mathCats = ['math_fraction_percent'];
       appState.drillConfig.mathPerCat = 8;
     } else if (presetId === 'math_vol_5day') {
@@ -5071,7 +5438,7 @@ window.applyDrillPreset = function(presetId) {
         : ['math_circle_geometry', 'math_vol_units', 'math_volume_displace', 'math_speed_graph'];
       appState.drillConfig.mathPerCat = 2;
     } else {
-      appState.drillConfig.mathCats = MATH_DRILL_CATEGORIES.filter(c => g !== 'P3' || c.grades.includes('P3')).map(c => c.key);
+      appState.drillConfig.mathCats = MATH_DRILL_CATEGORIES.filter(c => !c.grades || c.grades.includes(g)).map(c => c.key);
       appState.drillConfig.mathPerCat = 2;
     }
   }
@@ -5170,7 +5537,7 @@ function generateChiCustomDrillPaper() {
     const cnNum = CHI_NUM_LABELS[partIdx - 1] || String(partIdx);
 
     if (key === 'vocab_cloze') {
-      const bank = g === 'P3' ? P3_CHI_VOCAB_BANK : P6_CHI_VOCAB_BANK;
+      const bank = g === 'P3' ? P3_CHI_VOCAB_BANK : (g === 'P4' ? [...P3_CHI_VOCAB_BANK.slice(28), ...P6_CHI_VOCAB_BANK.slice(0, 20)] : P6_CHI_VOCAB_BANK);
       const picked = shuffle(bank).slice(0, perCat);
       const secMarks = picked.length * meta.defaultMarks;
       customSectionMeta[partIdx] = {
@@ -5194,8 +5561,8 @@ function generateChiCustomDrillPaper() {
         });
       });
     } else if (key === 'reading_deep') {
-      const bankKey = g === 'P3' ? 'chi_p3_eval2' : (g === 'P5' ? 'chi_p5_term2_p9' : 'chi_p6_eval2');
-      const track = g === 'P3' ? 'p3_chi' : 'p6_chi';
+      const bankKey = g === 'P3' ? 'chi_p3_eval2' : (g === 'P4' ? 'chi_p4_eval' : (g === 'P5' ? 'chi_p5_term2_p9' : 'chi_p6_eval2'));
+      const track = g === 'P3' ? 'p3_chi' : (g === 'P4' ? 'p4_chi' : (g === 'P5' ? 'p5_chi' : 'p6_chi'));
       const picked = window.pickNextReadingItem(`drill_${bankKey}`, EXAM_READING_BANKS[bankKey], track);
       const r = picked.item;
       if (r._isCustom) {
@@ -7373,6 +7740,84 @@ function generateMathCustomDrillPaper() {
           ],
           olympiadBonus: [
             { no: 9, marks: 2, type: 'mc', prompt: '[★ Olympiad Literary Device] In Paragraph 2, "thousands of twinkling stars... like spilled diamonds across velvet" is an example of:', options: { A: 'A simile comparing stars to diamonds on dark sky', B: 'A scientific measurement of star weight', C: 'A complaint about expensive jewellery', D: 'A warning about cold weather' }, ans: 'A', explain: 'Uses "like" to create a vivid simile comparing stars to diamonds on velvet.' }
+          ]
+        }
+      ],
+      p4_chi: [
+        {
+          title: '天台上的小小氣象站',
+          genre: '記敘文（小四中文・約 430 字）',
+          passage: '今年四年級開學後，常識科陳老師帶領我們在學校天台角落，親手建立了一個「小小氣象站」。站裏整齊地安裝了最高最低溫度計、風向標、雨量筒和百葉箱。每天小息，我和其他五名氣象小先鋒都會輪流走上天台，一絲不苟地記錄當天的氣溫、濕度和風速，再寫在大堂的壁報板上提醒全校同學。<br><br>起初，我覺得記錄氣象數據只是枯燥地抄寫數字，並沒有甚麼特別。直到十月中旬一個悶熱的星期四早上，我發現氣壓計數值比昨天突然下降了一大截，天空西南方也堆起厚重的灰黑色積雨雲，連平日愛在高空盤旋的麻雀也紛紛低飛避風。我立刻把觀察結果報告給陳老師。<br><br>陳老師細心核對天文台實時雷達圖後，讚許我觀察敏銳，並立刻通知體育科把原定在露天操場舉行的四年級接力預賽改到有蓋禮堂進行。果然不到半小時，天空便雷聲隆隆，傾盆大雨瞬間把操場澆成一片水澤，但全級同學都因為提早轉場而絲毫沒有淋濕，比賽順利完成！<br><br>自那天起，我再也不覺得抄錄數據沉悶了。原來大自然每天都在悄悄向我們發出信號，只要肯留心觀察、運用科學知識細心分析，這些看似微小的數字就能發揮意想不到的作用，守護身邊每一個人。',
+          questions: [
+            { no: 1, marks: 3, type: 'single', prompt: '請從第一段找出一個形容「做事非常細心認真，一點也不馬虎」的四字成語：', ans: '一絲不苟', explain: '第一段「一絲不苟地記錄當天的氣溫、濕度和風速」。' },
+            { no: 2, marks: 3, type: 'mc', prompt: '星期四早上，作者從哪些跡象推測快將下大雨？', options: { A: '氣溫降至零度', B: '氣壓計數值大降、西南方積起烏雲及麻雀低飛', C: '雨量筒突然破了一個洞', D: '風向標完全停止轉動' }, ans: 'B', explain: '第二段列舉了這三個清楚的自然與儀器訊號。' },
+            { no: 3, marks: 3, type: 'mc', prompt: '陳老師收到報告並核對雷達圖後，採取了甚麼行動？', options: { A: '取消全校所有課堂', B: '通知體育科把接力預賽改到有蓋禮堂進行', C: '要求同學在雨中繼續跑步', D: '拆掉天台氣象站' }, ans: 'B', explain: '第三段說明改到有蓋禮堂進行，讓比賽順利完成。' },
+            { no: 4, marks: 4, type: 'single', wideInput: true, prompt: '這次經歷令作者明白了一個甚麼道理？請用完整句子說明。<br>', ans: '只要肯留心觀察並運用科學知識細心分析，微小的數據也能發揮大作用守護身邊的人。', acceptKeywords: ['觀察', '科學'], explain: '扣緊第四段「留心觀察、運用科學知識細心分析」。' }
+          ],
+          advancedBonus: [{ no: 5, marks: 3, type: 'single', prompt: '【進階題】從第三段找出一個形容雷聲響亮連續的詞語：', ans: '雷聲隆隆', explain: '第三段「天空便雷聲隆隆」。' }],
+          olympiadBonus: [{ no: 6, marks: 4, type: 'mc', prompt: '【★ 尖子分析】作者在第二段寫「起初覺得枯燥」而在第四段寫「再也不覺得沉悶」，這屬於甚麼寫作手法？', options: { A: '前後對比，突顯經歷帶來的成長與轉變', B: '誇張手法', C: '設問手法', D: '順口溜' }, ans: 'A', explain: '以態度的前後轉變形成對比，令文章主題更深刻。' }]
+        },
+        {
+          title: '舊書交換日的奇蹟',
+          genre: '記敘文（小四中文・約 440 字）',
+          passage: '為了響應環保與推廣閱讀，學校圖書館在復活節假期前舉辦了「舊書飄香交換日」。每位同學可以把家裏看過、但依然保持整潔完好的課外書帶來換取「書券」，再憑券挑選別人捐出的心儀好書。我翻遍書櫃，挑出兩本已經讀過三遍的恐龍百科和偵探小說，興沖沖地交給圖書館管理員。<br><br>活動開始時，禮堂裏擺滿了五花八門的圖書，從科幻漫畫、成語故事到自然科普應有盡有。我在科普區流連許久，忽然被一本封面微微泛黃的《香港離島尋奇》吸引住了。翻開扉頁，上面竟夾着一張畫滿手繪小貝殼的書籤，背面工整地寫着：「願這本書陪你展開奇妙旅程！——六年前畢業的校友留。」<br><br>我驚喜得目不轉睛地細讀起來，書中不但詳細介紹了南丫島、蒲台島和東平洲的奇岩地貌，還有那位校友用鉛筆在頁邊寫下的實地考察筆記。回家後，我一口氣讀完大半本，更拉着爸爸約好下個月週末乘渡輪到東平洲親眼看看書裏介紹的頁岩海岸！<br><br>合上書本時，我忽然明白為甚麼活動叫「舊書飄香」——一本好書並不會因為被讀過而失去價值；相反，當它在不同愛書人手中代代相傳時，知識與善意就像清香一樣越飄越遠。',
+          questions: [
+            { no: 1, marks: 3, type: 'single', prompt: '從第二段找出一個形容「種類繁多、各式各樣」的四字成語：', ans: '五花八門', explain: '第二段「禮堂裏擺滿了五花八門的圖書」。' },
+            { no: 2, marks: 3, type: 'mc', prompt: '作者在《香港離島尋奇》裏發現了甚麼驚喜？', options: { A: '一張全新書展門票', B: '六年前校友留下的手繪書籤與實地考察筆記', C: '一張空白地圖', D: '一張數學試卷' }, ans: 'B', explain: '第二、三段記載了校友手繪書籤與頁邊實地考察筆記。' },
+            { no: 3, marks: 3, type: 'mc', prompt: '根據文章，為甚麼活動命名為「舊書飄香」？', options: { A: '因為舊書上噴了香水', B: '因為好書在讀者間傳遞，讓知識與善意像清香一樣流傳下去', C: '因為禮堂旁邊有花店', D: '因為圖書館賣麵包' }, ans: 'B', explain: '第四段點出核心寓意。' },
+            { no: 4, marks: 4, type: 'single', wideInput: true, prompt: '你支持學校舉辦「舊書交換日」嗎？請寫出兩個好處。<br>', ans: '我支持，因為既能環保減少浪費，又能讓同學免費閱讀更多不同類型的課外書並傳遞善意。', acceptKeywords: ['環保', '閱讀'], explain: '圍繞環保惜物與推廣閱讀分享作答。' }
+          ]
+        }
+      ],
+      p4_eng: [
+        {
+          title: 'The Floating Bookshop on Victoria Harbour',
+          genre: 'Feature Story (P.4 English • ~215 words)',
+          passage: 'Last Saturday morning, Mia and her younger brother Leo visited a huge white ship moored at Tsim Sha Tsui Pier. It was not an ordinary cruise liner—it was a floating bookshop carrying more than five thousand children\'s books from all over the world!<br><br>As soon as they stepped onto the wooden deck, Mia was amazed by the colourful bookshelves stretching from one end of the hall to the other. The science corner was even bigger than their school library. Leo ran straight to the animal section and picked up an illustrated guide about coral reefs, while Mia chose an adventure story about a young inventor.<br><br>At eleven o\'clock, a friendly storyteller gathered thirty children near the window overlooking Victoria Harbour. She read a funny tale about a clumsy penguin who tried to bake a birthday cake. Everyone laughed louder than the ferry horns outside! Before leaving, each child received a paper bookmark shaped like a lighthouse.<br><br>On the MTR ride home, Mia hugged her new book tightly and smiled. "That was the most exciting bookshop I have ever visited," she told Leo. "Books feel even more magical when you read them beside the sea."',
+          questions: [
+            { no: 1, marks: 2, type: 'mc', prompt: 'What was special about the huge white ship at Tsim Sha Tsui Pier?', options: { A: 'It was a seafood restaurant.', B: 'It was a floating bookshop with over 5,000 children\'s books.', C: 'It was a fishing boat.', D: 'It was an aquarium.' }, ans: 'B', explain: 'Paragraph 1 states it was a floating bookshop carrying more than 5,000 children\'s books.' },
+            { no: 2, marks: 2, type: 'mc', prompt: 'Which book did Leo choose on the ship?', options: { A: 'A comic about space rockets', B: 'An illustrated guide about coral reefs', C: 'A cookbook about cakes', D: 'A dictionary' }, ans: 'B', explain: 'Paragraph 2: "Leo ran straight to the animal section and picked up an illustrated guide about coral reefs".' },
+            { no: 3, marks: 2, type: 'mc', prompt: 'What souvenir did each child receive before leaving the ship?', options: { A: 'A toy penguin', B: 'A paper bookmark shaped like a lighthouse', C: 'A free ferry ticket', D: 'A pencil case' }, ans: 'B', explain: 'Paragraph 3 last sentence.' },
+            { no: 4, marks: 3, type: 'single', wideInput: true, prompt: 'What was the storyteller\'s funny tale about? (Complete sentence)<br>', ans: 'It was about a clumsy penguin who tried to bake a birthday cake.', acceptKeywords: ['penguin', 'cake'], explain: 'Paragraph 3: "a funny tale about a clumsy penguin who tried to bake a birthday cake".' },
+            { no: 5, marks: 3, type: 'single', prompt: 'Find ONE word in Paragraph 2 that means "very surprised": ____', ans: 'amazed', explain: 'Paragraph 2: "Mia was <strong>amazed</strong> by the colourful bookshelves".' }
+          ]
+        },
+        {
+          title: 'Grandpa\'s Rooftop Herb Garden',
+          genre: 'Narrative (P.4 English • ~210 words)',
+          passage: 'Every Sunday afternoon, Ryan helps his grandfather take care of a small rooftop garden above their old flat in Sham Shui Po. Although the rooftop is much smaller than a country park, Grandpa has turned it into a green oasis using recycled plastic bottles and wooden crates.<br><br>There are pots of mint, sweet basil, spring onions and tiny cherry tomatoes lined up neatly along the railing. Grandpa teaches Ryan how to test the soil with his fingers before watering. "If the soil is still damp, wait until tomorrow," Grandpa explains gently. "Too much water can hurt the roots more than too little."<br><br>Last month, Ryan planted six sunflower seeds in the sunniest corner. He measured the sprouts every weekend with a plastic ruler and wrote their heights in a notebook. Yesterday, the tallest sunflower finally opened its bright golden petals, towering higher than Ryan\'s shoulder!<br><br>After finishing their gardening chores, Grandma made fresh mint tea and tomato sandwiches for everyone. Sitting under the warm afternoon breeze, Ryan realised that growing plants takes patience, care and love—just like growing up.',
+          questions: [
+            { no: 1, marks: 2, type: 'mc', prompt: 'What does Grandpa use to make plant pots in his rooftop garden?', options: { A: 'Expensive marble bowls', B: 'Recycled plastic bottles and wooden crates', C: 'Old metal buckets', D: 'Glass jars' }, ans: 'B', explain: 'Paragraph 1 last sentence.' },
+            { no: 2, marks: 2, type: 'mc', prompt: 'Why does Ryan test the soil with his fingers before watering?', options: { A: 'To search for worms', B: 'To check if the soil is still damp so he does not overwater the roots', C: 'To count the seeds', D: 'To clean his hands' }, ans: 'B', explain: 'Paragraph 2: Grandpa explains too much water can hurt the roots.' },
+            { no: 3, marks: 2, type: 'mc', prompt: 'How tall was Ryan\'s tallest sunflower yesterday?', options: { A: 'Shorter than a pencil', B: 'Higher than Ryan\'s shoulder', C: 'As tall as the whole building', D: 'Ten centimetres tall' }, ans: 'B', explain: 'Paragraph 3: "towering higher than Ryan\'s shoulder".' },
+            { no: 4, marks: 3, type: 'single', wideInput: true, prompt: 'What snacks did Grandma prepare after gardening? (Complete sentence)<br>', ans: 'She made fresh mint tea and tomato sandwiches for everyone.', acceptKeywords: ['mint tea', 'sandwiches'], explain: 'Paragraph 4 first sentence.' },
+            { no: 5, marks: 3, type: 'single', prompt: 'Find ONE word in Paragraph 2 that means "slightly wet": ____', ans: 'damp', explain: 'Paragraph 2: "If the soil is still <strong>damp</strong>...".' }
+          ]
+        }
+      ],
+      p5_chi: [
+        {
+          title: '海防博物館裏的老炮台',
+          genre: '遊記與說明（小五中文・約 480 字）',
+          passage: '上個星期六，學校組織五年級同學前往位於筲箕灣的香港海防博物館參觀。沿途拾級而上，清涼的海風夾雜着淡淡的鹹味迎面拂來，鯉魚門海峽波光粼粼，大小船隻往來穿梭，景色開闊壯觀。<br><br>導賞員首先帶我們參觀建於十九世紀末的百年前舊炮台。厚實的花崗岩牆壁歷經百年風雨侵蝕，表面長出斑駁的青苔，卻依然巍然屹立。導賞員介紹道，鯉魚門是維多利亞港東面最狹窄的咽喉要道，昔日守軍在此設立炮台與魚雷發射站，正是為了抵禦外敵船艦入侵，守護整座城市的安全。<br><br>步入古蹟徑旁的展覽廳，最令我駐足凝望的是一封泛黃的家書複製品，旁邊展示着當年士兵使用過的鐵水壺和指南針。看着展櫃中簡陋的裝備，我彷彿穿越時空，體會到前人在艱苦環境下仍堅守崗位、保家衛國的勇氣與擔當。<br><br>回程時，夕陽為古老炮台鍍上一層溫暖的金光。昔日硝煙早已散去，取而代之的是今日的和平與繁榮。這次參觀讓我明白，學習歷史絕不只是背誦冰冷的年份，而是為了銘記先輩的付出，懂得更加珍惜眼前的安寧生活。',
+          questions: [
+            { no: 1, marks: 3, type: 'single', prompt: '請從第二段找出一個形容建築物「高大雄偉、穩固矗立」的四字成語：', ans: '巍然屹立', explain: '第二段「卻依然巍然屹立」。' },
+            { no: 2, marks: 3, type: 'mc', prompt: '昔日守軍為何選擇在鯉魚門設立炮台與魚雷發射站？', options: { A: '因為當地海灘最適合游泳', B: '因為鯉魚門是維港東面最狹窄的咽喉要道，有利防禦外敵入侵', C: '因為那裏盛產花崗岩', D: '因為附近有大型商場' }, ans: 'B', explain: '第二段指出鯉魚門是維港東面咽喉要道，便於抵禦入侵。' },
+            { no: 3, marks: 3, type: 'mc', prompt: '在展覽廳中，甚麼展品最令作者停步凝望並深受觸動？', options: { A: '現代軍艦模型', B: '泛黃的家書複製品、舊鐵水壺和指南針', C: '古代瓷器花瓶', D: '彩色風景明信片' }, ans: 'B', explain: '第三段開首清楚交代。' },
+            { no: 4, marks: 4, type: 'single', wideInput: true, prompt: '這次參觀海防博物館讓作者對「學習歷史」有了甚麼體會？<br>', ans: '學習歷史不只是背誦年份，而是為了銘記先輩的付出並懂得珍惜眼前的和平安寧生活。', acceptKeywords: ['珍惜', '和平'], explain: '扣緊第四段尾句主旨。' }
+          ]
+        }
+      ],
+      p5_eng: [
+        {
+          title: 'A Night Without Screens',
+          genre: 'Diary / Reflection (P.5 English • ~250 words)',
+          passage: 'Last Friday evening, a sudden power cut hit our housing estate in Sha Tin just as I was about to finish a level on my tablet. Every light, television and Wi-Fi router went dead at once. At first, I groaned loudly because I thought the night would be completely ruined.<br><br>Instead of panicking, Mum calmly lit three LED camping lanterns and placed them in the middle of the living room table. Dad opened the windows to let the cool autumn breeze drift in, then pulled an old dusty wooden chess set and a deck of cards out of the cupboard. "Since there is no electricity, let us travel back to the 1990s!" Dad joked.<br><br>For the next two hours, my parents taught my sister and me how to play traditional card games and make shadow animals on the wall with our hands. Grandpa even shared stories about his childhood when an entire neighbourhood used to share one black-and-white television. We laughed so hard that nobody even checked the time.<br><br>When the ceiling lights finally flickered back on at half past nine, none of us rushed back to our phones. That unexpected blackout taught me something important: technology is convenient, yet the warmest memories come from talking, laughing and spending real time with family.',
+          questions: [
+            { no: 1, marks: 2, type: 'mc', prompt: 'Why did the writer groan loudly when the power cut happened?', options: { A: 'He was afraid of thunderstorms.', B: 'He was in the middle of playing a game on his tablet and thought the night was ruined.', C: 'He lost his homework.', D: 'Dinner was burnt.' }, ans: 'B', explain: 'Paragraph 1 explains he was about to finish a level on his tablet.' },
+            { no: 2, marks: 2, type: 'mc', prompt: 'What did the family do during the two-hour blackout?', options: { A: 'They went to a shopping mall.', B: 'They played card games, made hand shadow animals and listened to Grandpa\'s stories.', C: 'They went to sleep immediately.', D: 'They repaired the Wi-Fi router.' }, ans: 'B', explain: 'Paragraph 3 lists all three family activities.' },
+            { no: 3, marks: 3, type: 'single', wideInput: true, prompt: 'What important lesson did the unexpected blackout teach the writer? (Complete sentence)<br>', ans: 'It taught him that although technology is convenient, the warmest memories come from spending real time with family.', acceptKeywords: ['family', 'memories'], explain: 'Paragraph 4 last sentence.' },
+            { no: 4, marks: 3, type: 'single', prompt: 'Find ONE word in Paragraph 4 that means "not planned or predicted": ____', ans: 'unexpected', explain: 'Paragraph 4: "That <strong>unexpected</strong> blackout taught me...".' }
           ]
         }
       ]
@@ -10945,6 +11390,296 @@ function generateChiUpperEvalPaper() {
       };
     }
 
+
+    // =========================================================================
+    // P4 FULL MATH MOCK PAPER (5 Parts, 25 Questions, 100 Marks — 100% Dynamic)
+    // =========================================================================
+    function generateP4Paper() {
+      const diff = appState.difficulty || 'advanced';
+      const pName = appState.protagonist || '小文';
+      const fName = appState.friend || '小誠';
+      const questions = [];
+      let qNo = 1;
+
+      // Part 1: 四則混合計算與巧算 (6 Qs @3% = 18%)
+      MATH_DRILL_GENERATORS.math_calc_clever('P4', diff, 6, pName, fName).forEach(it => {
+        questions.push({ ...it, no: qNo++, part: 1, marks: 3 });
+      });
+
+      // Part 2: 因數、倍數、HCF/LCM 與質數 (6 Qs @4% = 24%)
+      genMathP4FactorsMultiples('P4', diff, 6, pName, fName).forEach(it => {
+        questions.push({ ...it, no: qNo++, part: 2, marks: 4 });
+      });
+
+      // Part 3: 分數認識、假帶互換與同分母加減 (6 Qs @4% = 24%)
+      const p4FracBuilders = [
+        () => {
+          const den = pickOne([5, 6, 7, 8, 9]);
+          const whole = randInt(2, 5);
+          const rem = randInt(1, den - 1);
+          const imp = whole * den + rem;
+          return {
+            catTag: '假分數化帶分數', type: 'single',
+            prompt: `把假分數 <strong>${imp}/${den}</strong> 化為帶分數（格式例如 2又1/3）：____`,
+            ans: `${whole}又${rem}/${den}`, acceptAlts: [`${whole} ${rem}/${den}`],
+            workSteps: `${imp} ÷ ${den} = ${whole} 餘 ${rem} → ${whole}又${rem}/${den}`,
+            trapTip: '分子除以分母：商是整數部分，餘數是新分子，分母保持不變！',
+            explain: `${imp} ÷ ${den} = ${whole}……${rem}，所以是 <strong>${whole}又${rem}/${den}</strong>。`
+          };
+        },
+        () => {
+          const den = pickOne([4, 5, 6, 7, 8]);
+          const whole = randInt(2, 6);
+          const rem = randInt(1, den - 1);
+          const imp = whole * den + rem;
+          return {
+            catTag: '帶分數化假分數', type: 'single',
+            prompt: `把帶分數 <strong>${whole}又${rem}/${den}</strong> 化為假分數（格式例如 11/4）：____`,
+            ans: `${imp}/${den}`,
+            workSteps: `(${whole} × ${den} + ${rem}) / ${den} = ${imp}/${den}`,
+            trapTip: '切記用「整數 × 分母 ＋ 分子」作新分子，分母維持不變！',
+            explain: `${whole} × ${den} + ${rem} = ${imp}，故為 <strong>${imp}/${den}</strong>。`
+          };
+        },
+        () => {
+          const den = pickOne([7, 9, 11, 13]);
+          const a = randInt(2, den - 3), b = randInt(1, den - 1 - a);
+          return {
+            catTag: '同分母分數加法', type: 'single',
+            prompt: `計算：${a}/${den} + ${b}/${den} = ____`,
+            ans: `${a + b}/${den}`,
+            workSteps: `分母相同直接把分子相加：(${a} + ${b})/${den} = ${a + b}/${den}`,
+            trapTip: '同分母分數加減時，<strong>只加減分子，分母絕對不可相加</strong>！',
+            explain: `${a}/${den} + ${b}/${den} = <strong>${a + b}/${den}</strong>。`
+          };
+        },
+        () => {
+          const den = pickOne([5, 7, 9, 11]);
+          const sub = randInt(2, den - 1);
+          const w = randInt(2, 5);
+          return {
+            catTag: '整數減分數借位陷阱', type: 'single',
+            prompt: `計算：${w} − ${sub}/${den} = ____（以帶分數表示，如 2又3/5）`,
+            ans: `${w - 1}又${den - sub}/${den}`, acceptAlts: [`${w - 1} ${den - sub}/${den}`],
+            workSteps: `借 1 化分數：${w} = ${w - 1}又${den}/${den}；${w - 1}又${den}/${den} − ${sub}/${den} = ${w - 1}又${den - sub}/${den}`,
+            trapTip: '整數減真分數必須向整數借「1」化成 ${den}/${den}，整數部分會減少 1，切勿忘記退位！',
+            explain: `${w} − ${sub}/${den} = ${w - 1}又(${den}−${sub})/${den} = <strong>${w - 1}又${den - sub}/${den}</strong>。`
+          };
+        },
+        () => {
+          const pairs = [
+            { a: '3/4', b: '5/8', bigger: '3/4', exp: '通分母為 8：3/4 = 6/8 > 5/8' },
+            { a: '2/3', b: '5/6', bigger: '5/6', exp: '通分母為 6：2/3 = 4/6 < 5/6' },
+            { a: '3/5', b: '7/10', bigger: '7/10', exp: '通分母為 10：3/5 = 6/10 < 7/10' }
+          ];
+          const p = pickOne(pairs);
+          return {
+            catTag: '擴分比較分數大小', type: 'single',
+            prompt: `比較 <strong>${p.a}</strong> 和 <strong>${p.b}</strong>，哪一個分數較大？____`,
+            ans: p.bigger,
+            workSteps: p.exp,
+            trapTip: '異分母分數不可只看數字大小，必須先擴分通成相同分母再比較分子！',
+            explain: `${p.exp}，較大的是 <strong>${p.bigger}</strong>。`
+          };
+        },
+        () => {
+          const den = pickOne([6, 8, 10, 12]);
+          const num = den / 2;
+          return {
+            catTag: '約分最簡分數', type: 'single',
+            prompt: `把分數 <strong>${num}/${den}</strong> 約至最簡分數：____`,
+            ans: '1/2',
+            workSteps: `分子與分母同除以最大公因數 ${num}：${num}/${den} = 1/2`,
+            trapTip: '約分要一直除到分子和分母沒有大於 1 的公因數（互質）為止！',
+            explain: `同除以 ${num} 得最簡分數 <strong>1/2</strong>。`
+          };
+        }
+      ];
+      p4FracBuilders.forEach(fn => questions.push({ ...fn(), no: qNo++, part: 3, marks: 4 }));
+
+      // Part 4: 周界與複合圖形面積 SVG (4 Qs @4% = 16%)
+      genMathP4AreaPerimeter('P4', diff, 4, pName).forEach(it => {
+        questions.push({ ...it, no: qNo++, part: 4, marks: 4 });
+      });
+
+      // Part 5: 小四多步列式應用題 (3 Qs @6% = 18%)
+      const p4Words = [
+        () => {
+          const unit = randInt(16, 28), qty = randInt(4, 7), extra = randInt(12, 35);
+          const total = unit * qty + extra;
+          return {
+            catTag: '購物四則混合應用題', type: 'word',
+            prompt: `${pName}買了 ${qty} 本每本售 ${unit} 元的筆記簿和一個售 ${extra} 元的筆袋。如果他付 500 元紙幣，應找回多少元？`,
+            ans: String(500 - total), unit: '元',
+            workSteps: `500 − (${unit} × ${qty} + ${extra}) = 500 − (${unit * qty} + ${extra}) = 500 − ${total} = ${500 - total}（元）`,
+            trapTip: '找贖題要先把所有購買物品總價加起（用括號括住），再由 500 元減去總價！',
+            explain: `總花費 ${unit * qty + extra} 元，找回 500 − ${total} = <strong>${500 - total}</strong> 元。`
+          };
+        },
+        () => {
+          const perBox = randInt(12, 18), boxes = randInt(5, 9), share = pickOne([3, 6]);
+          const total = perBox * boxes;
+          const adjBoxes = boxes % share === 0 ? boxes : boxes + (share - (boxes % share));
+          const tot2 = perBox * adjBoxes;
+          const each = tot2 / share;
+          return {
+            catTag: '「自己＋朋友」平分陷阱', type: 'word',
+            prompt: `老師把 ${adjBoxes} 盒每盒有 ${perBox} 粒的貼紙，平均分給 ${pName}和他的 ${share - 1} 位好朋友。每人分得貼紙多少粒？`,
+            ans: String(each), unit: '粒',
+            workSteps: `總人數 = 1 + ${share - 1} = ${share} 人；每人分得 = ${perBox} × ${adjBoxes} ÷ ${share} = ${tot2} ÷ ${share} = ${each}（粒）`,
+            trapTip: '經典文字陷阱：「${pName}和他的 ${share - 1} 位好朋友」合共是 ${share} 人，不是 ${share - 1} 人！',
+            explain: `合共 ${share} 人平分 ${tot2} 粒貼紙，每人得 <strong>${each}</strong> 粒。`
+          };
+        },
+        () => {
+          const a = randInt(24, 48), k = randInt(2, 4), diff2 = randInt(6, 15);
+          const b = a * k - diff2;
+          return {
+            catTag: '倍數與和差兩步應用題', type: 'word',
+            prompt: `${pName}有 ${a} 張閃卡，${fName}的閃卡數量比${pName}的 ${k} 倍少 ${diff2} 張。兩人共有閃卡多少張？`,
+            ans: String(a + b), unit: '張',
+            workSteps: `${fName}有：${a} × ${k} − ${diff2} = ${b}（張）；兩人共有：${a} + ${b} = ${a + b}（張）`,
+            trapTip: '細看題目最後問的是「兩人共有」多少張，求出${fName}的張數後別忘記加回${pName}原本的 ${a} 張！',
+            explain: `${fName}有 ${b} 張，兩人共有 ${a} + ${b} = <strong>${a + b}</strong> 張。`
+          };
+        }
+      ];
+      p4Words.forEach(fn => questions.push({ ...fn(), no: qNo++, part: 5, marks: 6 }));
+
+      appState.currentPaper = {
+        grade: 'p4',
+        maxMarks: 100,
+        seedId: `#P4MATH-${diff.toUpperCase().slice(0, 3)}-${String(appState.paperCount).padStart(2, '0')}`,
+        questions
+      };
+    }
+
+    // =========================================================================
+    // P5 FULL MATH MOCK PAPER (5 Parts, 24 Questions, 100 Marks — 100% Dynamic)
+    // =========================================================================
+    function generateP5Paper() {
+      const diff = appState.difficulty || 'advanced';
+      const pName = appState.protagonist || '小文';
+      const fName = appState.friend || '小誠';
+      const questions = [];
+      let qNo = 1;
+
+      // Part 1: 分數比較與通分排序 (6 Qs @3% = 18%)
+      genMathFractionCompare('P5', diff, 6, pName, fName).forEach(it => {
+        questions.push({ ...it, no: qNo++, part: 1, marks: 3 });
+      });
+
+      // Part 2: 容量與體積單位轉換 (6 Qs @3% = 18%)
+      genMathVolUnits('P5', diff, 6, pName, fName).forEach(it => {
+        questions.push({ ...it, no: qNo++, part: 2, marks: 3 });
+      });
+
+      // Part 3: 小數巧算與平均數邏輯 (6 Qs @4% = 24%)
+      MATH_DRILL_GENERATORS.math_calc_clever('P5', diff, 3, pName, fName).forEach(it => {
+        questions.push({ ...it, no: qNo++, part: 3, marks: 4 });
+      });
+      MATH_DRILL_GENERATORS.math_average_logic('P5', diff, 3, pName, fName).forEach(it => {
+        questions.push({ ...it, no: qNo++, part: 3, marks: 4 });
+      });
+
+      // Part 4: 幾何複合面積與容積 (4 Qs @5% = 20%)
+      genMathP4AreaPerimeter('P5', diff, 2, pName).forEach(it => {
+        questions.push({ ...it, no: qNo++, part: 4, marks: 5 });
+      });
+      MATH_DRILL_GENERATORS.math_volume_displace('P5', diff, 2, pName, fName).forEach(it => {
+        questions.push({ ...it, no: qNo++, part: 4, marks: 5 });
+      });
+
+      // Part 5: 小五多步列式應用題 (4 Qs @5% = 20%)
+      MATH_DRILL_GENERATORS.math_word_traps('P5', diff, 4, pName, fName).forEach(it => {
+        questions.push({ ...it, no: qNo++, part: 5, marks: 5 });
+      });
+
+      appState.currentPaper = {
+        grade: 'p5',
+        maxMarks: 100,
+        seedId: `#P5MATH-${diff.toUpperCase().slice(0, 3)}-${String(appState.paperCount).padStart(2, '0')}`,
+        questions
+      };
+    }
+
+    // =========================================================================
+    // P4 ENGLISH CORE GRAMMAR & READING MOCK QUIZ (5 Parts, 50 Marks)
+    // =========================================================================
+    function generateP4EngPaper() {
+      const diff = appState.difficulty || 'advanced';
+      const questions = [];
+      let qNo = 1;
+
+      // Part A: Comparatives & Superlatives (5 Qs @2m = 10m)
+      const compPool = shuffle([
+        { prompt: 'An elephant is much [[0]] (heavy) than a zebra.', ans: ['heavier'], tip: 'Drop -y and add -ier for two-syllable adjectives ending in consonant + y (heavy → heavier).', exp: 'Comparing two animals with "than" → <strong>heavier</strong>.' },
+        { prompt: 'Tai Mo Shan is the [[0]] (high) mountain in Hong Kong.', ans: ['highest'], tip: 'With "the" comparing three or more things, use the superlative (-est).', exp: 'Superlative of high → <strong>highest</strong>.' },
+        { prompt: 'This storybook is [[0]] (interesting) than the comic book.', ans: ['more interesting'], tip: 'Long adjectives (3+ syllables) use "more ..." for comparatives, NOT "-er"!', exp: 'Comparative of interesting → <strong>more interesting</strong>.' },
+        { prompt: 'Today\'s weather is [[0]] (bad) than yesterday\'s.', ans: ['worse'], tip: 'Irregular comparative trap: bad → worse → worst (never "badder")!', exp: 'Irregular comparative of bad → <strong>worse</strong>.' },
+        { prompt: 'Lily is the [[0]] (good) swimmer in Primary 4.', ans: ['best'], tip: 'Irregular superlative: good → better → best!', exp: 'Superlative of good → <strong>best</strong>.' },
+        { prompt: 'The cheetah runs [[0]] (fast) than any other land animal.', ans: ['faster'], tip: 'Short adjective + -er with "than".', exp: 'Comparative of fast → <strong>faster</strong>.' }
+      ]).slice(0, 5);
+      compPool.forEach(it => questions.push({ no: qNo++, part: 1, marks: 2, type: 'multi', catTag: 'Comparatives / Superlatives', prompt: it.prompt, ans: it.ans, trapTip: it.tip, explain: it.exp }));
+
+      // Part B: Simple Past vs Present Continuous (6 Qs @2m = 12m)
+      const tensePool = shuffle([
+        { prompt: 'Look! The kittens [[0]] (chase) a red butterfly in the garden now.', ans: ['are chasing'], tip: '"Look!" + "now" = Present Continuous (am/is/are + V-ing); drop silent -e in chase → chasing.', exp: 'Plural subject "kittens" + now → <strong>are chasing</strong>.' },
+        { prompt: 'We [[0]] (visit) the Hong Kong Science Museum last Sunday.', ans: ['visited'], tip: '"last Sunday" signals Simple Past Tense.', exp: 'Regular past tense → <strong>visited</strong>.' },
+        { prompt: 'My father [[0]] (buy) a new helmet for me two days ago.', ans: ['bought'], tip: 'Irregular verb trap: buy → bought (never "buyed")!', exp: '"two days ago" → Simple Past <strong>bought</strong>.' },
+        { prompt: 'Shh! Be quiet! The baby [[0]] (sleep) in the bedroom.', ans: ['is sleeping'], tip: '"Shh! Be quiet!" indicates an action happening right now.', exp: 'Singular subject → <strong>is sleeping</strong>.' },
+        { prompt: 'Did you [[0]] (finish) your Maths worksheet yesterday evening?', ans: ['finish'], tip: 'After "Did", ALWAYS use the base form of the verb (never "Did you finished")!', exp: 'Base verb after "Did" → <strong>finish</strong>.' },
+        { prompt: 'Tom [[0]] (not go) to school yesterday because he had a fever.', ans: ["didn't go"], acceptAlts: ['did not go'], tip: 'Negative Simple Past = did not / didn\'t + base verb (go, NOT went)!', exp: 'Negative past → <strong>didn\'t go</strong> (or did not go).' }
+      ]);
+      tensePool.forEach(it => questions.push({ no: qNo++, part: 2, marks: 2, type: 'multi', catTag: 'P4 Mixed Tenses', prompt: it.prompt, ans: it.ans, trapTip: it.tip, explain: it.exp }));
+
+      // Part C: Quantifiers & Prepositions (5 Qs @2m = 10m)
+      const quantPool = shuffle([
+        { prompt: 'There is only ____ milk left in the fridge. Let\'s buy a carton.', options: { A: 'a little', B: 'a few', C: 'many', D: 'any' }, ans: 'A', tip: '"milk" is uncountable → use "a little" (NOT "a few" or "many").', exp: 'Uncountable noun in positive sentence → <strong>a little</strong>.' },
+        { prompt: 'Are there ____ fresh strawberries in the basket?', options: { A: 'some', B: 'any', C: 'a little', D: 'much' }, ans: 'B', tip: 'Use "any" in standard questions and negative sentences!', exp: 'Question with plural countable noun → <strong>any</strong>.' },
+        { prompt: 'My birthday party will start ____ three o\'clock ____ Saturday afternoon.', options: { A: 'in / on', B: 'at / on', C: 'on / at', D: 'at / in' }, ans: 'B', tip: 'Use "at" for exact clock times (at 3 o\'clock) and "on" for specific days/parts of days (on Saturday afternoon)!', exp: '<strong>at</strong> 3 o\'clock, <strong>on</strong> Saturday afternoon.' },
+        { prompt: 'Only ____ students forgot to bring their PE uniforms today.', options: { A: 'a little', B: 'much', C: 'a few', D: 'any' }, ans: 'C', tip: '"students" is plural countable → use "a few".', exp: 'Countable plural noun → <strong>a few</strong>.' },
+        { prompt: 'The post office is ____ the bakery and the clinic.', options: { A: 'between', B: 'under', C: 'on', D: 'at' }, ans: 'A', tip: 'Use "between A and B" for a place in the middle of two locations.', exp: '<strong>between</strong> A and B.' }
+      ]);
+      quantPool.forEach(it => questions.push({ no: qNo++, part: 3, marks: 2, type: 'mc', catTag: 'Quantifiers & Prepositions', prompt: it.prompt, options: it.options, ans: it.ans, trapTip: it.tip, explain: it.exp }));
+
+      // Part D: Proofreading (3 Qs @2m = 6m)
+      const proofPool = [
+        { prompt: 'Find the mistake in brackets and write the correct word: "Yesterday I [go] to Ocean Park with my cousin." → ____', ans: 'went', tip: '"Yesterday" requires past tense of go → went.', explain: 'Change "go" to <strong>went</strong>.' },
+        { prompt: 'Find the mistake in brackets and write the correct word: "This puzzle is [easyer] than the first one." → ____', ans: 'easier', tip: 'Consonant + y changes y to i before -er: easy → easier.', explain: 'Change "easyer" to <strong>easier</strong>.' },
+        { prompt: 'Find the mistake in brackets and write the correct word: "There are too [much] cars on the road this morning." → ____', ans: 'many', tip: '"cars" is countable plural → use "many" instead of "much".', explain: 'Change "much" to <strong>many</strong>.' }
+      ];
+      proofPool.forEach(it => questions.push({ no: qNo++, part: 4, marks: 2, type: 'single', catTag: 'P4 Proofreading', prompt: it.prompt, ans: it.ans, trapTip: it.tip, explain: it.explain }));
+
+      // Part E: P4 English Reading Comprehension (12m)
+      const p4List = READING_HUB_LIBRARY.p4_eng || [];
+      const picked = window.pickNextReadingItem('eng_p4_quiz_reading', p4List, 'p4_eng');
+      const story = picked.item || p4List[0];
+      if (story) {
+        const boxHtml = `
+          <div class="my-2 p-4 rounded-xl bg-blue-50/70 border border-blue-200 text-sm leading-relaxed text-slate-800 space-y-2">
+            <div class="font-bold text-base text-blue-950 text-center">${story.title}</div>
+            <div>${story.passage}</div>
+          </div>`;
+        story.questions.forEach((rq, idx) => {
+          questions.push({
+            ...rq,
+            no: qNo++,
+            part: 5,
+            sectionHeaderHtml: idx === 0 ? boxHtml : null,
+            catTag: 'P4 Reading'
+          });
+        });
+      }
+
+      appState.currentPaper = {
+        grade: 'eng_p4_quiz',
+        maxMarks: 50,
+        seedId: `#P4ENG-QUIZ-${String(appState.paperCount).padStart(2, '0')}`,
+        questions
+      };
+    }
+
     function generateMockPaper() {
       if (appState.grade === 'mistake_drill') {
         if (window.generateMistakeDrillPaper) window.generateMistakeDrillPaper();
@@ -10996,6 +11731,12 @@ function generateChiUpperEvalPaper() {
         generateP6BPaper();
       } else if (appState.grade === 'p6') {
         generateP6Paper();
+      } else if (appState.grade === 'p5') {
+        generateP5Paper();
+      } else if (appState.grade === 'p4') {
+        generateP4Paper();
+      } else if (appState.grade === 'eng_p4_quiz') {
+        generateP4EngPaper();
       } else {
         generateP3Paper();
       }
@@ -11176,6 +11917,27 @@ function generateChiUpperEvalPaper() {
       mistake_drill: {
         1: { title: '🎯 個人錯題精準重溫卷（答對即自動移出錯題本！）', gridCols: 'grid-cols-1 gap-y-4' }
       },
+      p4: {
+        1: { title: '（一）四則混合計算與分配律巧算。（18% @3%）', gridCols: 'grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3' },
+        2: { title: '（二）因數、倍數、HCF／LCM 與質數概念。（24% @4%）', gridCols: 'grid-cols-1 gap-y-3.5' },
+        3: { title: '（三）分數認識、假帶分數互換與加減。（24% @4%）', gridCols: 'grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3' },
+        4: { title: '（四）周界與複合 L-形圖形面積（附 SVG 圖解）。（16% @4%）', gridCols: 'grid-cols-1 gap-y-4' },
+        5: { title: '（五）列式應用題。（18% @6%）', gridCols: 'grid-cols-1 gap-y-4' }
+      },
+      p5: {
+        1: { title: '（一）分數通分比較與排序。（18% @3%）', gridCols: 'grid-cols-1 gap-y-3' },
+        2: { title: '（二）容量與體積單位換算。（18% @3%）', gridCols: 'grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3' },
+        3: { title: '（三）小數巧算與平均數邏輯。（24% @4%）', gridCols: 'grid-cols-1 gap-y-3.5' },
+        4: { title: '（四）複合面積與容積排水法。（20% @5%）', gridCols: 'grid-cols-1 gap-y-4' },
+        5: { title: '（五）多步列式應用題。（20% @5%）', gridCols: 'grid-cols-1 gap-y-4' }
+      },
+      eng_p4_quiz: {
+        1: { title: 'Part A. Comparatives & Superlatives (10m @2m)', gridCols: 'grid-cols-1 gap-y-3' },
+        2: { title: 'Part B. Mixed Tenses: Simple Past vs Present Continuous (12m @2m)', gridCols: 'grid-cols-1 gap-y-3' },
+        3: { title: 'Part C. Quantifiers (some/any/a few/a little) & Prepositions (10m @2m)', gridCols: 'grid-cols-1 gap-y-3' },
+        4: { title: 'Part D. Proofreading 改錯 (6m @2m)', gridCols: 'grid-cols-1 gap-y-3' },
+        5: { title: 'Part E. Reading Comprehension (12m)', gridCols: 'grid-cols-1 gap-y-3.5' }
+      },
       p6: {
         1: { title: '（一）計算下列各題。（16% @2%）', gridCols: 'grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3' },
         2: { title: '（二）數學小測・平均數概念。（8% @2%）', gridCols: 'grid-cols-1 gap-y-4' },
@@ -11194,12 +11956,14 @@ function generateChiUpperEvalPaper() {
 
       document.getElementById('paperSeedLabel').textContent = `卷號：${paper.seedId}`;
       const dCfg = appState.drillConfig || DEFAULT_DRILL_CONFIG;
-      const gCn = g => g === 'P3' ? '三年級' : (g === 'P5' ? '五年級' : '六年級');
+      const gCn = g => g === 'P3' ? '三年級' : (g === 'P4' ? '四年級' : (g === 'P5' ? '五年級' : '六年級'));
       const autoTitles = {
-        mistake_drill: `${window.getActiveProfileId && window.getActiveProfileId() === 'p3' ? '小三檔案' : '小六檔案'}・專屬錯題重溫卷`,
+        mistake_drill: `${({p3:'小三檔案',p4:'小四檔案',p5:'小五檔案',p6:'小六檔案'})[window.getActiveProfileId ? window.getActiveProfileId() : 'p6']}・專屬錯題重溫卷`,
         chi_custom_drill: `小學${gCn(dCfg.chiGrade)}中文科・自選題型專項練習卷`,
         math_custom_drill: `小學${gCn(dCfg.mathGrade)}數學科・自選題型專項練習卷`,
         p3: '小學三年級數學科模擬練習卷',
+        p4: '小學四年級數學科綜合模擬練習卷',
+        p5: '小學五年級數學科綜合模擬練習卷',
         p6: '小學六年級數學科模擬練習卷',
         p6b: '小學六年級數學科模擬練習卷（下期單元）',
         chi_p3: '小學三年級中文科模擬練習卷',
@@ -11220,11 +11984,16 @@ function generateChiUpperEvalPaper() {
         chi_upper_eval: '高小中文科語文運用評估模擬卷',
         chi_narrative: '高小中文科記敘文寫作工作紙',
         eng_p3u3: 'Primary 3 English — Unit 3 Mock Quiz',
+        eng_p4_quiz: 'Primary 4 English — Core Grammar & Reading Mock Quiz',
         eng_p6u3: 'Primary 6 English — Unit 3 Mock Quiz',
         reading_hub: {
           p3_chi: '小學三年級中文閱讀理解練習卷',
+          p4_chi: '小學四年級中文閱讀理解練習卷',
+          p5_chi: '小學五年級中文閱讀理解練習卷',
           p6_chi: '小學六年級中文閱讀理解練習卷',
           p3_eng: 'Primary 3 English Reading Comprehension',
+          p4_eng: 'Primary 4 English Reading Comprehension',
+          p5_eng: 'Primary 5 English Reading Comprehension',
           p6_eng: 'Primary 6 English Reading Comprehension'
         }[appState.readingTrack] || '小學閱讀理解模擬練習卷'
       };
@@ -11234,8 +12003,8 @@ function generateChiUpperEvalPaper() {
         if (titleInputEl) titleInputEl.value = appState.schoolTitle;
       }
       document.getElementById('paperSchoolHeading').textContent = appState.schoolTitle || autoTitles[appState.grade] || '小學模擬練習卷';
-      const rTrackNames = { p3_chi: '小三中文閱讀理解', p6_chi: '小六中文閱讀理解', p3_eng: 'P.3 English Reading', p6_eng: 'P.6 English Reading' };
-      document.getElementById('paperGradeSubtitle').textContent = appState.grade === 'mistake_drill' ? '針對過往答錯題目精準重溫・答對自動標記為「已掌握」' : (appState.grade === 'chi_custom_drill' ? `${gCn(dCfg.chiGrade)}中文專項（已選 ${(dCfg.chiCats || []).length} 大分類・每類 ${dCfg.chiPerCat || 2} 題・附失分陷阱解析）` : (appState.grade === 'math_custom_drill' ? `${gCn(dCfg.mathGrade)}數學專項（已選 ${(dCfg.mathCats || []).length} 大分類・每類 ${dCfg.mathPerCat || 2} 題・附失分陷阱解析）` : (appState.grade === 'eng_p5_term2_exam' ? 'Reading & Usage (80 marks・40 mins・Parts A–I)' : (appState.grade === 'eng_p6_term1_exam' ? 'Reading & Usage (80m・40m) + Writing (20m・20m)' : (appState.grade === 'sci_p5_term2_exam' ? 'Life Cycle・Habitat・Food Chain・Plants・Pollution (30 marks・25 mins)' : (appState.grade === 'sci_p6_exam' ? 'Simple Machines・Inertia・Levers・Gears・Pulleys (30 marks・25 mins)' : (appState.grade === 'hum_p3_eval2' ? '單元二：如何善用金錢（口頭匯報・10分）' : (appState.grade === 'hum_p5_term2_exam' ? '下學期綜合人文科期考範圍（9 大題型・滿分 60 分・50 分鐘）' : (appState.grade === 'hum_p6_exam' ? '上學期綜合人文科期考範圍（滿分 60 分）' : (appState.grade === 'chi_mandarin_dict' ? '集中收錄評估讀默／背默課文與日常默書・可調語速、重複次數與停頓' : (appState.grade === 'chi_p5_term2_exam' ? '下學期期考閱讀卷（10大題型・6詞不供詞＋9成語全考・108分）' : (appState.grade === 'chi_p6_term1_exam' ? '上學期大考閱讀卷（10大題型・7詞不供詞＋9成語全考・110分）' : (appState.grade === 'chi_p3_eval2' ? '12月16日評估二範圍（15詞不供詞＋15成語全考・100分・背默見普通話讀默）' : (appState.grade === 'chi_p6_eval2' ? '12月7日評估二範圍（15詞不供詞＋15成語全考・100分・讀默背默見普通話讀默）' : (appState.grade === 'chi_upper_eval' ? '語文運用（18成語全考）＋人物傳記閱讀＋拼音（91分）' : (appState.grade === 'chi_narrative' ? '命題寫作：記敘文（100分）' : (appState.grade === 'chi_letter' ? '情景寫作：實用文書信（30分）' : (appState.grade === 'reading_hub' ? rTrackNames[appState.readingTrack] : (appState.grade === 'chi_p6' ? `六年級中文科（單元 ${appState.chiUnits.join('、')} 全部詞語不重複）` : (appState.grade === 'chi_p3' ? `三年級中文科（單元 ${appState.chiUnits.join('、')} 全部詞語不重複）` : (appState.grade === 'eng_p6u3' ? 'P.6 English (Unit 3 Quiz)' : (appState.grade === 'eng_p3u3' ? 'P.3 English (Unit 3 Quiz)' : (appState.grade === 'p3' ? '三年級數學科' : (appState.grade === 'p6b' ? '六年級數學科（角和度・圓形圖・速率）' : '六年級數學科（期中範圍）'))))))))))))))))))))))));
+      const rTrackNames = { p3_chi: '小三中文閱讀理解', p4_chi: '小四中文閱讀理解', p5_chi: '小五中文閱讀理解', p6_chi: '小六中文閱讀理解', p3_eng: 'P.3 English Reading', p4_eng: 'P.4 English Reading', p5_eng: 'P.5 English Reading', p6_eng: 'P.6 English Reading' };
+      document.getElementById('paperGradeSubtitle').textContent = appState.grade === 'mistake_drill' ? '針對過往答錯題目精準重溫・答對自動標記為「已掌握」' : (appState.grade === 'chi_custom_drill' ? `${gCn(dCfg.chiGrade)}中文專項（已選 ${(dCfg.chiCats || []).length} 大分類・每類 ${dCfg.chiPerCat || 2} 題・附失分陷阱解析）` : (appState.grade === 'math_custom_drill' ? `${gCn(dCfg.mathGrade)}數學專項（已選 ${(dCfg.mathCats || []).length} 大分類・每類 ${dCfg.mathPerCat || 2} 題・附失分陷阱解析）` : (appState.grade === 'eng_p5_term2_exam' ? 'Reading & Usage (80 marks・40 mins・Parts A–I)' : (appState.grade === 'eng_p6_term1_exam' ? 'Reading & Usage (80m・40m) + Writing (20m・20m)' : (appState.grade === 'sci_p5_term2_exam' ? 'Life Cycle・Habitat・Food Chain・Plants・Pollution (30 marks・25 mins)' : (appState.grade === 'sci_p6_exam' ? 'Simple Machines・Inertia・Levers・Gears・Pulleys (30 marks・25 mins)' : (appState.grade === 'hum_p3_eval2' ? '單元二：如何善用金錢（口頭匯報・10分）' : (appState.grade === 'hum_p5_term2_exam' ? '下學期綜合人文科期考範圍（9 大題型・滿分 60 分・50 分鐘）' : (appState.grade === 'hum_p6_exam' ? '上學期綜合人文科期考範圍（滿分 60 分）' : (appState.grade === 'chi_mandarin_dict' ? '集中收錄評估讀默／背默課文與日常默書・可調語速、重複次數與停頓' : (appState.grade === 'chi_p5_term2_exam' ? '下學期期考閱讀卷（10大題型・6詞不供詞＋9成語全考・108分）' : (appState.grade === 'chi_p6_term1_exam' ? '上學期大考閱讀卷（10大題型・7詞不供詞＋9成語全考・110分）' : (appState.grade === 'chi_p3_eval2' ? '12月16日評估二範圍（15詞不供詞＋15成語全考・100分・背默見普通話讀默）' : (appState.grade === 'chi_p6_eval2' ? '12月7日評估二範圍（15詞不供詞＋15成語全考・100分・讀默背默見普通話讀默）' : (appState.grade === 'chi_upper_eval' ? '語文運用（18成語全考）＋人物傳記閱讀＋拼音（91分）' : (appState.grade === 'chi_narrative' ? '命題寫作：記敘文（100分）' : (appState.grade === 'chi_letter' ? '情景寫作：實用文書信（30分）' : (appState.grade === 'reading_hub' ? rTrackNames[appState.readingTrack] : (appState.grade === 'chi_p6' ? `六年級中文科（單元 ${appState.chiUnits.join('、')} 全部詞語不重複）` : (appState.grade === 'chi_p3' ? `三年級中文科（單元 ${appState.chiUnits.join('、')} 全部詞語不重複）` : (appState.grade === 'eng_p6u3' ? 'P.6 English (Unit 3 Quiz)' : (appState.grade === 'eng_p3u3' ? 'P.3 English (Unit 3 Quiz)' : (appState.grade === 'p3' ? '三年級數學科' : (appState.grade === 'p4' ? '四年級數學科（四則巧算・因數倍數・分數・L形面積）' : (appState.grade === 'p5' ? '五年級數學科（分數比較・容量體積・平均數・排水法）' : (appState.grade === 'eng_p4_quiz' ? 'P.4 English Core Grammar & Reading (50 marks)' : (appState.grade === 'p6b' ? '六年級數學科（角和度・圓形圖・速率）' : '六年級數學科（期中範圍）')))))))))))))))))))))))))));
       const maxMarks = appState.currentPaper && appState.currentPaper.maxMarks ? appState.currentPaper.maxMarks : ((appState.grade === 'eng_p3u3' || appState.grade === 'eng_p6u3') ? 50 : 100);
       document.getElementById('paperMaxMarksHeader').textContent = String(maxMarks);
       document.getElementById('totalMaxScoreNum').textContent = String(maxMarks);
@@ -11840,40 +12609,43 @@ function generateChiUpperEvalPaper() {
 
     const SUBJECT_MODULES = {
       chi: [
-        { grade: 'chi_custom_drill', profiles: ['p3', 'p6'], label: '🎯 中文科・自選題型專項練習（10大分類）', desc: '按所選學生年級自由勾選題型分類（近義成語／短段主旨／排句／修辭／病句／拼音／閱讀）與難度分層' },
+        { grade: 'chi_custom_drill', profiles: ['p3', 'p4', 'p5', 'p6'], label: '🎯 中文科・自選題型專項練習（10大分類）', desc: '對應當前學生年級自由勾選分類（近義成語／短段主旨／排句／修辭／病句／拼音／閱讀）與難度分層' },
         { grade: 'chi_p3_eval2', profiles: ['p3'], label: '🎯 小三中文評估二（12月16日範圍・100分）', desc: '15詞不供詞全考・單元三15成語全考・10詞拼音・10篇閱讀不重複（背默見普通話讀默）' },
         { grade: 'chi_p3', profiles: ['p3'], label: '🀄 小三中文・識字加油站（單元1–5・58詞全考）', desc: '自由勾選單元 1–5 全部詞語填充（不重複）與課文金句' },
+        { grade: 'chi_p5_term2_exam', profiles: ['p5'], label: '📘 小五中文・下學期期考閱讀卷（108分・10大題型）', desc: '字詞運用・6詞不供詞・9成語全考・重組・造句・排句・拼音・綜合・雙閱讀各10篇不重複' },
         { grade: 'chi_p6_eval2', profiles: ['p6'], label: '🎯 小六中文評估二（12月7日範圍・100分）', desc: '15詞不供詞全考・單元三15成語全考・4課拼音・10篇閱讀不重複（讀默背默見普通話讀默）' },
         { grade: 'chi_p6_term1_exam', profiles: ['p6'], label: '🏆 小六中文・上學期大考閱讀卷（110分・10大題型）', desc: '選詞/7詞不供詞・重組・排句・22字造句・9成語全考・拼音・歷史＋說明文雙閱讀各10篇不重複' },
-        { grade: 'chi_p5_term2_exam', profiles: ['p6'], label: '📘 小五中文・下學期期考閱讀卷（溫故・108分）', desc: '字詞運用・6詞不供詞・9成語全考・重組・造句・排句・拼音・綜合・雙閱讀各10篇不重複' },
         { grade: 'chi_p6', profiles: ['p6'], label: '🏮 小六中文・識字加油站（單元1–5・50詞全考）', desc: '自由勾選單元 1–5 全部詞語填充（不重複）與語文運用（讀默背默金句已歸類至普通話讀默）' },
-        { grade: 'chi_upper_eval', profiles: ['p6'], label: '🏛️ 高小中文語文運用評估卷（91分）', desc: '18個範圍成語全考・排句成段・修辭・說明方法・10篇人物傳記閱讀不重複・拼音' },
+        { grade: 'chi_upper_eval', profiles: ['p5', 'p6'], label: '🏛️ 高小中文語文運用評估卷（91分）', desc: '18個範圍成語全考・排句成段・修辭・說明方法・10篇人物傳記閱讀不重複・拼音' },
         { grade: 'chi_mandarin_dict', profiles: ['p3', 'p6'], label: '🎙️ 普通話讀默／背默朗讀器（評估課文＋日常默書）', desc: '自動對應當前學生年級的評估課文讀默背默、識字加油站金句及自訂詞句，可調語速與停頓' },
-        { grade: 'chi_narrative', profiles: ['p6'], label: '📝 高小中文記敘文寫作工作坊（100分）', desc: '倒敘＋詳略大綱表・佳詞諺語・400格稿紙' },
-        { grade: 'chi_letter', profiles: ['p3', 'p6'], label: '✉️ 中文實用文・書信寫作工作坊（30分）', desc: '5大情景輪播・格式自檢・附可列印稿紙' },
-        { grade: 'reading_hub', profiles: ['p3', 'p6'], label: '📖 閱讀理解專項訓練（自動對應年級）', desc: '原創故事不重複輪播＋無限匯入／刪除自訂篇章' }
+        { grade: 'chi_narrative', profiles: ['p5', 'p6'], label: '📝 高小中文記敘文寫作工作坊（100分）', desc: '倒敘＋詳略大綱表・佳詞諺語・400格稿紙' },
+        { grade: 'chi_letter', profiles: ['p3', 'p4', 'p5', 'p6'], label: '✉️ 中文實用文・書信寫作工作坊（30分）', desc: '5大情景輪播・格式自檢・附可列印稿紙' },
+        { grade: 'reading_hub', profiles: ['p3', 'p4', 'p5', 'p6'], label: '📖 閱讀理解專項訓練（專屬年級篇章）', desc: '按所選年級不重複輪播原創篇章＋無限匯入／刪除自訂文章' }
       ],
       eng: [
         { grade: 'eng_p3u3', profiles: ['p3'], label: '🔤 小三英文 Unit 3 Quiz（50分）', desc: '頻率副詞・寵物詞彙・單位拼寫・時態・10篇閱讀不重複' },
+        { grade: 'eng_p4_quiz', profiles: ['p4'], label: '📗 小四英文・核心文法與閱讀小測（50分・新）', desc: 'Comparatives & Superlatives・Past vs Continuous・Quantifiers・Proofreading・P4 Reading' },
+        { grade: 'eng_p5_term2_exam', profiles: ['p5'], label: '📘 小五英文・下學期期考閱讀及運用卷（80分・A–I部）', desc: '時態・疑問詞・問路地圖・詞彙・不定代詞・改錯・間接引語・Space・10篇閱讀不重複' },
         { grade: 'eng_p6_term1_exam', profiles: ['p6'], label: '🏆 小六英文・上學期大考全卷（100分・A–K部）', desc: '時態・used to・現在完成式・被動語態・介詞・改錯・詞彙・Reader・10篇閱讀不重複・寫作' },
         { grade: 'eng_p6u3', profiles: ['p6'], label: '🔠 小六英文 Unit 3 實戰小測（50分）', desc: '語音默書・混合時態・詞彙・改錯・造句・10篇閱讀不重複' },
-        { grade: 'eng_p5_term2_exam', profiles: ['p6'], label: '📘 小五英文・下學期期考閱讀及運用卷（溫故・80分）', desc: '時態・疑問詞・問路地圖・詞彙・不定代詞・改錯・間接引語・Space・10篇閱讀不重複' },
-        { grade: 'reading_hub', profiles: ['p3', 'p6'], label: '📖 英文閱讀理解專項訓練（自動對應年級）', desc: '原創故事不重複輪播＋無限匯入／刪除自訂篇章' }
+        { grade: 'reading_hub', profiles: ['p3', 'p4', 'p5', 'p6'], label: '📖 英文閱讀理解專項訓練（專屬年級篇章）', desc: '按所選年級輪播原創英文篇章＋無限匯入自訂閱讀' }
       ],
       math: [
-        { grade: 'math_custom_drill', profiles: ['p3', 'p6'], label: '🎯 數學科・自選題型專項練習（按年級分類）', desc: '按所選學生年級自由勾選數學專項（小三：位值／量尺／鐘面；小六：百分數14陷阱／容量體積5天特訓／平均數／圓／排水法／速率）' },
-        { grade: 'p3', profiles: ['p3'], label: '📘 小三數學・上學期期中（43題）', desc: '五位數・乘法・長度・時間推算' },
+        { grade: 'math_custom_drill', profiles: ['p3', 'p4', 'p5', 'p6'], label: '🎯 數學科・自選題型專項練習（按年級專屬分類）', desc: '自動鎖定當前學生年級（小三：位值量尺鐘面；小四：因倍HCF/LCM＋L形面積；小五：分數比較＋容量體積；小六：百分數14陷阱＋圓＋排水＋速率）' },
+        { grade: 'p3', profiles: ['p3'], label: '📘 小三數學・上學期期中模擬卷（43題）', desc: '五位數・乘法・長度・非零量尺・雙鐘面時間推算' },
+        { grade: 'p4', profiles: ['p4'], label: '📗 小四數學・全學年核心模擬卷（25題・100分・新）', desc: '四則混合與分配律・因數倍數 HCF/LCM・假帶分數・SVG 複合 L-形周界與面積・多步應用題' },
+        { grade: 'p5', profiles: ['p5'], label: '📘 小五數學・全學年綜合模擬卷（24題・100分・新）', desc: '分數通分比較排序・容量體積換算・小數巧算與平均數・複合面積與排水法・多步應用題' },
         { grade: 'p6b', profiles: ['p6'], label: '📙 小六數學・下期單元（28題）', desc: '角和度・圓形圖・時間・速率・行程圖' },
         { grade: 'p6', profiles: ['p6'], label: '📗 小六數學・期中範圍（45題）', desc: '小數・平均數・圓周面積・百分率・體積' }
       ],
       hum: [
         { grade: 'hum_p3_eval2', profiles: ['p3'], label: '💰 小三綜合人文科・單元二口頭匯報（10分）', desc: '如何善用金錢（購物比較表＋4個理由＋說話表達自評・3大情境輪播）' },
-        { grade: 'hum_p6_exam', profiles: ['p6'], label: '🌍 小六綜合人文科・期考模擬卷（60分）', desc: '中國地理・人口金字塔・世界人口・詞彙選填・不公平貿易・貧富新聞・國家發展對比' },
-        { grade: 'hum_p5_term2_exam', profiles: ['p6'], label: '🏛️ 小五綜合人文科・下學期期考模擬卷（溫故・60分）', desc: '中國朝代・秦代歷史・電子消費・家庭理財・立法會及政府架構・香港出口・國安新聞' }
+        { grade: 'hum_p5_term2_exam', profiles: ['p5'], label: '🏛️ 小五綜合人文科・下學期期考模擬卷（60分）', desc: '中國朝代・秦代歷史・電子消費・家庭理財・立法會及政府架構・香港出口・國安新聞' },
+        { grade: 'hum_p6_exam', profiles: ['p6'], label: '🌍 小六綜合人文科・期考模擬卷（60分）', desc: '中國地理・人口金字塔・世界人口・詞彙選填・不公平貿易・貧富新聞・國家發展對比' }
       ],
       sci: [
-        { grade: 'sci_p6_exam', profiles: ['p6'], label: '🔬 P.6 Science 期考模擬卷（30分・25分鐘）', desc: 'Simple Machines・Inertia (MTR)・Levers・Inclined Plane・Gears・Pulleys (附SVG圖解)' },
-        { grade: 'sci_p5_term2_exam', profiles: ['p6'], label: '🌱 P.5 Science 下學期期考模擬卷（溫故・30分）', desc: '植物花朵結構・動物生命週期・棲息地與食物鏈・植物分類・環境污染 (附SVG圖解)' }
+        { grade: 'sci_p5_term2_exam', profiles: ['p5'], label: '🌱 P.5 Science 下學期期考模擬卷（30分・25分鐘）', desc: '植物花朵結構・動物生命週期・棲息地與食物鏈・植物分類・環境污染 (附SVG圖解)' },
+        { grade: 'sci_p6_exam', profiles: ['p6'], label: '🔬 P.6 Science 期考模擬卷（30分・25分鐘）', desc: 'Simple Machines・Inertia (MTR)・Levers・Inclined Plane・Gears・Pulleys (附SVG圖解)' }
       ]
     };
 
@@ -11886,10 +12658,10 @@ function generateChiUpperEvalPaper() {
     window._activeSubjectTab = 'chi';
 
     window.detectSubjectForGrade = function(grade) {
-      if (grade === 'eng_p5_term2_exam' || grade === 'eng_p6_term1_exam' || grade === 'eng_p6u3' || grade === 'eng_p3u3') return 'eng';
+      if (grade === 'eng_p5_term2_exam' || grade === 'eng_p6_term1_exam' || grade === 'eng_p6u3' || grade === 'eng_p3u3' || grade === 'eng_p4_quiz') return 'eng';
       if (grade === 'sci_p5_term2_exam' || grade === 'sci_p6_exam') return 'sci';
       if (grade === 'hum_p3_eval2' || grade === 'hum_p5_term2_exam' || grade === 'hum_p6_exam') return 'hum';
-      if (grade === 'math_custom_drill' || grade === 'p6b' || grade === 'p6' || grade === 'p3') return 'math';
+      if (grade === 'math_custom_drill' || grade === 'p6b' || grade === 'p6' || grade === 'p5' || grade === 'p4' || grade === 'p3') return 'math';
       if (grade === 'reading_hub' && window._activeSubjectTab === 'eng') return 'eng';
       return 'chi';
     };
@@ -11899,23 +12671,30 @@ function generateChiUpperEvalPaper() {
       const subj = window.detectSubjectForGrade(grade);
       window._activeSubjectTab = subj;
 
-      // Hide Science tab cleanly under P3 profile (Science is P5/P6 only)
-      const tabsGrid = document.getElementById('subjectTabsGrid');
-      const tSci = document.getElementById('subjTabSci');
-      if (tSci) tSci.classList.toggle('hidden', pid === 'p3');
-      if (tabsGrid) tabsGrid.className = pid === 'p3' ? 'grid grid-cols-4 gap-1.5' : 'grid grid-cols-5 gap-1.5';
-
+      // Dynamically show ONLY subjects that have modules for the active grade profile!
+      const subjDefs = [
+        { key: 'chi', id: 'subjTabChi' },
+        { key: 'eng', id: 'subjTabEng' },
+        { key: 'math', id: 'subjTabMath' },
+        { key: 'hum', id: 'subjTabHum' },
+        { key: 'sci', id: 'subjTabSci' }
+      ];
+      let visibleSubjCount = 0;
       const tabActive = 'py-2 px-1 rounded-xl border text-[11px] font-bold transition bg-blue-600 text-white border-blue-600 shadow-sm flex flex-col items-center justify-center gap-0.5 leading-tight';
       const tabInactive = 'py-2 px-1 rounded-xl border text-[11px] font-bold transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 flex flex-col items-center justify-center gap-0.5 leading-tight';
-      const tChi = document.getElementById('subjTabChi');
-      const tEng = document.getElementById('subjTabEng');
-      const tMath = document.getElementById('subjTabMath');
-      const tHum = document.getElementById('subjTabHum');
-      if (tChi) tChi.className = subj === 'chi' ? tabActive : tabInactive;
-      if (tEng) tEng.className = subj === 'eng' ? tabActive : tabInactive;
-      if (tMath) tMath.className = subj === 'math' ? tabActive : tabInactive;
-      if (tHum) tHum.className = subj === 'hum' ? tabActive : tabInactive;
-      if (tSci && pid !== 'p3') tSci.className = subj === 'sci' ? tabActive : tabInactive;
+
+      subjDefs.forEach(s => {
+        const el = document.getElementById(s.id);
+        const hasItems = window.getProfileFilteredModules(s.key).length > 0;
+        if (el) {
+          el.className = (subj === s.key ? tabActive : tabInactive) + (hasItems ? '' : ' hidden');
+        }
+        if (hasItems) visibleSubjCount++;
+      });
+      const tabsGrid = document.getElementById('subjectTabsGrid');
+      if (tabsGrid) {
+        tabsGrid.className = visibleSubjCount <= 3 ? 'grid grid-cols-3 gap-1.5' : (visibleSubjCount === 4 ? 'grid grid-cols-4 gap-1.5' : 'grid grid-cols-5 gap-1.5');
+      }
 
       const sel = document.getElementById('moduleSelectMenu');
       const hint = document.getElementById('moduleDescHint');
@@ -11926,17 +12705,19 @@ function generateChiUpperEvalPaper() {
         if (hint && matched) hint.textContent = matched.desc;
       }
 
-      // Filter Reading Hub track buttons strictly by active profile
-      const rP3C = document.getElementById('rTrackP3Chi');
-      const rP3E = document.getElementById('rTrackP3Eng');
-      const rP6C = document.getElementById('rTrackP6Chi');
-      const rP6E = document.getElementById('rTrackP6Eng');
-      if (rP3C) rP3C.classList.toggle('hidden', pid !== 'p3');
-      if (rP3E) rP3E.classList.toggle('hidden', pid !== 'p3');
-      if (rP6C) rP6C.classList.toggle('hidden', pid !== 'p6');
-      if (rP6E) rP6E.classList.toggle('hidden', pid !== 'p6');
+      // Filter Reading Hub track buttons strictly to active student profile (only 2 buttons visible: Chi + Eng!)
+      const allTracks = [
+        { id: 'rTrackP3Chi', p: 'p3' }, { id: 'rTrackP3Eng', p: 'p3' },
+        { id: 'rTrackP4Chi', p: 'p4' }, { id: 'rTrackP4Eng', p: 'p4' },
+        { id: 'rTrackP5Chi', p: 'p5' }, { id: 'rTrackP5Eng', p: 'p5' },
+        { id: 'rTrackP6Chi', p: 'p6' }, { id: 'rTrackP6Eng', p: 'p6' }
+      ];
+      allTracks.forEach(tr => {
+        const el = document.getElementById(tr.id);
+        if (el) el.classList.toggle('hidden', tr.p !== pid);
+      });
 
-      // Filter Blueprint Analysis buttons strictly by active profile
+      // Filter Blueprint Analysis buttons cleanly
       ['bpShowP3Btn', 'bpShowP3EngBtn', 'bpShowP3ChiBtn'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', pid !== 'p3');
@@ -11953,7 +12734,7 @@ function generateChiUpperEvalPaper() {
       if (autoSelectFirst && items.length) {
         if (subj === 'eng' && items.some(it => it.grade === 'reading_hub') && appState.grade === 'reading_hub') {
           const pid = window.getActiveProfileId ? window.getActiveProfileId() : 'p6';
-          appState.readingTrack = pid === 'p3' ? 'p3_eng' : 'p6_eng';
+          appState.readingTrack = `${pid}_eng`;
         }
         const target = items.some(it => it.grade === appState.grade) ? appState.grade : items[0].grade;
         setGrade(target, true);
@@ -12542,6 +13323,7 @@ function generateChiUpperEvalPaper() {
           <select id="prGradeFilter" onchange="window.renderParentReviewTab(window._prActiveTab || 'pending')" class="studio-input px-2.5 py-1 rounded-lg border text-xs font-bold">
             <option value="all">全部年級</option>
             <option value="P3">小三 P3</option>
+            <option value="P4">小四 P4</option>
             <option value="P5">小五 P5</option>
             <option value="P6">小六 P6</option>
           </select>
@@ -12603,32 +13385,28 @@ function generateChiUpperEvalPaper() {
         return String(s == null ? '' : s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
       }
 
+      const PROFILE_META = {
+        p3: { id: 'p3', name: '小三檔案', short: '小三', icon: '🎒', badge: 'P3', defDiff: 'standard' },
+        p4: { id: 'p4', name: '小四檔案', short: '小四', icon: '📗', badge: 'P4', defDiff: 'standard' },
+        p5: { id: 'p5', name: '小五檔案', short: '小五', icon: '📘', badge: 'P5', defDiff: 'advanced' },
+        p6: { id: 'p6', name: '小六檔案', short: '小六', icon: '🎓', badge: 'P6', defDiff: 'advanced' }
+      };
+
       function makeDefaultProfilesState() {
-        return {
-          active: 'p6',
-          profiles: {
-            p3: {
-              id: 'p3',
-              name: '小三檔案',
-              badge: 'P3',
-              lastGrade: 'chi_custom_drill',
-              difficulty: 'standard',
-              mistakes: [],
-              history: [],
-              feedback: {}
-            },
-            p6: {
-              id: 'p6',
-              name: '小六檔案',
-              badge: 'P6',
-              lastGrade: 'chi_custom_drill',
-              difficulty: 'advanced',
-              mistakes: [],
-              history: [],
-              feedback: {}
-            }
-          }
-        };
+        const profiles = {};
+        Object.values(PROFILE_META).forEach(m => {
+          profiles[m.id] = {
+            id: m.id,
+            name: m.name,
+            badge: m.badge,
+            lastGrade: 'chi_custom_drill',
+            difficulty: m.defDiff,
+            mistakes: [],
+            history: [],
+            feedback: {}
+          };
+        });
+        return { active: 'p6', profiles };
       }
 
       function loadProfilesState() {
@@ -12636,12 +13414,20 @@ function generateChiUpperEvalPaper() {
         try {
           const parsed = JSON.parse(localStorage.getItem(PROFILES_KEY) || 'null');
           if (parsed && parsed.profiles) {
+            const merged = {};
+            Object.keys(PROFILE_META).forEach(pid => {
+              const saved = parsed.profiles[pid] || {};
+              merged[pid] = {
+                ...def.profiles[pid],
+                ...saved,
+                mistakes: Array.isArray(saved.mistakes) ? saved.mistakes : [],
+                history: Array.isArray(saved.history) ? saved.history : [],
+                feedback: saved.feedback && typeof saved.feedback === 'object' ? saved.feedback : {}
+              };
+            });
             return {
-              active: parsed.active === 'p3' ? 'p3' : 'p6',
-              profiles: {
-                p3: { ...def.profiles.p3, ...(parsed.profiles.p3 || {}), mistakes: Array.isArray(parsed.profiles.p3?.mistakes) ? parsed.profiles.p3.mistakes : [], history: Array.isArray(parsed.profiles.p3?.history) ? parsed.profiles.p3.history : [], feedback: parsed.profiles.p3?.feedback || {} },
-                p6: { ...def.profiles.p6, ...(parsed.profiles.p6 || {}), mistakes: Array.isArray(parsed.profiles.p6?.mistakes) ? parsed.profiles.p6.mistakes : [], history: Array.isArray(parsed.profiles.p6?.history) ? parsed.profiles.p6.history : [], feedback: parsed.profiles.p6?.feedback || {} }
-              }
+              active: PROFILE_META[parsed.active] ? parsed.active : 'p6',
+              profiles: merged
             };
           }
         } catch (_) {}
@@ -12669,17 +13455,18 @@ function generateChiUpperEvalPaper() {
 
       function refreshProfileHeaderUI() {
         const { st, profile } = getCurrentProfile();
-        const btnP3 = document.getElementById('profileBtnP3');
-        const btnP6 = document.getElementById('profileBtnP6');
-        const activeCls = 'px-2.5 py-1 rounded-lg font-bold transition bg-indigo-600 text-white shadow-sm';
-        const inactiveCls = 'px-2.5 py-1 rounded-lg font-bold transition text-zinc-300 hover:text-white';
-        if (btnP3) btnP3.className = st.active === 'p3' ? activeCls : inactiveCls;
-        if (btnP6) btnP6.className = st.active === 'p6' ? activeCls : inactiveCls;
+        const meta = PROFILE_META[st.active] || PROFILE_META.p6;
+        const activeCls = 'px-2 sm:px-2.5 py-1 rounded-lg font-bold transition bg-indigo-600 text-white shadow-sm';
+        const inactiveCls = 'px-2 sm:px-2.5 py-1 rounded-lg font-bold transition text-zinc-300 hover:text-white';
+        ['p3', 'p4', 'p5', 'p6'].forEach(pid => {
+          const btn = document.getElementById(`profileBtn${pid.toUpperCase()}`);
+          if (btn) btn.className = st.active === pid ? activeCls : inactiveCls;
+        });
 
         const headerPill = document.getElementById('headerGradePill');
-        if (headerPill) headerPill.textContent = st.active === 'p3' ? '🎒 小三專屬模式' : '🎓 小六專屬模式';
+        if (headerPill) headerPill.textContent = `${meta.icon} ${meta.short}專屬模式`;
         const sideTag = document.getElementById('sidebarGradeTag');
-        if (sideTag) sideTag.textContent = st.active === 'p3' ? '🎒 只顯示小三範圍' : '🎓 只顯示小六範圍';
+        if (sideTag) sideTag.textContent = `${meta.icon} 只顯示${meta.short}範圍`;
 
         const badge = document.getElementById('mistakeCountBadge');
         if (badge) badge.textContent = String((profile.mistakes || []).length);
@@ -12695,20 +13482,21 @@ function generateChiUpperEvalPaper() {
       };
 
       window.switchStudentProfile = function(pid, silent = false) {
-        if (pid !== 'p3' && pid !== 'p6') return;
+        if (!PROFILE_META[pid]) return;
         const st = loadProfilesState();
         const prev = st.profiles[st.active];
-        if (prev && appState.grade && appState.grade !== 'mistake_drill') {
+        if (prev && appState.grade && appState.grade !== 'mistake_drill' && isModuleAllowedForProfile(appState.grade, st.active)) {
           prev.lastGrade = appState.grade;
           prev.difficulty = appState.difficulty || prev.difficulty;
         }
         st.active = pid;
         saveProfilesState(st);
 
+        const meta = PROFILE_META[pid];
         const next = st.profiles[pid];
-        appState.difficulty = next.difficulty || (pid === 'p3' ? 'standard' : 'advanced');
+        appState.difficulty = next.difficulty || meta.defDiff;
         appState.drillConfig = loadDrillConfig();
-        appState.readingTrack = pid === 'p3' ? 'p3_chi' : 'p6_chi';
+        appState.readingTrack = `${pid}_chi`;
         appState.showAnswers = false;
 
         // Update difficulty pill UI
@@ -12724,10 +13512,12 @@ function generateChiUpperEvalPaper() {
         if (!isModuleAllowedForProfile(targetGrade, pid)) targetGrade = 'chi_custom_drill';
         // Sync active reading track button styling
         document.querySelectorAll('.rtrack-btn').forEach(b => {
-          const isAct = b.getAttribute('data-track') === appState.readingTrack;
-          b.className = isAct
+          const tr = b.getAttribute('data-track');
+          const isAct = tr === appState.readingTrack;
+          const hiddenCls = tr && tr.startsWith(`${pid}_`) ? '' : ' hidden';
+          b.className = (isAct
             ? 'rtrack-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition'
-            : 'rtrack-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-100 transition';
+            : 'rtrack-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-100 transition') + hiddenCls;
         });
         setGrade(targetGrade, false);
         const sb = document.getElementById('scoreSummaryBanner');
@@ -12738,7 +13528,7 @@ function generateChiUpperEvalPaper() {
         renderPaper();
 
         if (!silent) {
-          showToast(`已切換至【${pid === 'p3' ? '🎒 小三檔案' : '🎓 小六檔案'}】— 錯題本與抽題紀錄完全獨立！`, pid === 'p3' ? '🎒' : '🎓');
+          showToast(`已切換至【${meta.icon} ${meta.name}】— 錯題本與抽題紀錄完全獨立！`, meta.icon);
         }
       };
 
@@ -13398,7 +14188,7 @@ function generateChiUpperEvalPaper() {
         }
       };
 
-      const APP_BUILD_VERSION = '2.1.0';
+      const APP_BUILD_VERSION = '2.2.0';
 
       window.forceAppUpdate = async function() {
         showToast('正在檢查並更新至最新版本…', '🔄');

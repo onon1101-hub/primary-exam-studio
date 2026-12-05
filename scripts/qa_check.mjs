@@ -28,11 +28,12 @@ const VALID_CHI_CATS = new Set([
   'pinyin', 'reading_deep'
 ]);
 const VALID_MATH_CATS = new Set([
-  'math_calc_clever', 'math_number_puzzle', 'math_length_measure', 'math_time_calendar',
+  'math_calc_clever', 'math_p4_factors_multiples', 'math_p4_area_perimeter',
+  'math_number_puzzle', 'math_length_measure', 'math_time_calendar',
   'math_average_logic', 'math_fraction_compare', 'math_fraction_percent', 'math_vol_units',
   'math_circle_geometry', 'math_volume_displace', 'math_speed_graph', 'math_word_traps'
 ]);
-const VALID_GRADES = new Set(['P3', 'P5', 'P6']);
+const VALID_GRADES = new Set(['P3', 'P4', 'P5', 'P6']);
 const VALID_DIFFS = new Set(['standard', 'advanced', 'olympiad']);
 const VALID_TYPES = new Set(['mc', 'single', 'multi', 'word']);
 

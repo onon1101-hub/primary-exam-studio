@@ -130,7 +130,7 @@ async function main() {
 
   const chiCount = Math.ceil(TARGET_COUNT / 2);
   const mathCount = TARGET_COUNT - chiCount;
-  const gradesHint = GRADE_FILTER === 'ALL' ? 'P3、P5、P6 均衡分佈（重點 P3 與 P6）' : `全部為 ${GRADE_FILTER}`;
+  const gradesHint = GRADE_FILTER === 'ALL' ? 'P3、P4、P5、P6 四個年級均衡分佈' : `全部為 ${GRADE_FILTER}`;
   const recentSample = [...pendingDoc.items.slice(-8), ...approvedDoc.items.slice(-8)]
     .map((x) => String(x.prompt || '').replace(/<[^>]+>/g, '').slice(0, 32))
     .join('；');
@@ -147,12 +147,12 @@ async function main() {
 
 【合法 category 代碼】
 - 中文 subject="chi"：idiom_diff, synonym_choice, main_idea, sentence_order, rhetoric, expository, connective_grammar, pinyin
-- 數學 subject="math"：math_calc_clever, math_number_puzzle, math_length_measure, math_time_calendar, math_average_logic, math_fraction_compare, math_fraction_percent, math_vol_units, math_circle_geometry, math_volume_displace, math_speed_graph, math_word_traps
+- 數學 subject="math"：math_calc_clever, math_p4_factors_multiples, math_p4_area_perimeter, math_number_puzzle, math_length_measure, math_time_calendar, math_average_logic, math_fraction_compare, math_fraction_percent, math_vol_units, math_circle_geometry, math_volume_displace, math_speed_graph, math_word_traps
 
 請只輸出純 JSON 陣列（不要任何 Markdown 說明文字），每個物件格式嚴格如下：
 {
   "subject": "chi" 或 "math",
-  "grade": "P3" 或 "P5" 或 "P6",
+  "grade": "P3" 或 "P4" 或 "P5" 或 "P6",
   "category": "上述合法代碼之一",
   "catTag": "簡短考點標籤（例如 P6 百分數連續折扣）",
   "difficulty": "standard" 或 "advanced" 或 "olympiad",
