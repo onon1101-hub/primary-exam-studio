@@ -1,9 +1,9 @@
 {
   "appVersion": "2.2.0",
   "schemaVersion": "1.0",
-  "updatedAt": "2026-12-05T23:00:00.497+08:00",
+  "updatedAt": "2026-12-06T02:39:33.766+08:00",
   "approvedCount": 0,
-  "pendingCount": 12,
-  "lastAutoGenAt": "2026-12-05T23:00:00.497+08:00",
-  "note": "v2.2.0 完整小三／小四／小五／小六四年級獨立檔案與專屬題庫升級版"
+  "pendingCount": 18,
+  "lastAutoGenAt": "2026-12-06T02:39:33.766+08:00",
+  "note": "每日自動產題已新增 6 題至家長待審區"
 }
