@@ -16,7 +16,7 @@ const APPROVED_PATH = path.join(ROOT, 'data/approved_questions.json');
 const VERSION_PATH = path.join(ROOT, 'data/version.json');
 
 const API_KEY = (process.env.GEMINI_API_KEY || '').trim();
-const MODEL = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+const PREFERRED_MODEL = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
 const TARGET_COUNT = Math.max(2, Math.min(12, parseInt(process.env.GEN_COUNT || '6', 10) || 6));
 const GRADE_FILTER = (process.env.GEN_GRADE || 'ALL').toUpperCase();
 const MAX_PENDING_QUEUE = 60;
@@ -36,6 +36,74 @@ function nowHktIso() {
 
 function todayStamp() {
   return nowHktIso().slice(0, 10).replace(/-/g, '');
+}
+
+async function discoverFallbackModels(apiKey) {
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const usable = (data.models || [])
+      .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map((m) => String(m.name || '').replace(/^models\//, ''))
+      .filter((name) => /^gemini-/i.test(name) && !/embedding|tts|image|audio|vision|robotics/i.test(name));
+    // Prefer flash / flash-lite models, newest version first
+    usable.sort((a, b) => {
+      const aFlash = /flash/i.test(a) ? 1 : 0;
+      const bFlash = /flash/i.test(b) ? 1 : 0;
+      if (aFlash !== bFlash) return bFlash - aFlash;
+      return b.localeCompare(a, undefined, { numeric: true });
+    });
+    return usable;
+  } catch {
+    return [];
+  }
+}
+
+async function callGeminiWithFallback(apiKey, preferredModel, systemPrompt) {
+  const tried = new Set();
+  const queue = [preferredModel, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+  let discovered = false;
+  let lastErr = '';
+
+  while (queue.length > 0) {
+    const model = queue.shift();
+    if (!model || tried.has(model)) continue;
+    tried.add(model);
+
+    console.log(`🤖 Calling Gemini (${model}) for ${TARGET_COUNT} fresh questions (grade=${GRADE_FILTER})...`);
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: systemPrompt }] }],
+        generationConfig: {
+          temperature: 0.85,
+          responseMimeType: 'application/json'
+        }
+      })
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      return { model, data };
+    }
+
+    const errText = await res.text();
+    lastErr = `Gemini API (${model}) HTTP ${res.status}: ${errText.slice(0, 320)}`;
+    console.log(`⚠️  ${lastErr}`);
+
+    if ((res.status === 404 || res.status === 400 || res.status === 429) && !discovered) {
+      discovered = true;
+      const avail = await discoverFallbackModels(apiKey);
+      if (avail.length) {
+        console.log(`🔎 Discovered available Gemini models: ${avail.slice(0, 6).join(', ')}`);
+        queue.push(...avail.slice(0, 6));
+      }
+    }
+  }
+  throw new Error(lastErr || 'No working Gemini model found');
 }
 
 async function main() {
@@ -99,27 +167,7 @@ async function main() {
   "explain": "完整解析"
 }`;
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent?key=${encodeURIComponent(API_KEY)}`;
-  console.log(`🤖 Calling Gemini (${MODEL}) for ${TARGET_COUNT} fresh questions (grade=${GRADE_FILTER})...`);
-
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: systemPrompt }] }],
-      generationConfig: {
-        temperature: 0.85,
-        responseMimeType: 'application/json'
-      }
-    })
-  });
-
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Gemini API HTTP ${res.status}: ${errText.slice(0, 400)}`);
-  }
-
-  const data = await res.json();
+  const { model: USED_MODEL, data } = await callGeminiWithFallback(API_KEY, PREFERRED_MODEL, systemPrompt);
   const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
   if (!rawText) throw new Error('Gemini returned empty response text');
 
@@ -162,7 +210,7 @@ async function main() {
       trapTip: String(raw?.trapTip || '').trim(),
       explain: String(raw?.explain || '').trim(),
       generatedAt: genIso,
-      source: `daily-auto:${MODEL}`,
+      source: `daily-auto:${USED_MODEL}`,
       qaStatus: 'passed',
       qaNotes: '已通過 Schema v1.0、防劇透及重複檢測，待家長審閱'
     };
