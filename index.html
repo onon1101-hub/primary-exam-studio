@@ -298,9 +298,62 @@
       border-color: rgba(255, 255, 255, 0.14) !important;
       color: #f4f4f6 !important;
     }
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
     @media print {
-      .studio-modal, #studioAppStrip {
+      html, body, body.theme-money-dark {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        background-image: none !important;
+        color: #0f172a !important;
+        transition: none !important;
+        display: block !important;
+        width: 100% !important;
+        min-height: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .no-print, header, aside, #mobileBottomNav, #toastBox, #studioAppStrip, #printActionBar, .studio-modal {
         display: none !important;
+      }
+      #workspaceGrid, #workspaceGrid > main {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        grid-column: auto !important;
+      }
+      #examPaperView, body.theme-money-dark #examPaperView, .print-sheet {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .page-break-before {
+        page-break-before: always !important;
+        break-before: page !important;
+      }
+      .avoid-break {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .blank-input {
+        background: transparent !important;
+        color: transparent !important;
       }
     }
   </style>
@@ -331,7 +384,7 @@
       <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
         <div class="flex items-center bg-zinc-800/90 rounded-xl p-1 border border-white/10">
           <button id="tabInteractiveBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition">✍️ 互動做卷</button>
-          <button id="tabPrintBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white transition">🖨️ 列印預覽</button>
+          <button id="tabPrintBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white transition">🖨️ 列印 / PDF</button>
           <button id="tabBlueprintBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-zinc-300 hover:text-white transition">🔍 結構分析</button>
         </div>
 
@@ -380,7 +433,7 @@
   </header>
 
   <!-- Main Workspace -->
-  <div class="max-w-7xl w-full mx-auto px-4 py-6 pb-24 lg:pb-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div id="workspaceGrid" class="max-w-7xl w-full mx-auto px-4 py-6 pb-24 lg:pb-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
     <!-- Left Control Sidebar (No Print) -->
     <aside class="lg:col-span-4 space-y-5 no-print">
@@ -676,6 +729,21 @@
           <div class="flex gap-2">
             <button id="retryWrongBtn" class="px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold backdrop-blur-sm transition">🔄 清空重做本卷</button>
           </div>
+        </div>
+      </div>
+
+      <!-- Print Action Bar (Shown in Print Preview or anytime for 1-click A4 Print / PDF) -->
+      <div id="printActionBar" class="hidden mb-4 bg-slate-900 text-white rounded-2xl p-4 shadow-lg border border-indigo-400/30 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span class="font-bold text-sm">🖨️ A4 列印 / 另存 PDF 控制台</span>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-200 cursor-pointer select-none bg-white/10 px-2.5 py-1 rounded-lg">
+            <input type="checkbox" id="printIncludeAnsCheckbox" checked onchange="document.getElementById('printableAnswerSection')?.classList.toggle('hidden', !this.checked)" class="accent-indigo-500">
+            <span>附卷末參考答案表</span>
+          </label>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="window.printExamPaper()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black shadow">🖨️ 立即列印 / 存成 PDF</button>
+          <button type="button" onclick="window.openCleanPrintWindow()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">📄 新視窗純淨列印（備援）</button>
         </div>
       </div>
 
@@ -11913,10 +11981,82 @@ function generateChiUpperEvalPaper() {
       updateTimerUI();
     }
 
-    function switchTab(tab) {
+    window.printExamPaper = function() {
+      // Ensure exam paper is visible and modals are closed before printing
+      ['mistakeBookModal', 'parentReviewModal', 'pwaInstallModal'].forEach(id => {
+        const m = document.getElementById(id);
+        if (m) m.classList.add('hidden');
+      });
+      const bp = document.getElementById('blueprintAnalysisView');
+      const ev = document.getElementById('examPaperView');
+      if (bp) bp.classList.add('hidden');
+      if (ev) ev.classList.remove('hidden');
+      const bar = document.getElementById('printActionBar');
+      if (bar) bar.classList.remove('hidden');
+
+      const incAns = document.getElementById('printIncludeAnsCheckbox');
+      const ansSec = document.getElementById('printableAnswerSection');
+      if (ansSec) {
+        ansSec.classList.toggle('hidden', incAns ? !incAns.checked : false);
+      }
+
+      try {
+        window.focus();
+        window.print();
+      } catch (_) {
+        window.openCleanPrintWindow();
+      }
+    };
+
+    window.openCleanPrintWindow = function() {
+      const ev = document.getElementById('examPaperView');
+      if (!ev) return;
+      const incAns = document.getElementById('printIncludeAnsCheckbox');
+      const ansSec = document.getElementById('printableAnswerSection');
+      if (ansSec) ansSec.classList.toggle('hidden', incAns ? !incAns.checked : false);
+
+      const clone = ev.cloneNode(true);
+      clone.querySelectorAll('.no-print').forEach(el => el.remove());
+      const titleText = (document.getElementById('paperSchoolHeading')?.textContent || '小學模擬練習卷').trim();
+      const printDoc = `<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<title>${titleText}</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"><\/script>
+<style>
+  @page { size: A4 portrait; margin: 12mm; }
+  body { font-family: "Noto Serif TC", "Microsoft JhengHei", "PingFang HK", serif; background: #fff; color: #0f172a; margin: 0; padding: 12px; }
+  .blank-input { border: none; border-bottom: 1.5px solid #1e293b; background: transparent; min-width: 72px; color: transparent; }
+  .page-break-before { page-break-before: always; break-before: page; }
+  .avoid-break { page-break-inside: avoid; break-inside: avoid; }
+  .print-only { display: block !important; }
+  .no-print { display: none !important; }
+</style>
+</head>
+<body>${clone.innerHTML}
+<script>
+  window.addEventListener('load', function() {
+    setTimeout(function() { window.focus(); window.print(); }, 400);
+  });
+<\/script>
+</body>
+</html>`;
+      const win = window.open('', '_blank', 'width=960,height=1000');
+      if (win) {
+        win.document.open();
+        win.document.write(printDoc);
+        win.document.close();
+      } else {
+        showToast('瀏覽器攔截了新視窗，請直接按鍵盤 Ctrl + P（或 Cmd + P）列印！', '🖨️');
+      }
+    };
+
+    function switchTab(tab, opts = {}) {
       appState.activeTab = tab;
       const examView = document.getElementById('examPaperView');
       const blueprintView = document.getElementById('blueprintAnalysisView');
+      const printBar = document.getElementById('printActionBar');
       const btnInter = document.getElementById('tabInteractiveBtn');
       const btnPrint = document.getElementById('tabPrintBtn');
       const btnBlue = document.getElementById('tabBlueprintBtn');
@@ -11927,6 +12067,7 @@ function generateChiUpperEvalPaper() {
 
       if (tab === 'blueprint') {
         examView.classList.add('hidden');
+        if (printBar) printBar.classList.add('hidden');
         blueprintView.classList.remove('hidden');
         btnBlue.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold bg-blue-600 text-white transition';
         renderBlueprintTable(appState.grade);
@@ -11935,9 +12076,15 @@ function generateChiUpperEvalPaper() {
         examView.classList.remove('hidden');
         if (tab === 'print') {
           btnPrint.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold bg-blue-600 text-white transition';
-          document.getElementById('printableAnswerSection').classList.remove('hidden');
-          showToast('已切換至 A4 列印預覽模式（卷末附完整答案表）。', '🖨️');
+          if (printBar) printBar.classList.remove('hidden');
+          const incAns = document.getElementById('printIncludeAnsCheckbox');
+          document.getElementById('printableAnswerSection').classList.toggle('hidden', incAns ? !incAns.checked : false);
+          showToast('已進入 A4 列印模式並呼叫系統列印視窗（如未彈出可按「新視窗純淨列印」或 Ctrl+P）。', '🖨️');
+          if (!opts.skipAutoPrint) {
+            window.printExamPaper();
+          }
         } else {
+          if (printBar) printBar.classList.add('hidden');
           btnInter.className = 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold bg-blue-600 text-white transition';
         }
       }
@@ -12122,8 +12269,8 @@ function generateChiUpperEvalPaper() {
       });
 
       document.getElementById('printPaperBtn').addEventListener('click', () => {
-        document.getElementById('printableAnswerSection').classList.remove('hidden');
-        window.print();
+        switchTab('print', { skipAutoPrint: true });
+        window.printExamPaper();
       });
 
       const fileInput = document.getElementById('fileUploadInput');
