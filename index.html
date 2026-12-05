@@ -374,7 +374,7 @@
         <div>
           <h1 class="font-bold text-base sm:text-lg tracking-wide flex items-center gap-2 flex-wrap">
             試卷寶 AI・小學全科溫習工作坊
-            <span id="headerGradePill" class="text-xs bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 px-2.5 py-0.5 rounded-full font-medium">5 科 25 模組・v2.0 自動更新版</span>
+            <span id="headerGradePill" class="text-xs bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 px-2.5 py-0.5 rounded-full font-medium">5 科 25 模組・v2.0.2</span>
           </h1>
           <p class="text-xs text-zinc-400">中・英・數・人文・科學全科溫習・普通話分段讀默・一鍵列印 A4</p>
         </div>
@@ -421,9 +421,9 @@
             <span>🛡️ 家長待審區</span>
             <span id="pendingReviewBadge" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black">0</span>
           </button>
-          <span id="cloudSyncStatusPill" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-400/25 font-medium">
-            ☁️ 雲端同步中…
-          </span>
+          <button type="button" id="cloudSyncStatusPill" onclick="window.forceAppUpdate()" title="點擊即時檢查並強制套用最新雲端版本" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 font-bold transition">
+            ☁️ v2.0.2・更新
+          </button>
           <button type="button" id="pwaInstallBtn" onclick="window.triggerPwaInstall()" class="px-2.5 py-1 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-100 border border-indigo-400/40 font-bold transition flex items-center gap-1">
             <span>📲 安裝程式</span>
           </button>
@@ -733,17 +733,22 @@
       </div>
 
       <!-- Print Action Bar (Shown in Print Preview or anytime for 1-click A4 Print / PDF) -->
-      <div id="printActionBar" class="hidden mb-4 bg-slate-900 text-white rounded-2xl p-4 shadow-lg border border-indigo-400/30 flex flex-wrap items-center justify-between gap-3 no-print">
-        <div class="flex items-center gap-3 flex-wrap">
-          <span class="font-bold text-sm">🖨️ A4 列印 / 另存 PDF 控制台</span>
-          <label class="inline-flex items-center gap-1.5 text-xs text-slate-200 cursor-pointer select-none bg-white/10 px-2.5 py-1 rounded-lg">
-            <input type="checkbox" id="printIncludeAnsCheckbox" checked onchange="document.getElementById('printableAnswerSection')?.classList.toggle('hidden', !this.checked)" class="accent-indigo-500">
-            <span>附卷末參考答案表</span>
-          </label>
+      <div id="printActionBar" class="hidden mb-4 bg-slate-900 text-white rounded-2xl p-4 shadow-lg border border-indigo-400/30 space-y-2.5 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="font-bold text-sm">🖨️ A4 列印 / 另存 PDF 控制台</span>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-200 cursor-pointer select-none bg-white/10 px-2.5 py-1 rounded-lg">
+              <input type="checkbox" id="printIncludeAnsCheckbox" checked onchange="document.getElementById('printableAnswerSection')?.classList.toggle('hidden', !this.checked)" class="accent-indigo-500">
+              <span>附卷末參考答案表</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="window.printExamPaper()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black shadow">🖨️ 立即列印 / 存成 PDF</button>
+            <button type="button" onclick="window.openCleanPrintWindow()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">📄 新視窗純淨列印（備援）</button>
+          </div>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" onclick="window.printExamPaper()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black shadow">🖨️ 立即列印 / 存成 PDF</button>
-          <button type="button" onclick="window.openCleanPrintWindow()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">📄 新視窗純淨列印（備援）</button>
+        <div class="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-400/25 rounded-xl px-3 py-1.5">
+          💡 <strong>印表機貼士</strong>：如列印視窗的「目的地／印表機」預設為「另存為 PDF」，點擊下拉選單選<strong>「查看更多…」</strong>即可揀選家中印表機；或按鍵盤 <strong>Ctrl + Shift + P</strong> 直接開啟 Windows 系統印表機視窗！
         </div>
       </div>
 
@@ -13288,18 +13293,62 @@ function generateChiUpperEvalPaper() {
         }
       };
 
+      const APP_BUILD_VERSION = '2.0.2';
+
+      window.forceAppUpdate = async function() {
+        showToast('正在檢查並更新至最新版本…', '🔄');
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.update().catch(() => {})));
+          }
+        } catch (_) {}
+        const base = location.origin + location.pathname;
+        location.replace(`${base}?v=${Date.now()}`);
+      };
+
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+            reg.update().catch(() => {});
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') {
+                reg.update().catch(() => {});
+                window.initCloudQuestionBanks(false);
+              }
+            });
+          }).catch(() => {});
         });
       }
 
+      // Override cloud pill label to highlight whenever a newer remote version is available!
+      const _origInitCloud = window.initCloudQuestionBanks;
+      window.initCloudQuestionBanks = async function(manualRefresh = false) {
+        await _origInitCloud(manualRefresh);
+        const pill = document.getElementById('cloudSyncStatusPill');
+        const remoteVer = window._cloudRuntime?.version?.appVersion;
+        if (pill && remoteVer && remoteVer !== APP_BUILD_VERSION) {
+          pill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500 text-slate-950 font-black animate-pulse transition';
+          pill.textContent = `✨ 發現新版 v${remoteVer}・按此更新`;
+        } else if (pill) {
+          const q = getEffectiveCloudQueues();
+          pill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 font-bold transition';
+          pill.textContent = window._cloudRuntime.online
+            ? `☁️ v${APP_BUILD_VERSION}・已同步 (${q.approved.length})`
+            : `📴 v${APP_BUILD_VERSION}・離線`;
+        }
+      };
+
       // Initialize Profile UI & Cloud Banks on DOMContentLoaded (after main init)
       window.addEventListener('DOMContentLoaded', () => {
-        const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+        const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
         if (isStandalone) {
           const btn = document.getElementById('pwaInstallBtn');
-          if (btn) btn.innerHTML = '<span>✅ 桌面版運行中</span>';
+          if (btn) btn.innerHTML = '<span>✅ App 運行中</span>';
         }
         const { st } = getCurrentProfile();
         refreshProfileHeaderUI();
