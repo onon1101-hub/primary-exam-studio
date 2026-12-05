@@ -73,6 +73,8 @@ jobs:
     steps:
       - name: Checkout latest main
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Stage static PWA bundle
         run: |
