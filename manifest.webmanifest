@@ -1,0 +1,27 @@
+{
+  "name": "小學全科模擬溫習工作室",
+  "short_name": "溫習工作室",
+  "description": "香港小學全科（中・英・數・人文・科學）互動模擬試卷、雙學生檔案、錯題重溫本與每日雲端自動增題平台",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111217",
+  "theme_color": "#2c3c4d",
+  "lang": "zh-HK",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

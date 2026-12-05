@@ -1,0 +1,39 @@
+{
+  "name": "primary-exam-studio-desktop",
+  "version": "2.0.0",
+  "description": "小學全科模擬溫習工作室 — Windows 桌面版（支援雲端自動更新＋完全離線模式＋原生 A4 列印）",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable --publish never",
+    "build:win-installer": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.onon1101.primaryexamstudio",
+    "productName": "PrimaryExamStudio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      "app/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "app/icons/icon.ico"
+    },
+    "portable": {
+      "artifactName": "PrimaryExamStudio-Portable-${version}.exe"
+    }
+  }
+}

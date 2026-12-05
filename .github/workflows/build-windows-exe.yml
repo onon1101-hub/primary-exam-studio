@@ -1,0 +1,44 @@
+name: Build Windows Portable EXE
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build_windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run QA gate
+        run: node scripts/qa_check.mjs
+
+      - name: Stage offline app assets into desktop/app
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path desktop/app | Out-Null
+          Copy-Item index.html, manifest.webmanifest, sw.js -Destination desktop/app/
+          Copy-Item -Recurse -Force icons, data -Destination desktop/app/
+
+      - name: Install Electron desktop dependencies
+        working-directory: desktop
+        run: npm install
+
+      - name: Build Windows Portable EXE
+        working-directory: desktop
+        run: npx electron-builder --win portable --publish never
+
+      - name: Upload Windows EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrimaryExamStudio-Windows-Portable-EXE
+          path: desktop/dist/*.exe
+          retention-days: 30

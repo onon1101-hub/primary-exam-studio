@@ -1,0 +1,235 @@
+#!/usr/bin/env node
+/**
+ * Automated QA Gate for Primary Exam Studio (v2.0)
+ * Validates:
+ * 1. index.html inline JS syntax + no blocking alert/confirm/prompt dialogs
+ * 2. PWA manifest.webmanifest + icons + sw.js syntax
+ * 3. data/version.json, data/approved_questions.json, data/pending_review.json Schema v1.0
+ * 4. Anti-spoiler, duplicate IDs/prompts, no NaN/undefined artifacts
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const errors = [];
+const warnings = [];
+
+function fail(msg) {
+  errors.push(msg);
+}
+function warn(msg) {
+  warnings.push(msg);
+}
+
+const VALID_CHI_CATS = new Set([
+  'vocab_cloze', 'idiom_diff', 'synonym_choice', 'main_idea',
+  'sentence_order', 'rhetoric', 'expository', 'connective_grammar',
+  'pinyin', 'reading_deep'
+]);
+const VALID_MATH_CATS = new Set([
+  'math_calc_clever', 'math_number_puzzle', 'math_length_measure', 'math_time_calendar',
+  'math_average_logic', 'math_fraction_compare', 'math_fraction_percent', 'math_vol_units',
+  'math_circle_geometry', 'math_volume_displace', 'math_speed_graph', 'math_word_traps'
+]);
+const VALID_GRADES = new Set(['P3', 'P5', 'P6']);
+const VALID_DIFFS = new Set(['standard', 'advanced', 'olympiad']);
+const VALID_TYPES = new Set(['mc', 'single', 'multi', 'word']);
+
+// 1. Check PWA manifest & icons
+const manifestPath = path.join(ROOT, 'manifest.webmanifest');
+if (!fs.existsSync(manifestPath)) {
+  fail('Missing manifest.webmanifest');
+} else {
+  try {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    if (!manifest.name || !manifest.short_name) fail('manifest.webmanifest missing name/short_name');
+    for (const ic of manifest.icons || []) {
+      const iconFile = path.join(ROOT, ic.src.replace(/^\.\//, ''));
+      if (!fs.existsSync(iconFile)) fail(`Manifest references missing icon: ${ic.src}`);
+    }
+  } catch (e) {
+    fail(`Invalid manifest.webmanifest JSON: ${e.message}`);
+  }
+}
+
+// 2. Check sw.js syntax
+const swPath = path.join(ROOT, 'sw.js');
+if (!fs.existsSync(swPath)) {
+  fail('Missing sw.js');
+} else {
+  try {
+    new vm.Script(fs.readFileSync(swPath, 'utf8'), { filename: 'sw.js' });
+  } catch (e) {
+    fail(`sw.js syntax error: ${e.message}`);
+  }
+}
+
+// 3. Check index.html if present
+const indexPath = path.join(ROOT, 'index.html');
+if (!fs.existsSync(indexPath)) {
+  fail('Missing index.html');
+} else {
+  const html = fs.readFileSync(indexPath, 'utf8');
+  if (!html.includes('manifest.webmanifest')) fail('index.html missing <link rel="manifest">');
+  if (!html.includes('sw.js')) fail('index.html missing Service Worker registration');
+
+  const scriptRegex = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+  let match;
+  let idx = 0;
+  while ((match = scriptRegex.exec(html)) !== null) {
+    idx++;
+    const code = match[1];
+    try {
+      new vm.Script(code, { filename: `index.html#script-${idx}` });
+    } catch (e) {
+      fail(`index.html inline script #${idx} syntax error: ${e.message}`);
+    }
+    // Check forbidden blocking dialogs (excluding string literals/comments best-effort)
+    const stripped = code
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    if (/(?<![.\w$])(?:window\.)?(?:alert|confirm|prompt)\s*\(/.test(stripped)) {
+      fail(`index.html inline script #${idx} calls forbidden browser dialog (alert/confirm/prompt)`);
+    }
+  }
+  if (idx === 0) fail('index.html contains no inline scripts');
+}
+
+// 4. Validate cloud data JSON files
+export function validateQuestionItem(item, sourceLabel) {
+  const errs = [];
+  if (!item || typeof item !== 'object') return [`${sourceLabel}: item is not an object`];
+  const reqStr = ['id', 'subject', 'grade', 'category', 'type', 'prompt', 'explain', 'trapTip'];
+  for (const k of reqStr) {
+    if (typeof item[k] !== 'string' || !item[k].trim()) {
+      errs.push(`${sourceLabel} [${item.id || '?'}]: missing or empty "${k}"`);
+    }
+  }
+  if (!['chi', 'math'].includes(item.subject)) {
+    errs.push(`${sourceLabel} [${item.id}]: unsupported subject "${item.subject}"`);
+  }
+  if (!VALID_GRADES.has(item.grade)) {
+    errs.push(`${sourceLabel} [${item.id}]: invalid grade "${item.grade}"`);
+  }
+  if (item.subject === 'chi' && !VALID_CHI_CATS.has(item.category)) {
+    errs.push(`${sourceLabel} [${item.id}]: invalid Chinese category "${item.category}"`);
+  }
+  if (item.subject === 'math' && !VALID_MATH_CATS.has(item.category)) {
+    errs.push(`${sourceLabel} [${item.id}]: invalid Math category "${item.category}"`);
+  }
+  if (item.difficulty && !VALID_DIFFS.has(item.difficulty)) {
+    errs.push(`${sourceLabel} [${item.id}]: invalid difficulty "${item.difficulty}"`);
+  }
+  if (!VALID_TYPES.has(item.type)) {
+    errs.push(`${sourceLabel} [${item.id}]: invalid type "${item.type}"`);
+  }
+  if (item.ans === undefined || item.ans === null || (typeof item.ans === 'string' && !item.ans.trim())) {
+    errs.push(`${sourceLabel} [${item.id}]: missing "ans"`);
+  }
+
+  // MC validation
+  if (item.type === 'mc') {
+    if (!item.options || typeof item.options !== 'object') {
+      errs.push(`${sourceLabel} [${item.id}]: MC question missing options object`);
+    } else {
+      for (const optKey of ['A', 'B', 'C', 'D']) {
+        if (typeof item.options[optKey] !== 'string' || !item.options[optKey].trim()) {
+          errs.push(`${sourceLabel} [${item.id}]: MC option ${optKey} missing/empty`);
+        }
+      }
+      if (!['A', 'B', 'C', 'D'].includes(String(item.ans).trim().toUpperCase())) {
+        errs.push(`${sourceLabel} [${item.id}]: MC ans "${item.ans}" must be A/B/C/D`);
+      }
+    }
+  }
+
+  // Anti-spoiler for Chinese cloze/fill-in
+  if (item.subject === 'chi' && item.type !== 'mc' && typeof item.ans === 'string' && item.ans.length >= 2) {
+    const cleanPrompt = String(item.prompt || '').replace(/<[^>]+>/g, '');
+    if (cleanPrompt.includes(item.ans)) {
+      errs.push(`${sourceLabel} [${item.id}]: SPOILER — answer "${item.ans}" appears verbatim in prompt`);
+    }
+  }
+
+  // NaN / undefined text check
+  const serialized = JSON.stringify(item);
+  if (/\bNaN\b|\bundefined\b/.test(serialized)) {
+    errs.push(`${sourceLabel} [${item.id}]: contains NaN or undefined artifact`);
+  }
+  return errs;
+}
+
+const seenIds = new Set();
+const seenPromptSigs = new Set();
+let pendingCount = 0;
+let approvedCount = 0;
+
+for (const fileSpec of [
+  { rel: 'data/approved_questions.json', role: 'approved' },
+  { rel: 'data/pending_review.json', role: 'pending' }
+]) {
+  const fullPath = path.join(ROOT, fileSpec.rel);
+  if (!fs.existsSync(fullPath)) {
+    fail(`Missing ${fileSpec.rel}`);
+    continue;
+  }
+  try {
+    const doc = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+    if (!Array.isArray(doc.items)) {
+      fail(`${fileSpec.rel}: "items" must be an array`);
+      continue;
+    }
+    if (fileSpec.role === 'pending') pendingCount = doc.items.length;
+    if (fileSpec.role === 'approved') approvedCount = doc.items.length;
+
+    for (const item of doc.items) {
+      const itemErrs = validateQuestionItem(item, fileSpec.rel);
+      errors.push(...itemErrs);
+      if (item && item.id) {
+        if (seenIds.has(item.id)) fail(`Duplicate question ID across cloud banks: ${item.id}`);
+        seenIds.add(item.id);
+      }
+      if (item && item.prompt) {
+        const sig = String(item.prompt).replace(/<[^>]+>/g, '').replace(/\s+/g, '').slice(0, 60);
+        if (seenPromptSigs.has(sig)) fail(`Duplicate prompt detected (${item.id}): "${sig}"`);
+        seenPromptSigs.add(sig);
+      }
+    }
+  } catch (e) {
+    fail(`Invalid JSON in ${fileSpec.rel}: ${e.message}`);
+  }
+}
+
+const versionPath = path.join(ROOT, 'data/version.json');
+if (!fs.existsSync(versionPath)) {
+  fail('Missing data/version.json');
+} else {
+  try {
+    const v = JSON.parse(fs.readFileSync(versionPath, 'utf8'));
+    if (!v.appVersion || !v.schemaVersion) fail('data/version.json missing appVersion/schemaVersion');
+    if (typeof v.pendingCount === 'number' && v.pendingCount !== pendingCount) {
+      warn(`data/version.json pendingCount (${v.pendingCount}) != actual (${pendingCount})`);
+    }
+    if (typeof v.approvedCount === 'number' && v.approvedCount !== approvedCount) {
+      warn(`data/version.json approvedCount (${v.approvedCount}) != actual (${approvedCount})`);
+    }
+  } catch (e) {
+    fail(`Invalid data/version.json: ${e.message}`);
+  }
+}
+
+// Run CLI output only when invoked directly
+if (import.meta.url === `file://${process.argv[1]}`) {
+  console.log(`🔍 QA Check Summary: approved=${approvedCount}, pending=${pendingCount}`);
+  if (warnings.length) {
+    console.log(`⚠️  Warnings (${warnings.length}):`);
+    warnings.forEach((w) => console.log(`   - ${w}`));
+  }
+  if (errors.length) {
+    console.error(`❌ QA FAILED (${errors.length} errors):`);
+    errors.forEach((e) => console.error(`   - ${e}`));
+    process.exit(1);
+  }
+  console.log('✅ All QA checks passed!');
+}

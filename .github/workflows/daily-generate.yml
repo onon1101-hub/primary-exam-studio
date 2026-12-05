@@ -1,0 +1,94 @@
+name: Daily Auto-Generate Questions (02:00 HKT)
+
+on:
+  schedule:
+    # 18:00 UTC = 02:00 HKT (Asia/Hong_Kong) every day
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Number of new questions to generate (2-12)"
+        required: false
+        default: "6"
+      grade:
+        description: "Target grade filter (ALL / P3 / P5 / P6)"
+        required: false
+        default: "ALL"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "daily-generate"
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Generate daily QA-checked candidates
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEN_COUNT: ${{ github.event.inputs.count || '6' }}
+          GEN_GRADE: ${{ github.event.inputs.grade || 'ALL' }}
+        run: node scripts/daily_generate.mjs
+
+      - name: Verify QA gate
+        run: node scripts/qa_check.mjs
+
+      - name: Commit new pending questions if updated
+        id: commit
+        run: |
+          if git diff --quiet data/pending_review.json data/version.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No new pending questions committed."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/pending_review.json data/version.json
+            git commit -m "chore(daily): add QA-verified pending questions ($(date -u +'%Y-%m-%d'))"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  redeploy_pages:
+    needs: generate
+    if: needs.generate.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+
+      - name: Stage static PWA bundle
+        run: |
+          mkdir -p _site
+          cp index.html manifest.webmanifest sw.js _site/
+          cp -r icons data _site/
+          touch _site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy updated pending queue to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
