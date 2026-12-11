@@ -14,6 +14,10 @@ on:
         description: "Target grade filter (ALL / P3 / P4 / P5 / P6)"
         required: false
         default: "ALL"
+      subject:
+        description: "Target subject filter (ALL / chi / math)"
+        required: false
+        default: "ALL"
 
 permissions:
   contents: write
@@ -38,11 +42,12 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Generate daily QA-checked candidates
+      - name: Generate daily syllabus-grounded candidates
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEN_COUNT: ${{ github.event.inputs.count || '6' }}
           GEN_GRADE: ${{ github.event.inputs.grade || 'ALL' }}
+          GEN_SUBJECT: ${{ github.event.inputs.subject || 'ALL' }}
         run: node scripts/daily_generate.mjs
 
       - name: Verify QA gate
@@ -58,7 +63,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/pending_review.json data/version.json
-            git commit -m "chore(daily): add QA-verified pending questions ($(date -u +'%Y-%m-%d'))"
+            git commit -m "chore(daily): add syllabus-grounded pending questions ($(date -u +'%Y-%m-%d'))"
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
@@ -78,9 +83,10 @@ jobs:
 
       - name: Stage static PWA bundle
         run: |
-          mkdir -p _site
+          mkdir -p _site/syllabus
           cp index.html manifest.webmanifest sw.js _site/
           cp -r icons data _site/
+          cp syllabus/focus.json _site/syllabus/
           touch _site/.nojekyll
 
       - name: Setup Pages

@@ -9,6 +9,7 @@ on:
       - "sw.js"
       - "icons/**"
       - "data/**"
+      - "syllabus/**"
       - "scripts/qa_check.mjs"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
@@ -39,9 +40,10 @@ jobs:
 
       - name: Stage static PWA bundle
         run: |
-          mkdir -p _site
+          mkdir -p _site/syllabus
           cp index.html manifest.webmanifest sw.js _site/
           cp -r icons data _site/
+          cp syllabus/focus.json _site/syllabus/
           touch _site/.nojekyll
 
       - name: Setup Pages

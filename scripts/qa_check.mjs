@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * Automated QA Gate for Primary Exam Studio (v2.0)
+ * Automated QA Gate for Primary Exam Studio (v2.3.0)
  * Validates:
  * 1. index.html inline JS syntax + no blocking alert/confirm/prompt dialogs
  * 2. PWA manifest.webmanifest + icons + sw.js syntax
- * 3. data/version.json, data/approved_questions.json, data/pending_review.json Schema v1.0
- * 4. Anti-spoiler, duplicate IDs/prompts, no NaN/undefined artifacts
+ * 3. syllabus/focus.json + all referenced syllabus/*.md blueprints exist & clean
+ * 4. data/version.json, data/approved_questions.json, data/pending_review.json Schema v1.0
+ * 5. Anti-spoiler, duplicate IDs/prompts, no NaN/undefined artifacts
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,7 +26,7 @@ function warn(msg) {
 const VALID_CHI_CATS = new Set([
   'vocab_cloze', 'idiom_diff', 'synonym_choice', 'main_idea',
   'sentence_order', 'rhetoric', 'expository', 'connective_grammar',
-  'pinyin', 'reading_deep'
+  'pinyin_mix', 'pinyin', 'reading_deep'
 ]);
 const VALID_MATH_CATS = new Set([
   'math_calc_clever', 'math_p4_factors_multiples', 'math_p4_area_perimeter',
@@ -66,7 +67,38 @@ if (!fs.existsSync(swPath)) {
   }
 }
 
-// 3. Check index.html if present
+// 3. Check syllabus/focus.json and referenced markdown blueprints
+const focusPath = path.join(ROOT, 'syllabus/focus.json');
+let syllabusCount = 0;
+if (!fs.existsSync(focusPath)) {
+  fail('Missing syllabus/focus.json');
+} else {
+  try {
+    const focusDoc = JSON.parse(fs.readFileSync(focusPath, 'utf8'));
+    if (!Array.isArray(focusDoc.activeTracks) || focusDoc.activeTracks.length === 0) {
+      fail('syllabus/focus.json activeTracks must be a non-empty array');
+    } else {
+      for (const tr of focusDoc.activeTracks) {
+        if (!VALID_GRADES.has(tr.grade)) fail(`syllabus/focus.json invalid grade: ${tr.grade}`);
+        const bpPath = path.join(ROOT, tr.blueprint || '');
+        if (!tr.blueprint || !fs.existsSync(bpPath)) {
+          fail(`syllabus/focus.json references missing blueprint: ${tr.blueprint}`);
+        } else {
+          const md = fs.readFileSync(bpPath, 'utf8').trim();
+          if (md.length < 80) fail(`Syllabus blueprint too short: ${tr.blueprint}`);
+          if (/ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIzaSy[A-Za-z0-9_-]{20,}/.test(md)) {
+            fail(`Potential secret leak in ${tr.blueprint}`);
+          }
+          syllabusCount++;
+        }
+      }
+    }
+  } catch (e) {
+    fail(`Invalid syllabus/focus.json: ${e.message}`);
+  }
+}
+
+// 4. Check index.html if present
 const indexPath = path.join(ROOT, 'index.html');
 if (!fs.existsSync(indexPath)) {
   fail('Missing index.html');
@@ -86,7 +118,6 @@ if (!fs.existsSync(indexPath)) {
     } catch (e) {
       fail(`index.html inline script #${idx} syntax error: ${e.message}`);
     }
-    // Check forbidden blocking dialogs (excluding string literals/comments best-effort)
     const stripped = code
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/(^|[^:\\])\/\/.*$/gm, '$1');
@@ -97,7 +128,7 @@ if (!fs.existsSync(indexPath)) {
   if (idx === 0) fail('index.html contains no inline scripts');
 }
 
-// 4. Validate cloud data JSON files
+// 5. Validate cloud data JSON files
 export function validateQuestionItem(item, sourceLabel) {
   const errs = [];
   if (!item || typeof item !== 'object') return [`${sourceLabel}: item is not an object`];
@@ -129,7 +160,6 @@ export function validateQuestionItem(item, sourceLabel) {
     errs.push(`${sourceLabel} [${item.id}]: missing "ans"`);
   }
 
-  // MC validation
   if (item.type === 'mc') {
     if (!item.options || typeof item.options !== 'object') {
       errs.push(`${sourceLabel} [${item.id}]: MC question missing options object`);
@@ -145,7 +175,6 @@ export function validateQuestionItem(item, sourceLabel) {
     }
   }
 
-  // Anti-spoiler for Chinese cloze/fill-in
   if (item.subject === 'chi' && item.type !== 'mc' && typeof item.ans === 'string' && item.ans.length >= 2) {
     const cleanPrompt = String(item.prompt || '').replace(/<[^>]+>/g, '');
     if (cleanPrompt.includes(item.ans)) {
@@ -153,7 +182,6 @@ export function validateQuestionItem(item, sourceLabel) {
     }
   }
 
-  // NaN / undefined text check
   const serialized = JSON.stringify(item);
   if (/\bNaN\b|\bundefined\b/.test(serialized)) {
     errs.push(`${sourceLabel} [${item.id}]: contains NaN or undefined artifact`);
@@ -220,9 +248,8 @@ if (!fs.existsSync(versionPath)) {
   }
 }
 
-// Run CLI output only when invoked directly
 if (import.meta.url === `file://${process.argv[1]}`) {
-  console.log(`🔍 QA Check Summary: approved=${approvedCount}, pending=${pendingCount}`);
+  console.log(`🔍 QA Check Summary: approved=${approvedCount}, pending=${pendingCount}, syllabusBlueprints=${syllabusCount}`);
   if (warnings.length) {
     console.log(`⚠️  Warnings (${warnings.length}):`);
     warnings.forEach((w) => console.log(`   - ${w}`));

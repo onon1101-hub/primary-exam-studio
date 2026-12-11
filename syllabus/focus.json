@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0",
+  "updatedAt": "2026-12-10T20:45:00+08:00",
+  "note": "預設均衡覆蓋小三至小六；測驗前可把即將考試的軌道 weight 調高（例如設為 3 或 4），其餘設為 active: false 即可集中火力出題！",
+  "activeTracks": [
+    {
+      "grade": "P3",
+      "subject": "chi",
+      "blueprint": "syllabus/p3/chi.md",
+      "weight": 2,
+      "active": true,
+      "focusTopics": ["核心課文詞語語境運用", "單元三成語辨析", "排句成段", "漢語拼音易錯詞"]
+    },
+    {
+      "grade": "P3",
+      "subject": "math",
+      "blueprint": "syllabus/p3/math.md",
+      "weight": 2,
+      "active": true,
+      "focusTopics": ["五位數缺位補零與組數極值", "非零起點量尺轉mm", "12小時跨午時間推算", "多位數乘法巧算與文字陷阱"]
+    },
+    {
+      "grade": "P4",
+      "subject": "chi",
+      "blueprint": "syllabus/p4/chi.md",
+      "weight": 1,
+      "active": true,
+      "focusTopics": ["近義成語與褒貶辨析", "明喻擬人排比", "短段寓理主旨", "關聯詞與病句診斷"]
+    },
+    {
+      "grade": "P4",
+      "subject": "math",
+      "blueprint": "syllabus/p4/math.md",
+      "weight": 1,
+      "active": true,
+      "focusTopics": ["括號四則混合與分配律", "因數倍數 HCF/LCM 與質數陷阱", "複合 L-形周界與面積", "假帶分數互換與借位減法"]
+    },
+    {
+      "grade": "P5",
+      "subject": "chi",
+      "blueprint": "syllabus/p5/chi.md",
+      "weight": 1,
+      "active": true,
+      "focusTopics": ["期考成語辨析與精準動詞", "說明方法與段旨提煉", "排句成段與病句診斷"]
+    },
+    {
+      "grade": "P5",
+      "subject": "math",
+      "blueprint": "syllabus/p5/math.md",
+      "weight": 2,
+      "active": true,
+      "focusTopics": ["分數通分比較與半數基準巧比", "容量與體積單位轉換（5天特訓）", "平均數概念與逆推"]
+    },
+    {
+      "grade": "P6",
+      "subject": "chi",
+      "blueprint": "syllabus/p6/chi.md",
+      "weight": 2,
+      "active": true,
+      "focusTopics": ["高頻詞語與單元三成語辨析", "雙重修辭與表達效果", "轉折論述主旨提煉", "四式漢語拼音難字"]
+    },
+    {
+      "grade": "P6",
+      "subject": "math",
+      "blueprint": "syllabus/p6/math.md",
+      "weight": 2,
+      "active": true,
+      "focusTopics": ["百分數14大失分陷阱（老師特訓卷）", "容量體積5天特訓與排水法", "圓周與複合面積", "行程圖與往返平均速率陷阱"]
+    }
+  ]
+}

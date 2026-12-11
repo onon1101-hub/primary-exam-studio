@@ -1,4 +1,4 @@
-const CACHE_NAME = 'primary-exam-studio-v2-2-0';
+const CACHE_NAME = 'primary-exam-studio-v2-3-0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -45,7 +45,8 @@ self.addEventListener('fetch', (event) => {
       req.mode === 'navigate' ||
       url.pathname.endsWith('/') ||
       url.pathname.endsWith('.html') ||
-      url.pathname.includes('/data/')
+      url.pathname.includes('/data/') ||
+      url.pathname.includes('/syllabus/')
     )
   ) {
     event.respondWith(

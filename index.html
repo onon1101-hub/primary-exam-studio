@@ -443,7 +443,7 @@
             <span id="pendingReviewBadge" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black">0</span>
           </button>
           <button type="button" id="cloudSyncStatusPill" onclick="window.forceAppUpdate()" title="點擊即時檢查並強制套用最新雲端版本" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 font-bold transition">
-            ☁️ v2.2.0・更新
+            ☁️ v2.3.0・更新
           </button>
           <button type="button" id="pwaInstallBtn" onclick="window.triggerPwaInstall()" class="px-2.5 py-1 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-100 border border-indigo-400/40 font-bold transition flex items-center gap-1">
             <span>📲 安裝程式</span>
@@ -13796,6 +13796,7 @@ function generateChiUpperEvalPaper() {
       // =======================================================================
       window._cloudRuntime = {
         version: null,
+        syllabusFocus: null,
         remoteApproved: [],
         remotePending: [],
         injectedIds: new Set(),
@@ -13844,8 +13845,9 @@ function generateChiUpperEvalPaper() {
         let newlyInjected = 0;
         items.forEach(item => {
           if (!item || !item.id || window._cloudRuntime.injectedIds.has(item.id)) return;
-          if (item.subject === 'chi' && typeof CHI_DEEP_POOLS !== 'undefined' && Array.isArray(CHI_DEEP_POOLS[item.category])) {
-            CHI_DEEP_POOLS[item.category].push({
+          const catKey = item.category === 'pinyin' ? 'pinyin_mix' : item.category;
+          if (item.subject === 'chi' && typeof CHI_DEEP_POOLS !== 'undefined' && Array.isArray(CHI_DEEP_POOLS[catKey])) {
+            CHI_DEEP_POOLS[catKey].push({
               _cloudId: item.id,
               grade: item.grade || 'P6',
               diff: item.difficulty || 'advanced',
@@ -13861,8 +13863,8 @@ function generateChiUpperEvalPaper() {
             window._cloudRuntime.injectedIds.add(item.id);
             newlyInjected++;
           } else if (item.subject === 'math') {
-            if (!window.MATH_APPROVED_POOL[item.category]) window.MATH_APPROVED_POOL[item.category] = [];
-            window.MATH_APPROVED_POOL[item.category].push({
+            if (!window.MATH_APPROVED_POOL[catKey]) window.MATH_APPROVED_POOL[catKey] = [];
+            window.MATH_APPROVED_POOL[catKey].push({
               _cloudId: item.id,
               grade: item.grade || 'P6',
               diff: item.difficulty || 'advanced',
@@ -13890,7 +13892,7 @@ function generateChiUpperEvalPaper() {
         if (badge) badge.textContent = String(q.pending.length);
         const pill = document.getElementById('cloudSyncStatusPill');
         if (pill) {
-          const ver = window._cloudRuntime.version?.appVersion || '2.0.0';
+          const ver = window._cloudRuntime.version?.appVersion || '2.3.0';
           if (window._cloudRuntime.online) {
             pill.textContent = `☁️ 題庫 v${ver}・已入庫 ${q.approved.length} 題`;
           } else {
@@ -13904,10 +13906,12 @@ function generateChiUpperEvalPaper() {
         const local = loadCloudLocalState();
         if (isHttp) {
           try {
-            const [vRes, aRes, pRes] = await Promise.all([
-              fetch('./data/version.json?t=' + Date.now(), { cache: 'no-store' }),
-              fetch('./data/approved_questions.json?t=' + Date.now(), { cache: 'no-store' }),
-              fetch('./data/pending_review.json?t=' + Date.now(), { cache: 'no-store' })
+            const ts = Date.now();
+            const [vRes, aRes, pRes, fRes] = await Promise.all([
+              fetch('./data/version.json?t=' + ts, { cache: 'no-store' }),
+              fetch('./data/approved_questions.json?t=' + ts, { cache: 'no-store' }),
+              fetch('./data/pending_review.json?t=' + ts, { cache: 'no-store' }),
+              fetch('./syllabus/focus.json?t=' + ts, { cache: 'no-store' }).catch(() => ({ ok: false }))
             ]);
             if (vRes.ok && aRes.ok && pRes.ok) {
               const vDoc = await vRes.json();
@@ -13920,6 +13924,9 @@ function generateChiUpperEvalPaper() {
               local.cachedRemoteApproved = window._cloudRuntime.remoteApproved;
               local.cachedRemotePending = window._cloudRuntime.remotePending;
               saveCloudLocalState(local);
+            }
+            if (fRes && fRes.ok) {
+              window._cloudRuntime.syllabusFocus = await fRes.json();
             }
           } catch (_) {
             window._cloudRuntime.online = false;
@@ -14115,15 +14122,26 @@ function generateChiUpperEvalPaper() {
           return;
         }
 
+        const focusTracks = (window._cloudRuntime?.syllabusFocus?.activeTracks || []).filter(t => t.active !== false);
+        const focusBannerHtml = (tab === 'pending' && focusTracks.length > 0)
+          ? `<div class="studio-subcard p-3 rounded-xl border border-indigo-400/30 bg-indigo-500/10 text-xs space-y-1">
+              <div class="font-bold text-indigo-300">📚 考綱藍圖出題引擎已啟用（每日 02:00 依 syllabus/*.md 精準出變式題）</div>
+              <div class="flex flex-wrap gap-1.5 pt-0.5">${focusTracks.map(t => `<span class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-200 border border-indigo-400/25 text-[10.5px] font-bold">${esc(t.grade)} ${t.subject === 'chi' ? '中文' : '數學'}（權重${t.weight || 1}）</span>`).join('')}</div>
+            </div>`
+          : '';
+
         const list = (tab === 'pending' ? queues.pending : queues.approved).filter(filterFn);
         if (!list.length) {
-          body.innerHTML = `<div class="studio-subcard p-8 rounded-2xl border text-center space-y-2"><div class="text-3xl">${tab === 'pending' ? '✅' : '📦'}</div><div class="font-bold">${tab === 'pending' ? '所有待審題目已處理完成！' : '此篩選條件下暫無已入庫雲端題'}</div><div class="text-xs studio-muted">每日凌晨 02:00（香港時間）系統會自動生成新題送入此處。</div></div>`;
+          body.innerHTML = focusBannerHtml + `<div class="studio-subcard p-8 rounded-2xl border text-center space-y-2"><div class="text-3xl">${tab === 'pending' ? '✅' : '📦'}</div><div class="font-bold">${tab === 'pending' ? '所有待審題目已處理完成！' : '此篩選條件下暫無已入庫雲端題'}</div><div class="text-xs studio-muted">每日凌晨 02:00（香港時間）系統會自動依考綱藍圖生成新題送入此處。</div></div>`;
           return;
         }
 
-        body.innerHTML = list.map(it => {
+        body.innerHTML = focusBannerHtml + list.map(it => {
           const optsHtml = it.type === 'mc' && it.options
             ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs pt-1">${Object.entries(it.options).map(([k, v]) => `<div class="px-2.5 py-1 rounded-lg border ${String(it.ans).toUpperCase() === k ? 'border-emerald-500/60 bg-emerald-500/10 font-bold' : 'border-slate-500/20'}"><strong>${esc(k)}.</strong> ${esc(v)}</div>`).join('')}</div>`
+            : '';
+          const refBadge = it.syllabusRef
+            ? `<span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/25 text-[10px] font-bold">📘 ${esc(it.syllabusRef)}</span>`
             : '';
           return `
             <div class="studio-subcard p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
@@ -14133,6 +14151,7 @@ function generateChiUpperEvalPaper() {
                   <span class="px-2 py-0.5 rounded-md bg-violet-500/20 text-violet-300 text-[11px] font-bold">${esc(it.grade)}</span>
                   <span class="px-2 py-0.5 rounded-md bg-slate-500/15 text-[11px] font-bold">${esc(it.catTag || it.category)}</span>
                   <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">✓ QA 通過</span>
+                  ${refBadge}
                 </div>
                 ${tab === 'pending' ? `
                   <div class="flex items-center gap-1.5">
@@ -14188,7 +14207,7 @@ function generateChiUpperEvalPaper() {
         }
       };
 
-      const APP_BUILD_VERSION = '2.2.0';
+      const APP_BUILD_VERSION = '2.3.0';
 
       window.forceAppUpdate = async function() {
         showToast('正在檢查並更新至最新版本…', '🔄');
