@@ -443,7 +443,7 @@
             <span id="pendingReviewBadge" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black">0</span>
           </button>
           <button type="button" id="cloudSyncStatusPill" onclick="window.forceAppUpdate()" title="點擊即時檢查並強制套用最新雲端版本" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 font-bold transition">
-            ☁️ v2.3.0・更新
+            ☁️ v2.4.0・更新
           </button>
           <button type="button" id="pwaInstallBtn" onclick="window.triggerPwaInstall()" class="px-2.5 py-1 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-100 border border-indigo-400/40 font-bold transition flex items-center gap-1">
             <span>📲 安裝程式</span>
@@ -758,6 +758,42 @@
           </div>
           <div class="flex gap-2">
             <button id="retryWrongBtn" class="px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold backdrop-blur-sm transition">🔄 清空重做本卷</button>
+          </div>
+        </div>
+
+        <!-- Open-Ended Reading Comprehension Semantic Grading Bar (Auto-shown when paper has open reading questions) -->
+        <div id="aiReadingGradeBar" class="hidden mt-4 pt-3.5 border-t border-white/20 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-emerald-50 leading-relaxed">
+              <span class="font-black text-white">📝 閱讀理解長答題語意評核：</span>
+              <span id="aiReadingBarStatus">本卷包含開放式長答題（已啟用同義詞寬鬆分點給分；可用 AI 老師深入理解文筆，或直接於題目下方一鍵家長改分）</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="aiSemanticGradeBtn" onclick="window.runAiSemanticGrading()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow transition">🤖 AI 老師語意批改長答題</button>
+              <button type="button" id="copyOpenReadingPromptBtn" onclick="window.copyOpenReadingGradingPrompt()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition">📋 複製給外部 AI 批改</button>
+              <button type="button" id="toggleAiKeyConfigBtn" onclick="window.toggleAiKeyConfigDrawer()" class="px-2.5 py-1.5 rounded-xl bg-slate-900/35 hover:bg-slate-900/55 text-emerald-50 text-xs font-bold border border-white/20 transition">⚙️ AI Key 設定</button>
+            </div>
+          </div>
+
+          <div id="aiKeyConfigDrawer" class="hidden rounded-xl bg-slate-950/55 border border-white/20 p-3 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-bold text-amber-200">🔑 本機 Gemini AI 語意閱卷設定</span>
+              <span id="aiKeySavedBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-emerald-100">⚪ 尚未設定本機 Key</span>
+            </div>
+            <p class="text-[11px] text-emerald-100/90">🔒 API Key 只儲存於你目前裝置的瀏覽器本機（localStorage），直接由瀏覽器呼叫 Google Gemini 批改文筆，絕不會上載到任何公開倉庫或第三方伺服器。</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="password" id="geminiGraderKeyInput" placeholder="貼上你的 Gemini API Key（AIzaSy...）" autocomplete="off" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-mono border border-slate-300">
+              <select id="geminiGraderModelSelect" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-bold border border-slate-300">
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（預設極速）</option>
+                <option value="gemini-3.5-flash">gemini-3.5-flash（深度語意）</option>
+                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite（備援）</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <button type="button" onclick="window.saveGeminiGraderConfig(true)" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs">💾 儲存並立即 AI 批改</button>
+              <button type="button" onclick="window.saveGeminiGraderConfig(false)" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold text-xs">💾 僅儲存設定</button>
+              <button type="button" onclick="window.clearGeminiGraderConfig()" class="px-2.5 py-1.5 rounded-lg bg-rose-500/40 hover:bg-rose-500/60 text-white font-bold text-xs">🗑️ 清除本機 Key</button>
+            </div>
           </div>
         </div>
       </div>
@@ -3353,7 +3389,7 @@ window.formatChiDeepQuestion = function(item, catKey, no, part, marks) {
     return {
       ...base,
       type: 'single',
-      prompt: `${item.lines.join('<br>')}<br><span class="text-xs text-slate-500">請按正確先後順序輸入 5 個英文字母（如 BECDA，可加空格或不加空格）：</span>`,
+      prompt: `${item.lines.join('<br>')}<br><span class="text-xs text-slate-500">請按正確先後順序輸入或點按下方字母排序（支援 BECDA、B→E→C→D→A、B、E、C、D、A 或 25341 等任何符號格式）：</span>`,
       ans: item.ans
     };
   }
@@ -12035,32 +12071,82 @@ function generateChiUpperEvalPaper() {
         container.appendChild(secEl);
       }
 
+      paper._gradeResults = {};
+      paper._historyAt = null;
+      const aiBar = document.getElementById('aiReadingGradeBar');
+      if (aiBar) aiBar.classList.add('hidden');
       renderPrintableAnswerTable();
       renderBlueprintTable(appState.grade);
       updateAiPromptHelper();
     }
 
+    function isSentenceOrderQuestion(q) {
+      if (!q || q.type !== 'single') return false;
+      if (q.catKey === 'sentence_order') return true;
+      const ansStr = String(q.ans || '').trim().toUpperCase();
+      if (!/^[A-F]{4,6}$/.test(ansStr)) return false;
+      const p = String(q.prompt || '');
+      return /排句成段/.test(p) || (/(?:^|<br>|\n)\s*A[\.\、\s]/.test(p) && /(?:^|<br>|\n)\s*B[\.\、\s]/.test(p));
+    }
+
+    function isOpenEndedReadingQuestion(q) {
+      if (!q || q.type !== 'single') return false;
+      if (isSentenceOrderQuestion(q)) return false;
+      return Array.isArray(q.acceptKeywords) && q.acceptKeywords.length > 0;
+    }
+
+    function escapeHtmlInline(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
     function renderQuestionItemHtml(q) {
       let bodyHtml = '';
+      const qNoStr = String(q.no);
+      const qNoAttr = escapeHtmlInline(qNoStr);
+      const qNoJs = qNoStr.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const isOrderQ = isSentenceOrderQuestion(q);
+      const isOpenQ = isOpenEndedReadingQuestion(q);
+
       if (q.type === 'single') {
-        const widthClass = q.wideInput ? 'w-full max-w-xl mt-1' : 'w-28';
-        const inputHtml = `<input type="text" data-qno="${q.no}" data-sub="0" class="blank-input ${widthClass} mx-1 text-sm">`;
-        const inlineInputHtml = `<input type="text" data-qno="${q.no}" data-sub="0" class="blank-input ${q.wideInput ? 'w-64' : 'w-28'} mx-1 text-sm">`;
+        const widthClass = isOrderQ ? 'w-full max-w-md mt-1.5 font-mono tracking-wider font-bold' : (q.wideInput ? 'w-full max-w-xl mt-1' : 'w-28');
+        const placeholderAttr = isOrderQ
+          ? ' placeholder="點按下方字母排序，或自由輸入如 CEABD / C→E→A→B→D"'
+          : (isOpenQ ? ' placeholder="請用自己文筆完整作答（支援同義詞分點給分＋家長／AI 語意批改）"' : '');
+        const onInputAttr = isOrderQ ? ' oninput="window.syncOrderPillsFromInput(this)"' : '';
+        const inputHtml = `<input type="text" data-qno="${qNoAttr}" data-sub="0"${placeholderAttr}${onInputAttr} class="blank-input ${widthClass} mx-1 text-sm">`;
+        const inlineInputHtml = `<input type="text" data-qno="${qNoAttr}" data-sub="0"${placeholderAttr}${onInputAttr} class="blank-input ${q.wideInput ? 'w-64' : 'w-28'} mx-1 text-sm">`;
         const blankMatches = q.prompt.match(/_{4,}/g) || [];
         const isMcText = /\bA\.[ \u3000]?/.test(q.prompt) && /\bB\.[ \u3000]?/.test(q.prompt);
+        let orderPillsHtml = '';
+        if (isOrderQ) {
+          const letters = Array.from(new Set(String(q.ans || 'ABCDE').toUpperCase().replace(/[^A-F]/g, '').split(''))).sort();
+          const pillLetters = letters.length >= 3 ? letters : ['A', 'B', 'C', 'D', 'E'];
+          orderPillsHtml = `
+            <div class="no-print mt-2 flex flex-wrap items-center gap-1.5" data-order-bar="${qNoAttr}">
+              <span class="text-[11px] font-bold text-slate-500 mr-0.5">點按排序：</span>
+              ${pillLetters.map(lt => `
+                <button type="button" data-order-pill="${lt}" onclick="window.orderPillTap('${qNoJs}', '${lt}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 hover:border-indigo-400 transition shadow-2xs">
+                  <span>${lt}</span><span class="order-seq-idx hidden text-[10px] px-1 rounded bg-white/25"></span>
+                </button>`).join('')}
+              <button type="button" onclick="window.orderPillBack('${qNoJs}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-300 bg-slate-100 text-slate-600 hover:bg-slate-200 transition">⌫ 退格</button>
+              <button type="button" onclick="window.orderPillClear('${qNoJs}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 transition">↺ 重排</button>
+            </div>`;
+        }
         if (q.prompt.includes('[[0]]')) {
-          bodyHtml = `<span>${q.prompt.replace(/\[\[0\]\]/g, inlineInputHtml)}</span><span>${q.unit || ''}</span>`;
+          bodyHtml = `<span>${q.prompt.replace(/\[\[0\]\]/g, inlineInputHtml)}</span><span>${q.unit || ''}</span>${orderPillsHtml}`;
         } else if (blankMatches.length === 1 && !isMcText) {
-          bodyHtml = `<span>${q.prompt.replace(/_{4,}/, inlineInputHtml)}</span><span>${q.unit || ''}</span>`;
+          bodyHtml = `<span>${q.prompt.replace(/_{4,}/, inlineInputHtml)}</span><span>${q.unit || ''}</span>${orderPillsHtml}`;
         } else {
-          bodyHtml = `<span>${q.prompt}</span>${inputHtml}<span>${q.unit || ''}</span>`;
+          bodyHtml = `<span>${q.prompt}</span>${inputHtml}<span>${q.unit || ''}</span>${orderPillsHtml}`;
         }
       } else if (q.type === 'multi') {
         let formatted = q.prompt;
         q.ans.forEach((_, idx) => {
           const isWide = (q.wideSubs && q.wideSubs.includes(idx)) || (q.wideInput && q.ans.length <= 2);
           const wCls = isWide ? (idx === 0 && q.wideSubs ? 'w-44' : 'w-full max-w-xl mt-1') : 'w-24';
-          formatted = formatted.replace(`[[${idx}]]`, `<input type="text" data-qno="${q.no}" data-sub="${idx}" class="blank-input ${wCls} mx-1 text-sm">`);
+          formatted = formatted.replace(`[[${idx}]]`, `<input type="text" data-qno="${qNoAttr}" data-sub="${idx}" class="blank-input ${wCls} mx-1 text-sm">`);
         });
         bodyHtml = `<span>${formatted}</span>`;
       } else if (q.type === 'mc') {
@@ -12068,7 +12154,7 @@ function generateChiUpperEvalPaper() {
         Object.entries(q.options).forEach(([letter, text]) => {
           optsHtml += `
             <label class="flex items-center gap-2 p-1.5 rounded-lg border border-slate-200 hover:bg-blue-50 cursor-pointer text-xs sm:text-sm">
-              <input type="radio" name="mc_q_${q.no}" value="${letter}" data-qno="${q.no}" data-sub="0" class="accent-blue-600">
+              <input type="radio" name="mc_q_${qNoAttr}" value="${letter}" data-qno="${qNoAttr}" data-sub="0" class="accent-blue-600">
               <span><strong>${letter}.</strong> ${text}</span>
             </label>`;
         });
@@ -12079,12 +12165,12 @@ function generateChiUpperEvalPaper() {
           <div class="border border-dashed border-slate-300 rounded-xl p-3.5 bg-slate-50/40">
             <div class="mb-2">${q.prompt}</div>
             <div class="no-print mb-2">
-              <input type="text" data-qno="${q.no}" data-work="1" placeholder="在此輸入列式步驟（選填）" class="w-full text-xs px-3 py-1.5 rounded border border-slate-200 bg-white text-slate-700">
+              <input type="text" data-qno="${qNoAttr}" data-work="1" placeholder="在此輸入列式步驟（選填）" class="w-full text-xs px-3 py-1.5 rounded border border-slate-200 bg-white text-slate-700">
             </div>
             <div class="h-12 hidden print-only"></div>
             <div class="flex items-center justify-end gap-2 text-xs sm:text-sm font-bold text-slate-700">
               <span>答：</span>
-              <input type="text" data-qno="${q.no}" data-sub="0" placeholder="填寫答案" class="blank-input w-28 text-sm">
+              <input type="text" data-qno="${qNoAttr}" data-sub="0" placeholder="填寫答案" class="blank-input w-28 text-sm">
               <span>${q.unit || ''}。</span>
             </div>
           </div>`;
@@ -12094,24 +12180,26 @@ function generateChiUpperEvalPaper() {
       const workLine = q.workSteps ? `<div class="text-xs text-blue-900 font-semibold mt-1">標準列式：${q.workSteps}</div>` : '';
       const trapLine = q.trapTip ? `<div class="mt-1 px-2 py-1 rounded bg-amber-50 border border-amber-200 text-[11.5px] text-amber-900 font-medium">⚠️ 常見失分陷阱：${q.trapTip}</div>` : '';
       const catBadge = q.catTag ? `<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 mr-1.5 align-middle">${q.catTag}</span>` : '';
+      const openPanelSlot = isOpenQ ? `<div id="q_open_panel_${qNoAttr}" class="mt-2 no-print"></div>` : '';
 
       return `
-        <div id="q_card_${q.no}" class="avoid-break text-xs sm:text-sm leading-relaxed py-1">
+        <div id="q_card_${qNoAttr}" class="avoid-break text-xs sm:text-sm leading-relaxed py-1">
           <div class="flex items-baseline gap-2">
             <span class="font-bold text-slate-900 min-w-[26px]">${q.no}.</span>
             <div class="flex-1">
               ${catBadge}${bodyHtml}
-              <span id="q_badge_${q.no}" class="ml-2 hidden text-xs font-bold px-2 py-0.5 rounded-full no-print"></span>
-              <div id="q_explain_${q.no}" class="${appState.showAnswers ? '' : 'hidden'} mt-2 p-2.5 rounded-lg bg-blue-50/90 border border-blue-200 text-xs text-slate-700 no-print">
+              <span id="q_badge_${qNoAttr}" class="ml-2 hidden text-xs font-bold px-2 py-0.5 rounded-full no-print"></span>
+              <div id="q_explain_${qNoAttr}" class="${appState.showAnswers ? '' : 'hidden'} mt-2 p-2.5 rounded-lg bg-blue-50/90 border border-blue-200 text-xs text-slate-700 no-print">
                 <div class="font-bold text-blue-800">💡 參考答案：<span class="underline">${ansPreviewText}</span> ${q.unit || ''}</div>
                 ${workLine}
                 <div class="mt-0.5 text-slate-600">${q.explain}</div>
                 ${trapLine}
+                ${openPanelSlot}
                 <div class="mt-2 pt-2 border-t border-blue-200/70 flex items-center justify-between gap-2 flex-wrap no-print">
                   <span class="text-[11px] text-slate-500">實際溫習題目質素回饋：</span>
                   <div class="flex items-center gap-1.5">
-                    <button type="button" data-fb-btn="good" data-qno="${q.no}" onclick="window.recordQuestionFeedback('${String(q.no).replace(/'/g, '')}', 'good')" class="px-2 py-0.5 rounded-md text-[11px] font-bold border border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50 transition">👍 好題</button>
-                    <button type="button" data-fb-btn="flag" data-qno="${q.no}" onclick="window.recordQuestionFeedback('${String(q.no).replace(/'/g, '')}', 'flag')" class="px-2 py-0.5 rounded-md text-[11px] font-bold border border-amber-300 bg-white text-amber-700 hover:bg-amber-50 transition">🚩 待修/太淺太難</button>
+                    <button type="button" data-fb-btn="good" data-qno="${qNoAttr}" onclick="window.recordQuestionFeedback('${qNoJs}', 'good')" class="px-2 py-0.5 rounded-md text-[11px] font-bold border border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50 transition">👍 好題</button>
+                    <button type="button" data-fb-btn="flag" data-qno="${qNoAttr}" onclick="window.recordQuestionFeedback('${qNoJs}', 'flag')" class="px-2 py-0.5 rounded-md text-[11px] font-bold border border-amber-300 bg-white text-amber-700 hover:bg-amber-50 transition">🚩 待修/太淺太難</button>
                   </div>
                 </div>
               </div>
@@ -12244,8 +12332,26 @@ function generateChiUpperEvalPaper() {
       container.innerHTML = html;
     }
 
+    function findPaperInput(qNo, sub = 0) {
+      const targetNo = String(qNo);
+      const targetSub = String(sub);
+      try {
+        const safeNo = targetNo.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+        const direct = document.querySelector(`input[data-qno="${safeNo}"][data-sub="${targetSub}"]`);
+        if (direct) return direct;
+      } catch (_) {}
+      const inputs = document.querySelectorAll('input[data-qno]');
+      for (const el of inputs) {
+        if (el.getAttribute && el.getAttribute('data-qno') === targetNo && el.getAttribute('data-sub') === targetSub) return el;
+      }
+      return null;
+    }
+
     function normalizeAnsStr(s) {
-      let str = String(s || '').trim().replace(/\s+/g, '').replace(/,/g, '');
+      let str = String(s || '').trim();
+      // Convert fullwidth ASCII letters/digits to halfwidth
+      str = str.replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+      str = str.replace(/\s+/g, '').replace(/,/g, '');
       const toneMap = {
         'ā': ['a', 1], 'á': ['a', 2], 'ǎ': ['a', 3], 'à': ['a', 4],
         'ē': ['e', 1], 'é': ['e', 2], 'ě': ['e', 3], 'è': ['e', 4],
@@ -12269,37 +12375,687 @@ function generateChiUpperEvalPaper() {
       return converted.toUpperCase();
     }
 
+    // Ultra-forgiving sentence-order normalizer: ignores ANY separator/arrow/bracket/punctuation
+    // and maps fullwidth letters, digits (1-6), circled digits (①-⑥), stems (甲-己), and Chinese numerals (一-六)
+    function normalizeOrderAns(raw, expectedAns) {
+      let str = String(raw || '').trim();
+      // Fullwidth ASCII -> halfwidth
+      str = str.replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+      // Strip all common separators, arrows, brackets, quotes, punctuation and whitespace
+      str = str.replace(/[\s→←↔⇒➔➜➡➔>＜<\-—–_、，,。.·•\/\\;；:：()（）\[\]【】「」『』'"`~～+|&]/g, '');
+      const expClean = String(expectedAns || '').trim().toUpperCase().replace(/[^A-F]/g, '');
+      if (expClean.length >= 3) {
+        const circledMap = { '①': 'A', '②': 'B', '③': 'C', '④': 'D', '⑤': 'E', '⑥': 'F' };
+        const stemMap = { '甲': 'A', '乙': 'B', '丙': 'C', '丁': 'D', '戊': 'E', '己': 'F' };
+        const cnNumMap = { '一': 'A', '二': 'B', '三': 'C', '四': 'D', '五': 'E', '六': 'F' };
+        const digitMap = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', '5': 'E', '6': 'F' };
+        str = str.replace(/[①②③④⑤⑥]/g, m => circledMap[m] || m);
+        str = str.replace(/[甲乙丙丁戊己]/g, m => stemMap[m] || m);
+        str = str.replace(/[一二三四五六]/g, m => cnNumMap[m] || m);
+        if (/^[1-6]+$/.test(str)) {
+          str = str.replace(/[1-6]/g, m => digitMap[m] || m);
+        }
+      }
+      return str.toUpperCase();
+    }
+
+    function refreshOrderPillBar(qNo, rawVal) {
+      const bars = document.querySelectorAll('[data-order-bar]');
+      let bar = null;
+      for (const b of bars) {
+        if (b.getAttribute('data-order-bar') === String(qNo)) { bar = b; break; }
+      }
+      if (!bar) return;
+      const seq = normalizeOrderAns(rawVal, 'ABCDE').replace(/[^A-F]/g, '').split('');
+      bar.querySelectorAll('[data-order-pill]').forEach(btn => {
+        const lt = btn.getAttribute('data-order-pill');
+        const idx = seq.indexOf(lt);
+        const idxBadge = btn.querySelector('.order-seq-idx');
+        if (idx >= 0) {
+          btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black border border-indigo-600 bg-indigo-600 text-white shadow-sm transition';
+          if (idxBadge) { idxBadge.textContent = String(idx + 1); idxBadge.classList.remove('hidden'); }
+        } else {
+          btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 hover:border-indigo-400 transition shadow-2xs';
+          if (idxBadge) { idxBadge.textContent = ''; idxBadge.classList.add('hidden'); }
+        }
+      });
+    }
+
+    window.syncOrderPillsFromInput = function(inputEl) {
+      if (!inputEl) return;
+      refreshOrderPillBar(inputEl.getAttribute('data-qno'), inputEl.value);
+    };
+
+    window.orderPillTap = function(qNo, letter) {
+      const inputEl = findPaperInput(qNo, 0);
+      if (!inputEl) return;
+      const seq = normalizeOrderAns(inputEl.value, 'ABCDE').replace(/[^A-F]/g, '').split('');
+      const idx = seq.indexOf(letter);
+      if (idx >= 0) seq.splice(idx, 1);
+      else seq.push(letter);
+      inputEl.value = seq.join('→');
+      refreshOrderPillBar(qNo, inputEl.value);
+    };
+
+    window.orderPillBack = function(qNo) {
+      const inputEl = findPaperInput(qNo, 0);
+      if (!inputEl) return;
+      const seq = normalizeOrderAns(inputEl.value, 'ABCDE').replace(/[^A-F]/g, '').split('');
+      seq.pop();
+      inputEl.value = seq.join('→');
+      refreshOrderPillBar(qNo, inputEl.value);
+    };
+
+    window.orderPillClear = function(qNo) {
+      const inputEl = findPaperInput(qNo, 0);
+      if (!inputEl) return;
+      inputEl.value = '';
+      refreshOrderPillBar(qNo, '');
+    };
+
+    // Bilingual HK Primary Reading Comprehension Concept Synonym Dictionary (Offline Layer 1)
+    const OPEN_SYNONYM_GROUPS = [
+      ['助人', '幫助', '幫忙', '協助', '熱心', '體貼', '照顧', '善良', '關懷', '善心', '有愛心', '愛心', '主動幫', '願意幫', '設想', '友善', '慷慨', '無私', '捨己', '關心別人', '關心同學'],
+      ['傘', '雨傘', '遮', '雨具', '擋雨', '共撐', '撐傘', '淋濕', '淋雨', '傾斜', '打傘'],
+      ['冷靜', '鎮定', '沉着', '沉著', '不慌張', '不要慌', '唔好慌', '冷靜下來', '保持冷靜', '平靜', '冷靜思考', '動腦筋', '頭腦清醒'],
+      ['耐心', '耐性', '堅持', '毅力', '不放棄', '唔放棄', '半途而廢', '恆心', '持之以恆', '不懈', '用心', '細心等待', '慢慢來'],
+      ['照顧', '照料', '澆水', '種植', '培植', '細心打理', '愛護', '呵護', '灌溉', '養育', '關顧', '培養', '照看'],
+      ['寄生蟲', '蟲', '害蟲', '細菌', '污垢', '髒東西', '殘渣', '清理', '清潔', '清除'],
+      ['健康', '生病', '病', '強壯', '舒適', '舒服', '衛生', '乾淨', '唔會病', '減少生病'],
+      ['顏色', '變色', '保護色', '偽裝', '隱藏', '躲避', '融為一體', '體色'],
+      ['爸爸', '父親', '雄性', '育兒袋', '海馬爸', '雄海馬'],
+      ['種子', '橡果', '果實', '播種', '傳播', '散播', '樹種'],
+      ['發芽', '生長', '長出', '長大', '萌芽', '開花', '結果', '樹木', '幼苗', '生根'],
+      ['向日葵', '花', '花朵', '植物', '綻放', '種出', '太陽花'],
+      ['手機', '智能手機', '電話', '上網', '電子', '數碼', '網絡', '科技', '網上', '平板'],
+      ['生意', '經營', '客', '顧客', '光顧', '無人問津', '清淡', '收檔', '結業', '倒閉', '冷清', '收入'],
+      ['危機', '困境', '困難', '淘汰', '艱難', '脆弱', '威脅', '面臨結束', '難以維持', '衰落', '消失'],
+      ['文化', '精神', '價值', '記憶', '傳統', '故事', '書香', '人文', '守護', '傳承', '燈塔', '歷史'],
+      ['氣根', '根', '樹根', '根系', '鬚根'],
+      ['抓牢', '抓住', '抓緊', '緊扣', '攀附', '固定', '支撐', '吸收', '石縫', '扎根', '穩固'],
+      ['戰勝', '克服', '超越', '打敗', '突破', '撐過去', '沒有放棄', '唔放棄', '堅持到底', '完成比賽', '衝過終點'],
+      ['自己', '自我', '脆弱', '軟弱', '內心', '意志', '心魔', '原本想放棄'],
+      ['觀察', '留意', '留心', '細心', '發現', '分析', '思考', '研究', '察覺'],
+      ['科學', '知識', '數據', '實驗', '推理', '方法', '學問', '常識', '原理'],
+      ['分享', '傳遞', '交流', '贈送', '借閱', '流傳', '善意', '幫助別人', '共享'],
+      ['環保', '愛護環境', '減少浪費', '循環', '再用', '惜物', '珍惜資源', '綠色', '節省', '不浪費', '重用'],
+      ['閱讀', '看書', '睇書', '讀書', '書本', '課外書', '好書', '擴闊視野', '增廣見聞'],
+      ['珍惜', '感恩', '銘記', '不忘', '重視', '愛惜', '感激', '明白可貴', '得來不易', '來之不易'],
+      ['和平', '安寧', '幸福', '繁榮', '安全', '平靜', '安定', '先輩付出'],
+      ['誠實', '老實', '守信', '信用', '說真話', '不說謊', '坦白', '信任'],
+      ['合作', '團結', '齊心', '協力', '分工', '同心', '一起努力', '互相配合', '互助'],
+      ['勇敢', '勇氣', '無畏', '面對', '擔當', '迎難而上', '不怕困難', '克服恐懼'],
+      ['勤奮', '努力', '用功', '刻苦', '專注', '認真', '下苦功', '廢寢忘食', '勤力'],
+      ['穩', '穩定', '平穩', '鎮定', '沉着', '細心', '踏實', '冷靜'],
+      ['防波堤', '海浪', '減弱', '衝擊', '擋風', '保護海岸', '防風'],
+      ['生態', '食物', '動物', '棲息', '平衡', '海洋生物', '候鳥', '寶庫'],
+      ['經濟', '收入', '產業', '服務業', '農業', '富裕', '貧窮', '生活水平'],
+      // English reading concept synonym groups
+      ['hold', 'keep', 'grip', 'grab'],
+      ['lead', 'leash', 'rope'],
+      ['tightly', 'firmly', 'carefully', 'securely', 'closely'],
+      ['exhausted', 'tired', 'weary', 'worn out', 'fatigued'],
+      ['disappointed', 'sad', 'upset', 'discouraged', 'unhappy', 'hopeless'],
+      ['sketched', 'drew', 'drawing', 'painted', 'recorded'],
+      ['notebook', 'book', 'pad', 'diary', 'journal'],
+      ['remote', 'far', 'faraway', 'rural', 'distant', 'new estates'],
+      ['reading', 'books', 'stories', 'read', 'literature'],
+      ['storytelling', 'stories', 'tales', 'story'],
+      ['corners', 'sessions', 'activities', 'areas', 'zones'],
+      ['neighbours', 'neighbors', 'community', 'people', 'residents'],
+      ['pollution', 'polluted', 'dirty air', 'pesticides', 'chemicals'],
+      ['habitat', 'homes', 'environment', 'places to live', 'shelters'],
+      ['roofs', 'rooftops', 'roof'],
+      ['wildflowers', 'flowers', 'plants', 'gardens', 'blooms'],
+      ['veils', 'nets', 'masks', 'protective gear', 'protective clothing'],
+      ['glass', 'panels', 'windows', 'screens'],
+      ['once a month', 'every month', 'monthly'],
+      ['clear skies', 'clear sky', 'no clouds', 'sunny', 'good weather', 'fine weather'],
+      ['meteor', 'shooting star', 'meteor shower', 'silver light', 'stars'],
+      ['rock', 'rocks', 'columns', 'stones', 'cliffs'],
+      ['patience', 'patient', 'wait', 'waiting', 'perseverance'],
+      ['penguin', 'bird', 'animal'],
+      ['cake', 'birthday cake', 'bake', 'baking'],
+      ['mint tea', 'tea', 'drink'],
+      ['sandwiches', 'sandwich', 'tomato'],
+      ['family', 'parents', 'relatives', 'loved ones', 'mum', 'dad', 'grandpa'],
+      ['memories', 'moments', 'time together', 'spending time', 'talking', 'laughing'],
+      ['oak', 'tree', 'under a tree', 'beneath']
+    ];
+
+    function expandKeywordTerms(kw) {
+      const base = String(kw || '').trim().toLowerCase();
+      if (!base) return [];
+      const set = new Set([base]);
+      OPEN_SYNONYM_GROUPS.forEach(group => {
+        const lowerGroup = group.map(x => x.toLowerCase());
+        if (lowerGroup.some(term => term === base || (base.length >= 2 && (term.includes(base) || base.includes(term))))) {
+          lowerGroup.forEach(t => set.add(t));
+        }
+      });
+      return Array.from(set);
+    }
+
+    function computeRefConceptOverlap(studentText, refText) {
+      const cleanStudent = String(studentText || '').toLowerCase().replace(/[\s，。、！？；：「」『』（）(),.!?;:'"<>]/g, '');
+      const cleanRef = String(refText || '').toLowerCase().replace(/[\s，。、！？；：「」『』（）(),.!?;:'"<>]/g, '');
+      if (!cleanStudent || !cleanRef) return 0;
+
+      // English word overlap when mostly Latin
+      if (/^[a-z0-9\s]+$/i.test(cleanRef.slice(0, 30))) {
+        const stopEn = new Set(['the', 'and', 'that', 'with', 'from', 'this', 'have', 'they', 'were', 'what', 'when', 'because', 'about', 'into', 'their', 'there', 'would', 'could', 'should', 'after', 'before', 'also', 'very', 'more', 'some', 'every', 'still', 'just', 'like', 'than', 'them', 'then', 'only']);
+        const refWords = Array.from(new Set((String(refText || '').toLowerCase().match(/[a-z]{3,}/g) || []).filter(w => !stopEn.has(w))));
+        if (!refWords.length) return 0;
+        const stLower = String(studentText || '').toLowerCase();
+        let hits = 0;
+        refWords.forEach(w => {
+          const stem = w.length >= 5 ? w.slice(0, w.length - 1) : w;
+          if (stLower.includes(w) || stLower.includes(stem)) hits++;
+        });
+        return hits / refWords.length;
+      }
+
+      // Chinese bigram overlap (excluding common function words)
+      const stopZh = new Set(['因為', '所以', '我們', '一個', '非常', '認為', '這句', '文章', '這個', '可以', '應該', '而且', '如果', '但是', '覺得', '自己', '故事', '作者', '他們', '我們', '就是', '不是', '沒有', '為了', '通過', '透過', '說明', '結合', '文中', '事例', '完整', '句子', '答題', '要點', '指出', '其中', '時候', '最後', '終於']);
+      const bigrams = new Set();
+      for (let i = 0; i < cleanRef.length - 1; i++) {
+        const bg = cleanRef.slice(i, i + 2);
+        if (/^[\u4e00-\u9fff]{2}$/.test(bg) && !stopZh.has(bg)) bigrams.add(bg);
+      }
+      if (!bigrams.size) return 0;
+      let hit = 0;
+      bigrams.forEach(bg => { if (cleanStudent.includes(bg)) hit++; });
+      return hit / bigrams.size;
+    }
+
+    function gradeOpenEndedOffline(q, rawVal) {
+      const text = String(rawVal || '').trim();
+      const maxMarks = Number(q.marks) || 4;
+      const kws = Array.isArray(q.acceptKeywords) ? q.acceptKeywords.filter(Boolean) : [];
+      if (!text || text.length < 4) {
+        return {
+          earned: 0, max: maxMarks, isCorrect: false, status: 'empty', mode: 'offline',
+          matchedKws: [], missedKws: kws, refScore: 0, studentAnswer: text
+        };
+      }
+
+      const lower = text.toLowerCase();
+      const matchedKws = [];
+      const missedKws = [];
+      kws.forEach(kw => {
+        const terms = expandKeywordTerms(kw);
+        const hitTerm = terms.find(t => lower.includes(t));
+        if (hitTerm) {
+          matchedKws.push({ kw, matchedBy: hitTerm });
+        } else {
+          missedKws.push(kw);
+        }
+      });
+
+      const kwRatio = kws.length > 0 ? matchedKws.length / kws.length : 0;
+      const refScore = computeRefConceptOverlap(text, `${q.ans || ''} ${q.explain || ''}`);
+
+      let earned = 0;
+      let status = 'needs_review';
+
+      if (kwRatio >= 1.0 && text.length >= 6) {
+        earned = maxMarks;
+        status = 'auto_full';
+      } else if (refScore >= 0.55 && text.length >= 12) {
+        earned = maxMarks;
+        status = 'auto_full';
+      } else if (kwRatio >= 0.5 || (refScore >= 0.30 && text.length >= 10)) {
+        const blended = Math.max(kwRatio, refScore * 1.15);
+        earned = Math.max(1, Math.min(maxMarks - 1, Math.round(maxMarks * Math.max(0.5, blended))));
+        if (maxMarks === 1) earned = 1;
+        status = earned >= maxMarks ? 'auto_full' : 'auto_partial';
+      } else if (refScore >= 0.16 && text.length >= 8) {
+        earned = Math.max(1, Math.floor(maxMarks * 0.4));
+        if (earned >= maxMarks && maxMarks > 1) earned = maxMarks - 1;
+        status = 'auto_partial';
+      } else {
+        earned = 0;
+        status = text.length >= 8 ? 'needs_review' : 'short_miss';
+      }
+
+      return {
+        earned,
+        max: maxMarks,
+        isCorrect: earned >= maxMarks,
+        status,
+        mode: 'offline',
+        matchedKws,
+        missedKws,
+        refScore,
+        studentAnswer: text
+      };
+    }
+
+    function updateQuestionBadgeUI(q, res) {
+      const badge = document.getElementById(`q_badge_${q.no}`);
+      if (!badge || !res) return;
+      badge.classList.remove(
+        'hidden',
+        'bg-emerald-100', 'text-emerald-800',
+        'bg-amber-100', 'text-amber-800',
+        'bg-rose-100', 'text-rose-800',
+        'bg-violet-100', 'text-violet-800'
+      );
+      const srcTag = res.mode === 'ai' ? ' (🤖 AI閱卷)' : (res.mode === 'parent' ? ' (👨‍👩‍👧 家長核分)' : '');
+      if (res.earned >= res.max) {
+        badge.textContent = `✓ +${res.earned}分${srcTag}`;
+        badge.classList.add('bg-emerald-100', 'text-emerald-800');
+      } else if (res.earned > 0) {
+        badge.textContent = `◐ +${res.earned}/${res.max}分${srcTag}`;
+        badge.classList.add('bg-amber-100', 'text-amber-800');
+      } else if (res.status === 'needs_review') {
+        badge.textContent = `📝 待覆核 / 0分`;
+        badge.classList.add('bg-violet-100', 'text-violet-800');
+      } else {
+        badge.textContent = `✗ 0分${srcTag}`;
+        badge.classList.add('bg-rose-100', 'text-rose-800');
+      }
+    }
+
+    function renderOpenEndedPanel(q, res) {
+      const panel = document.getElementById(`q_open_panel_${q.no}`);
+      if (!panel || !res) return;
+      const qNoJs = String(q.no).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const maxM = Number(q.marks) || 4;
+      const halfM = Math.max(1, Math.round(maxM / 2));
+      const highM = maxM >= 4 ? maxM - 1 : null;
+
+      const kwChips = [
+        ...(res.matchedKws || []).map(m => {
+          const via = m.matchedBy && m.matchedBy !== String(m.kw).toLowerCase() ? `（同義：${escapeHtmlInline(m.matchedBy)}）` : '';
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold">✓ ${escapeHtmlInline(m.kw)}${via}</span>`;
+        }),
+        ...(res.missedKws || []).map(kw =>
+          `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100/80 text-amber-900 border border-amber-300 text-[11px] font-medium">○ ${escapeHtmlInline(kw)}（未見直接字眼）</span>`
+        )
+      ].join(' ');
+
+      const aiCardHtml = res.aiFeedback ? `
+        <div class="mt-1.5 p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 text-xs space-y-1">
+          <div class="font-black text-indigo-800 flex items-center justify-between gap-2">
+            <span>🤖 AI 老師語意評語</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[11px]">${res.earned} / ${maxM} 分</span>
+          </div>
+          ${res.aiFeedback.strengths ? `<div class="text-emerald-800"><strong>🌟 寫得好：</strong>${escapeHtmlInline(res.aiFeedback.strengths)}</div>` : ''}
+          ${res.aiFeedback.improvements ? `<div class="text-amber-900"><strong>💡 進步空間：</strong>${escapeHtmlInline(res.aiFeedback.improvements)}</div>` : ''}
+          ${res.aiFeedback.comment ? `<div class="text-slate-700">${escapeHtmlInline(res.aiFeedback.comment)}</div>` : ''}
+        </div>` : '';
+
+      const reviewHint = res.status === 'needs_review' && res.mode === 'offline'
+        ? `<div class="text-[11px] text-violet-800 bg-violet-50 border border-violet-200 rounded-md px-2 py-1">💡 你用了自己的文筆作答，離線字庫未能自動判定全意；請按下方<strong>家長改分掣</strong>直接給分，或按頂部<strong>「🤖 AI 老師語意批改」</strong>！</div>`
+        : '';
+
+      const btnCls = (val) => res.earned === val
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-indigo-600 text-white border border-indigo-600 shadow-xs'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-300 hover:bg-indigo-50 transition';
+
+      panel.innerHTML = `
+        <div class="p-2.5 rounded-lg bg-white/90 border border-indigo-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-[11px] font-black text-indigo-800">📝 長答題語意核分（用自己文筆作答均有效）</span>
+            <span class="text-[11px] font-bold text-slate-500">目前得分：<strong class="text-indigo-700">${res.earned} / ${maxM}</strong></span>
+          </div>
+          ${kwChips ? `<div class="flex flex-wrap items-center gap-1">${kwChips}</div>` : ''}
+          ${reviewHint}
+          ${aiCardHtml}
+          <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200/80">
+            <span class="text-[11px] font-bold text-slate-600">👨‍👩‍👧 家長／自評改分：</span>
+            <button type="button" data-override-score="${maxM}" onclick="window.overrideQuestionScore('${qNoJs}', ${maxM}, 'parent')" class="${btnCls(maxM)}">✅ 意思啱・滿分 (${maxM}分)</button>
+            ${highM && highM !== halfM ? `<button type="button" data-override-score="${highM}" onclick="window.overrideQuestionScore('${qNoJs}', ${highM}, 'parent')" class="${btnCls(highM)}">👍 大致齊全 (${highM}分)</button>` : ''}
+            ${maxM >= 2 ? `<button type="button" data-override-score="${halfM}" onclick="window.overrideQuestionScore('${qNoJs}', ${halfM}, 'parent')" class="${btnCls(halfM)}">◐ 部分啱 (${halfM}分)</button>` : ''}
+            <button type="button" data-override-score="0" onclick="window.overrideQuestionScore('${qNoJs}', 0, 'parent')" class="${btnCls(0)}">✗ 未中要點 (0分)</button>
+          </div>
+        </div>`;
+    }
+
+    function recalcPaperTotalsAfterOverride(paper) {
+      if (!paper || !paper._gradeResults) return { earned: 0, maxM: 100 };
+      let earned = 0;
+      paper.questions.forEach(q => {
+        const r = paper._gradeResults[String(q.no)];
+        if (r) earned += Number(r.earned) || 0;
+      });
+      const maxM = paper.maxMarks ? paper.maxMarks : ((appState.grade === 'eng_p3u3' || appState.grade === 'eng_p6u3') ? 50 : 100);
+      const headerScore = document.getElementById('paperHeaderScore');
+      const totalNum = document.getElementById('totalScoreNum');
+      if (headerScore) headerScore.textContent = `${earned} / ${maxM}`;
+      if (totalNum) totalNum.textContent = String(earned);
+      return { earned, maxM };
+    }
+
+    window.overrideQuestionScore = function(qNo, newMarks, source = 'parent', aiFeedback = null) {
+      const paper = appState.currentPaper;
+      if (!paper) return;
+      const q = (paper.questions || []).find(item => String(item.no) === String(qNo));
+      if (!q) return;
+      if (!paper._gradeResults) paper._gradeResults = {};
+      const maxM = Number(q.marks) || 2;
+      const clamped = Math.max(0, Math.min(maxM, Math.round(Number(newMarks) || 0)));
+      const prev = paper._gradeResults[String(q.no)] || {
+        earned: 0, max: maxM, isCorrect: false, status: 'needs_review', mode: 'offline',
+        matchedKws: [], missedKws: q.acceptKeywords || [], refScore: 0
+      };
+      const updated = {
+        ...prev,
+        earned: clamped,
+        max: maxM,
+        isCorrect: clamped >= maxM,
+        status: clamped >= maxM ? 'override_full' : (clamped > 0 ? 'override_partial' : 'override_zero'),
+        mode: source === 'ai' ? 'ai' : 'parent',
+        aiFeedback: aiFeedback !== null ? aiFeedback : prev.aiFeedback
+      };
+      paper._gradeResults[String(q.no)] = updated;
+      updateQuestionBadgeUI(q, updated);
+      if (isOpenEndedReadingQuestion(q)) renderOpenEndedPanel(q, updated);
+
+      const totals = recalcPaperTotalsAfterOverride(paper);
+      if (window.syncScoreOverrideToProfile) {
+        window.syncScoreOverrideToProfile(paper, q, clamped, totals.earned, totals.maxM);
+      }
+      if (source === 'parent') {
+        showToast(`第 ${q.no} 題已更新為 ${clamped}/${maxM} 分，總分：${totals.earned}/${totals.maxM} 分！`, '✅');
+      }
+    };
+
+    // =========================================================================
+    // LAYER 2 & 3: OPTIONAL IN-BROWSER GEMINI AI SEMANTIC GRADER + COPY PROMPT
+    // =========================================================================
+    const GEMINI_GRADER_KEY = 'exam_studio_gemini_grader_v1';
+
+    function loadGeminiGraderConfig() {
+      try {
+        const raw = localStorage.getItem(GEMINI_GRADER_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { apiKey: '', model: 'gemini-3.5-flash-lite' };
+    }
+
+    function refreshAiKeyConfigUI() {
+      const cfg = loadGeminiGraderConfig();
+      const input = document.getElementById('geminiGraderKeyInput');
+      const sel = document.getElementById('geminiGraderModelSelect');
+      const badge = document.getElementById('aiKeySavedBadge');
+      if (input && cfg.apiKey && !input.value) input.value = cfg.apiKey;
+      if (sel && cfg.model) sel.value = cfg.model;
+      if (badge) {
+        if (cfg.apiKey) {
+          badge.textContent = `🟢 已連結本機 Key（...${cfg.apiKey.slice(-4)}）`;
+          badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200 font-bold';
+        } else {
+          badge.textContent = '⚪ 尚未設定本機 Key';
+          badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-emerald-100';
+        }
+      }
+    }
+
+    window.toggleAiKeyConfigDrawer = function() {
+      const drawer = document.getElementById('aiKeyConfigDrawer');
+      if (!drawer) return;
+      drawer.classList.toggle('hidden');
+      refreshAiKeyConfigUI();
+    };
+
+    window.saveGeminiGraderConfig = function(runAfterSave = false) {
+      const input = document.getElementById('geminiGraderKeyInput');
+      const sel = document.getElementById('geminiGraderModelSelect');
+      const apiKey = String(input ? input.value : '').trim();
+      const model = String(sel ? sel.value : 'gemini-3.5-flash-lite').trim() || 'gemini-3.5-flash-lite';
+      if (!apiKey) {
+        showToast('請先貼上有效的 Gemini API Key（AIzaSy...）。', '⚠️');
+        return;
+      }
+      try {
+        localStorage.setItem(GEMINI_GRADER_KEY, JSON.stringify({ apiKey, model }));
+      } catch (_) {}
+      refreshAiKeyConfigUI();
+      const drawer = document.getElementById('aiKeyConfigDrawer');
+      if (drawer) drawer.classList.add('hidden');
+      showToast('已安全儲存 Gemini API Key 至本機瀏覽器！', '🔑');
+      if (runAfterSave) window.runAiSemanticGrading();
+    };
+
+    window.clearGeminiGraderConfig = function() {
+      try { localStorage.removeItem(GEMINI_GRADER_KEY); } catch (_) {}
+      const input = document.getElementById('geminiGraderKeyInput');
+      if (input) input.value = '';
+      refreshAiKeyConfigUI();
+      showToast('已清除本機儲存的 Gemini API Key。', '🗑️');
+    };
+
+    function extractPassageTextForQuestion(paper, q) {
+      if (!paper || !Array.isArray(paper.questions)) return '';
+      const samePart = paper.questions.filter(x => x.part === q.part && x.sectionHeaderHtml);
+      const htmlBits = samePart.length ? samePart.map(x => x.sectionHeaderHtml) : paper.questions.filter(x => x.sectionHeaderHtml).map(x => x.sectionHeaderHtml);
+      const tmp = document.createElement('div');
+      tmp.innerHTML = htmlBits.join('\n\n');
+      return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 2600);
+    }
+
+    function collectOpenReadingItems(paper) {
+      if (!paper || !Array.isArray(paper.questions)) return [];
+      return paper.questions.filter(isOpenEndedReadingQuestion).map(q => {
+        const inputEl = findPaperInput(q.no, 0);
+        const studentAnswer = String(inputEl ? inputEl.value : '').trim();
+        const promptTmp = document.createElement('div');
+        promptTmp.innerHTML = String(q.prompt || '');
+        return {
+          q,
+          no: String(q.no),
+          marks: Number(q.marks) || 4,
+          promptText: (promptTmp.textContent || '').replace(/\s+/g, ' ').trim(),
+          refAns: String(q.ans || ''),
+          keywords: q.acceptKeywords || [],
+          explain: String(q.explain || ''),
+          passage: extractPassageTextForQuestion(paper, q),
+          studentAnswer
+        };
+      });
+    }
+
+    function buildOpenReadingAiPrompt(items) {
+      const blocks = items.map((it, idx) => [
+        `【第 ${idx + 1} 題｜題號：${it.no}｜滿分：${it.marks} 分】`,
+        it.passage ? `原文節錄：${it.passage.slice(0, 1400)}` : '',
+        `題目：${it.promptText}`,
+        `參考答案：${it.refAns}`,
+        it.explain ? `評分要點：${it.explain}` : '',
+        `學生作答：${it.studentAnswer || '（未作答）'}`
+      ].filter(Boolean).join('\n')).join('\n\n');
+
+      return `你是一位友善、專業、經驗豐富的香港小學中英文科閱讀理解閱卷老師。
+請根據文章內容與評分要點，以「**理解語意與邏輯為先，絕不強求字面逐字相同**」的原則，批改以下學生的開放式閱讀理解長答題。
+
+【香港小學閱卷原則】
+1. 只要學生用自己文筆準確表達核心意思並切合文意，即使完全沒出現參考答案的指定詞語，亦應給予高分或滿分。
+2. 容許合理的同義詞及自然香港書面語／口語表達；如有兩項評分點只答對一項，請給予部分分數（例如 4 分給 2–3 分）。
+3. 空白或完全答非所問才給 0 分。
+4. 評語請用鼓勵、清晰、具體的香港繁體中文書寫。
+
+${blocks}
+
+請只輸出純 JSON 陣列（不要任何 Markdown 說明文字），格式如下：
+[
+  {
+    "no": "題號（必須與上方題號完全一致）",
+    "score": 整數分數（0 至該題滿分之間）,
+    "strengths": "學生寫得好的地方（簡短一句）",
+    "improvements": "可改進或遺漏的得分點（滿分可留空字串）",
+    "comment": "簡短鼓勵性老師總評（1-2句）"
+  }
+]`;
+    }
+
+    async function callBrowserGeminiWithFallback(apiKey, preferredModel, promptText) {
+      const tried = new Set();
+      const queue = [preferredModel, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+      let discovered = false;
+      let lastErr = '';
+
+      while (queue.length > 0) {
+        const model = queue.shift();
+        if (!model || tried.has(model)) continue;
+        tried.add(model);
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: promptText }] }],
+            generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+          })
+        });
+        if (res.ok) {
+          return { model, data: await res.json() };
+        }
+        const errBody = await res.text().catch(() => '');
+        lastErr = `HTTP ${res.status} (${model}): ${errBody.slice(0, 180)}`;
+        if ((res.status === 404 || res.status === 400) && !discovered) {
+          discovered = true;
+          try {
+            const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+            if (listRes.ok) {
+              const listData = await listRes.json();
+              const avail = (listData.models || [])
+                .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                .map(m => String(m.name || '').replace(/^models\//, ''))
+                .filter(n => /^gemini-/i.test(n) && !/embedding|tts|image|audio|vision|robotics/i.test(n));
+              queue.push(...avail.slice(0, 5));
+            }
+          } catch (_) {}
+        }
+      }
+      throw new Error(lastErr || '未能連線至 Gemini API');
+    }
+
+    window.runAiSemanticGrading = async function() {
+      const paper = appState.currentPaper;
+      if (!paper) return;
+      const items = collectOpenReadingItems(paper);
+      if (!items.length) {
+        showToast('本卷沒有開放式閱讀理解長答題需要語意批改。', 'ℹ️');
+        return;
+      }
+      const cfg = loadGeminiGraderConfig();
+      if (!cfg.apiKey) {
+        const drawer = document.getElementById('aiKeyConfigDrawer');
+        if (drawer) drawer.classList.remove('hidden');
+        refreshAiKeyConfigUI();
+        const input = document.getElementById('geminiGraderKeyInput');
+        if (input) input.focus();
+        showToast('請先在下方貼上你的 Gemini API Key（只存本機瀏覽器，不會外洩）。', '🔑');
+        return;
+      }
+
+      const btn = document.getElementById('aiSemanticGradeBtn');
+      const statusEl = document.getElementById('aiReadingBarStatus');
+      const origBtnText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ AI 老師閱卷中…'; }
+      if (statusEl) statusEl.textContent = `正在交由 Gemini AI 老師閱讀文章並理解你 ${items.length} 條長答題的文筆…`;
+
+      try {
+        const promptText = buildOpenReadingAiPrompt(items);
+        const { model, data } = await callBrowserGeminiWithFallback(cfg.apiKey, cfg.model, promptText);
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        let parsed = JSON.parse(cleaned);
+        if (!Array.isArray(parsed)) parsed = parsed.results || parsed.items || [];
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error('AI 回傳格式未包含評分陣列');
+
+        let updatedCount = 0;
+        parsed.forEach(entry => {
+          const target = items.find(it => it.no === String(entry.no));
+          if (!target) return;
+          const aiScore = Math.max(0, Math.min(target.marks, Math.round(Number(entry.score) || 0)));
+          window.overrideQuestionScore(target.no, aiScore, 'ai', {
+            strengths: String(entry.strengths || '').trim(),
+            improvements: String(entry.improvements || '').trim(),
+            comment: String(entry.comment || '').trim()
+          });
+          updatedCount++;
+        });
+
+        const totals = recalcPaperTotalsAfterOverride(paper);
+        if (statusEl) {
+          statusEl.textContent = `✅ AI 老師（${model}）已完成 ${updatedCount} 條長答題語意閱卷，最新總分：${totals.earned} / ${totals.maxM} 分（家長仍可於各題微調）。`;
+        }
+        showToast(`🤖 AI 老師語意批改完成！更新了 ${updatedCount} 條長答題，總分 ${totals.earned}/${totals.maxM} 分！`, '🎉');
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `⚠️ AI 語意批改失敗：${err.message || err}（你仍可直接使用下方「家長改分掣」或「複製給外部 AI」）`;
+        showToast(`AI 批改未能完成：${String(err.message || err).slice(0, 80)}`, '⚠️');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origBtnText || '🤖 AI 老師語意批改長答題'; }
+      }
+    };
+
+    window.copyOpenReadingGradingPrompt = function() {
+      const paper = appState.currentPaper;
+      if (!paper) return;
+      const items = collectOpenReadingItems(paper);
+      if (!items.length) {
+        showToast('本卷沒有開放式閱讀長答題。', 'ℹ️');
+        return;
+      }
+      const promptText = buildOpenReadingAiPrompt(items)
+        .replace(/請只輸出純 JSON 陣列[\s\S]*$/, '請逐題用繁體中文列出：建議分數（0 至滿分）、寫得好的地方、遺漏的得分點，以及給小朋友的鼓勵建議。');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(promptText)
+          .then(() => showToast(`已複製 ${items.length} 條閱讀長答題＋原文評分指令，可直接貼給任何 AI 批改！`, '📋'))
+          .catch(() => showToast('複製失敗，請允許瀏覽器剪貼簿權限。', '⚠️'));
+      } else {
+        showToast('瀏覽器不支援自動複製。', '⚠️');
+      }
+    };
+
     function gradeCurrentPaper() {
       const paper = appState.currentPaper;
       if (!paper) return;
 
+      paper._gradeResults = {};
       let earned = 0;
       const _wrongQs = [];
       const _correctQs = [];
+      let openReadingCount = 0;
+      let needsReviewCount = 0;
+
       paper.questions.forEach(q => {
         let isCorrect = false;
         let earnedQ = 0;
+        let resultObj = null;
+
         if (q.type === 'mc') {
           const checked = document.querySelector(`input[name="mc_q_${q.no}"]:checked`);
-          isCorrect = checked && normalizeAnsStr(checked.value) === normalizeAnsStr(q.ans);
+          isCorrect = Boolean(checked && normalizeAnsStr(checked.value) === normalizeAnsStr(q.ans));
           if (isCorrect) earnedQ = q.marks;
         } else if (q.type === 'single' || q.type === 'word') {
-          const inputEl = document.querySelector(`input[data-qno="${q.no}"][data-sub="0"]`);
+          const inputEl = findPaperInput(q.no, 0);
           const rawVal = inputEl ? inputEl.value : '';
-          const userNorm = normalizeAnsStr(rawVal);
-          const accepted = [q.ans, ...(q.acceptAlts || [])].map(normalizeAnsStr);
-          if (q.acceptKeywords && q.acceptKeywords.length > 0) {
-            const lower = rawVal.toLowerCase();
-            isCorrect = q.acceptKeywords.every(kw => lower.includes(String(kw).toLowerCase())) && rawVal.trim().length >= 8;
+          if (isSentenceOrderQuestion(q)) {
+            const acceptedOrders = [q.ans, ...(q.acceptAlts || [])].map(a => normalizeOrderAns(a, q.ans));
+            const userOrder = normalizeOrderAns(rawVal, q.ans);
+            isCorrect = Boolean(userOrder && acceptedOrders.includes(userOrder));
+            if (isCorrect) earnedQ = q.marks;
+          } else if (isOpenEndedReadingQuestion(q)) {
+            openReadingCount++;
+            resultObj = gradeOpenEndedOffline(q, rawVal);
+            earnedQ = resultObj.earned;
+            isCorrect = resultObj.isCorrect;
+            if (resultObj.status === 'needs_review') needsReviewCount++;
           } else {
-            isCorrect = accepted.includes(userNorm);
+            const userNorm = normalizeAnsStr(rawVal);
+            const accepted = [q.ans, ...(q.acceptAlts || [])].map(normalizeAnsStr);
+            isCorrect = Boolean(userNorm && accepted.includes(userNorm));
+            if (isCorrect) earnedQ = q.marks;
           }
-          if (isCorrect) earnedQ = q.marks;
         } else if (q.type === 'multi') {
           if (q.perBlankMarks || q.ans.length >= 8) {
             let correctCount = 0;
             q.ans.forEach((expected, idx) => {
-              const inputEl = document.querySelector(`input[data-qno="${q.no}"][data-sub="${idx}"]`);
+              const inputEl = findPaperInput(q.no, idx);
               if (normalizeAnsStr(inputEl ? inputEl.value : '') === normalizeAnsStr(expected)) correctCount++;
             });
             const rawScore = correctCount * (q.perBlankMarks || 1);
@@ -12307,32 +13063,33 @@ function generateChiUpperEvalPaper() {
             isCorrect = correctCount === q.ans.length;
           } else {
             isCorrect = q.ans.every((expected, idx) => {
-              const inputEl = document.querySelector(`input[data-qno="${q.no}"][data-sub="${idx}"]`);
+              const inputEl = findPaperInput(q.no, idx);
               return normalizeAnsStr(inputEl ? inputEl.value : '') === normalizeAnsStr(expected);
             });
             if (isCorrect) earnedQ = q.marks;
           }
         }
 
+        if (!resultObj) {
+          resultObj = {
+            earned: earnedQ,
+            max: Number(q.marks) || 0,
+            isCorrect,
+            status: isCorrect ? 'exact_full' : (earnedQ > 0 ? 'partial' : 'wrong'),
+            mode: 'offline'
+          };
+        }
+        paper._gradeResults[String(q.no)] = resultObj;
+
         earned += earnedQ;
         if (isCorrect) _correctQs.push(q);
         else _wrongQs.push(q);
 
-        const badge = document.getElementById(`q_badge_${q.no}`);
-        const expBox = document.getElementById(`q_explain_${q.no}`);
-        if (badge) {
-          badge.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
-          if (isCorrect) {
-            badge.textContent = `✓ +${earnedQ}分`;
-            badge.classList.add('bg-emerald-100', 'text-emerald-800');
-          } else if (earnedQ > 0) {
-            badge.textContent = `◐ +${earnedQ}/${q.marks}分`;
-            badge.classList.add('bg-amber-100', 'text-amber-800');
-          } else {
-            badge.textContent = `✗ 0分`;
-            badge.classList.add('bg-rose-100', 'text-rose-800');
-          }
+        updateQuestionBadgeUI(q, resultObj);
+        if (isOpenEndedReadingQuestion(q)) {
+          renderOpenEndedPanel(q, resultObj);
         }
+        const expBox = document.getElementById(`q_explain_${q.no}`);
         if (expBox) expBox.classList.remove('hidden');
       });
 
@@ -12341,6 +13098,24 @@ function generateChiUpperEvalPaper() {
       const maxM = appState.currentPaper && appState.currentPaper.maxMarks ? appState.currentPaper.maxMarks : ((appState.grade === 'eng_p3u3' || appState.grade === 'eng_p6u3') ? 50 : 100);
       document.getElementById('paperHeaderScore').textContent = `${earned} / ${maxM}`;
       document.getElementById('totalScoreNum').textContent = String(earned);
+
+      // Show or hide Open-Ended Reading Comprehension Semantic Grading Bar
+      const aiBar = document.getElementById('aiReadingGradeBar');
+      const aiStatus = document.getElementById('aiReadingBarStatus');
+      if (aiBar) {
+        if (openReadingCount > 0) {
+          aiBar.classList.remove('hidden');
+          refreshAiKeyConfigUI();
+          if (aiStatus) {
+            aiStatus.textContent = needsReviewCount > 0
+              ? `本卷有 ${openReadingCount} 條閱讀長答題（其中 ${needsReviewCount} 條為自擬文筆待覆核）。建議按右側「🤖 AI 老師語意批改」或直接於題目下方一鍵家長改分！`
+              : `本卷有 ${openReadingCount} 條閱讀長答題，已啟用同義詞寬鬆分點給分；亦可按右側「🤖 AI 老師語意批改」獲取詳細評語，或隨時家長手動微調分數。`;
+          }
+        } else {
+          aiBar.classList.add('hidden');
+        }
+      }
+
       const banner = document.getElementById('scoreSummaryBanner');
       banner.classList.remove('hidden');
       banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -13542,9 +14317,11 @@ function generateChiUpperEvalPaper() {
         const { st, profile } = getCurrentProfile();
         const pct = maxM > 0 ? Math.round((earned / maxM) * 100) : 0;
         const skipMistakeGrades = new Set(['chi_narrative', 'chi_letter', 'hum_p3_eval2', 'chi_mandarin_dict']);
+        const gradedAt = new Date().toISOString();
+        paper._historyAt = gradedAt;
 
         profile.history.unshift({
-          at: new Date().toISOString(),
+          at: gradedAt,
           grade: paper.grade || appState.grade,
           seedId: paper.seedId || '',
           earned,
@@ -13570,11 +14347,12 @@ function generateChiUpperEvalPaper() {
             const existing = profile.mistakes.find(m => m.sig === sig);
             if (existing) {
               existing.wrongCount = (existing.wrongCount || 1) + 1;
-              existing.lastWrongAt = new Date().toISOString();
+              existing.lastWrongAt = gradedAt;
             } else {
               profile.mistakes.unshift({
                 sig,
                 grade: paper.grade || appState.grade,
+                catKey: q.catKey || '',
                 catTag: q.catTag || paper.grade || '練習題',
                 type: q.type || 'single',
                 marks: Number(q.marks) || 2,
@@ -13589,7 +14367,7 @@ function generateChiUpperEvalPaper() {
                 trapTip: q.trapTip || '',
                 explain: q.explain || '',
                 wrongCount: 1,
-                lastWrongAt: new Date().toISOString()
+                lastWrongAt: gradedAt
               });
               addedCount++;
             }
@@ -13603,6 +14381,53 @@ function generateChiUpperEvalPaper() {
         if (masteredCount > 0) return `（🌟 成功攻克 ${masteredCount} 條錯題！）`;
         if (addedCount > 0) return `（📕 已自動收錄 ${addedCount} 條錯題至錯題本）`;
         return '';
+      };
+
+      window.syncScoreOverrideToProfile = function(paper, q, newMarks, totalEarned, maxM) {
+        if (!paper || !q) return;
+        const { st, profile } = getCurrentProfile();
+        const pct = maxM > 0 ? Math.round((totalEarned / maxM) * 100) : 0;
+        if (paper._historyAt) {
+          const hist = (profile.history || []).find(h => h.at === paper._historyAt);
+          if (hist) {
+            hist.earned = totalEarned;
+            hist.maxMarks = maxM;
+            hist.pct = pct;
+          }
+        }
+        const sig = q._mistakeSig || questionSignature(q, paper.grade || appState.grade);
+        const maxQ = Number(q.marks) || 2;
+        if (newMarks >= maxQ) {
+          profile.mistakes = (profile.mistakes || []).filter(m => m.sig !== sig);
+        } else {
+          const skipMistakeGrades = new Set(['chi_narrative', 'chi_letter', 'hum_p3_eval2', 'chi_mandarin_dict']);
+          if (paper.grade !== 'mistake_drill' && !skipMistakeGrades.has(paper.grade || appState.grade)) {
+            if (!profile.mistakes.some(m => m.sig === sig)) {
+              profile.mistakes.unshift({
+                sig,
+                grade: paper.grade || appState.grade,
+                catKey: q.catKey || '',
+                catTag: q.catTag || paper.grade || '練習題',
+                type: q.type || 'single',
+                marks: maxQ,
+                prompt: q.prompt,
+                options: q.options || null,
+                ans: q.ans,
+                unit: q.unit || '',
+                acceptAlts: q.acceptAlts || [],
+                acceptKeywords: q.acceptKeywords || [],
+                wideInput: Boolean(q.wideInput),
+                workSteps: q.workSteps || '',
+                trapTip: q.trapTip || '',
+                explain: q.explain || '',
+                wrongCount: 1,
+                lastWrongAt: new Date().toISOString()
+              });
+            }
+          }
+        }
+        saveProfilesState(st);
+        refreshProfileHeaderUI();
       };
 
       window.recordQuestionFeedback = function(qNo, kind) {
@@ -13633,6 +14458,7 @@ function generateChiUpperEvalPaper() {
           part: 1,
           marks: Number(m.marks) || 2,
           type: m.type || 'single',
+          catKey: m.catKey || '',
           catTag: `${m.catTag || '錯題'}・曾錯 ${m.wrongCount || 1} 次`,
           prompt: m.prompt,
           options: m.options || null,
@@ -13892,7 +14718,7 @@ function generateChiUpperEvalPaper() {
         if (badge) badge.textContent = String(q.pending.length);
         const pill = document.getElementById('cloudSyncStatusPill');
         if (pill) {
-          const ver = window._cloudRuntime.version?.appVersion || '2.3.0';
+          const ver = window._cloudRuntime.version?.appVersion || '2.4.0';
           if (window._cloudRuntime.online) {
             pill.textContent = `☁️ 題庫 v${ver}・已入庫 ${q.approved.length} 題`;
           } else {
@@ -14207,7 +15033,7 @@ function generateChiUpperEvalPaper() {
         }
       };
 
-      const APP_BUILD_VERSION = '2.3.0';
+      const APP_BUILD_VERSION = '2.4.0';
 
       window.forceAppUpdate = async function() {
         showToast('正在檢查並更新至最新版本…', '🔄');
