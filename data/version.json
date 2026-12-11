@@ -1,9 +1,9 @@
 {
   "appVersion": "2.3.0",
   "schemaVersion": "1.0",
-  "updatedAt": "2026-12-11T03:04:36.371+08:00",
+  "updatedAt": "2026-12-11T12:50:54.170+08:00",
   "approvedCount": 0,
-  "pendingCount": 42,
-  "lastAutoGenAt": "2026-12-11T03:04:36.371+08:00",
-  "note": "v2.3.0 考綱藍圖庫（syllabus/）正式啟用：AI 按小三至小六專屬考綱精準出變式題"
+  "pendingCount": 46,
+  "lastAutoGenAt": "2026-12-11T12:50:54.170+08:00",
+  "note": "依考綱藍圖自動新增 4 題至家長待審區"
 }

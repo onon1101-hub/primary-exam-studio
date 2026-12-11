@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "updatedAt": "2026-12-11T03:04:36.371+08:00",
+  "updatedAt": "2026-12-11T12:50:54.170+08:00",
   "items": [
     {
       "id": "seed_chi_p3_idiom_001",
@@ -1025,6 +1025,111 @@
       "source": "daily-auto:gemini-3.5-flash-lite",
       "qaStatus": "passed",
       "qaNotes": "已通過 Schema v1.0、防劇透及重複檢測，待家長審閱"
+    },
+    {
+      "id": "auto_20261211_math_P5_01_hnn5",
+      "subject": "math",
+      "grade": "P5",
+      "category": "math_fraction_compare",
+      "catTag": "P5 分數半數基準與接近1基準巧比",
+      "syllabusRef": "syllabus/p5/math.md#分數的比較與通分排序",
+      "difficulty": "advanced",
+      "type": "mc",
+      "prompt": "下列哪一組分數的大小比較是正確的？",
+      "options": {
+        "A": "$\\frac{7}{12} > \\frac{5}{9}$",
+        "B": "$\\frac{13}{14} < \\frac{10}{11}$",
+        "C": "$\\frac{4}{7} < \\frac{1}{2}$",
+        "D": "$\\frac{8}{15} > \\frac{11}{20}$"
+      },
+      "ans": "A",
+      "acceptAlts": [],
+      "unit": "",
+      "workSteps": "選項 A：$\\frac{7}{12}$ 與 $\\frac{1}{2}$（即 $\\frac{6}{12}$）比較，$\\frac{7}{12} > \\frac{1}{2}$；$\\frac{5}{9}$ 與 $\\frac{1}{2}$（即 $\\frac{4.5}{9}$）比較，$\\frac{5}{9} > \\frac{1}{2}$。利用通分：LCM(12, 9) = 36，$\\frac{7}{12} = \\frac{21}{36}$，$\\frac{5}{9} = \\frac{20}{36}$，因 $\\frac{21}{36} > \\frac{20}{36}$，故 $\\frac{7}{12} > \\frac{5}{9}$ 正確。選項 B：$\\frac{13}{14}$ 距 1 差 $\\frac{1}{14}$，$\\frac{10}{11}$ 距 1 差 $\\frac{1}{11}$。因 $\\frac{1}{14} < \\frac{1}{11}$，所以 $\\frac{13}{14} > \\frac{10}{11}$。選項 C：$\\frac{4}{7} > \\frac{3.5}{7} = \\frac{1}{2}$。選項 D：通分比較 $\\frac{8}{15} = \\frac{32}{60}$，$\\frac{11}{20} = \\frac{33}{60}$，故 $\\frac{8}{15} < \\frac{11}{20}$。",
+      "trapTip": "同學常盲目使用大數進行硬通分而浪費時間，若能靈活運用「與 1/2 比較」或「接近 1 基準巧比」（距 1 越近數值越大），可極速秒殺題目。",
+      "explain": "本題考核小五數學核心的「半數基準」與「接近 1 基準」巧比技巧。選項 A 中 $\\frac{7}{12} = \\frac{21}{36}$ 而 $\\frac{5}{9} = \\frac{20}{36}$，比較大小正確無誤。",
+      "generatedAt": "2026-12-11T12:50:54.170+08:00",
+      "source": "syllabus-auto:gemini-3.5-flash-lite",
+      "qaStatus": "passed",
+      "qaNotes": "依考綱藍圖生成並通過 Schema v1.0、防劇透及重複檢測"
+    },
+    {
+      "id": "auto_20261211_chi_P6_02_aqxu",
+      "subject": "chi",
+      "grade": "P6",
+      "category": "idiom_diff",
+      "catTag": "P6 高混淆近義成語辨析",
+      "syllabusRef": "syllabus/p6/chi.md#高混淆近義成語辨析與褒貶誤用",
+      "difficulty": "advanced",
+      "type": "mc",
+      "prompt": "在下列各選項中，成語使用最恰當的一項是：",
+      "options": {
+        "A": "這場世紀暴雨引發山泥傾瀉，令原本熱鬧的小村莊瞬間變得萬籟俱寂，杳無人煙。",
+        "B": "哥哥為了應付明天的呈分試，昨晚溫習至深夜，簡直到了廢寢忘食的地步。",
+        "C": "張伯伯退休後移居到偏遠的小島，那裏風景優美，空氣清新，簡直是個琳瑯滿目的人間仙境。",
+        "D": "聽到這個突如其來的噩耗，媽媽驚心動魄得呆立當場，半句話也說不出來。"
+      },
+      "ans": "B",
+      "acceptAlts": [],
+      "unit": "",
+      "workSteps": "",
+      "trapTip": "高小成語陷阱：1.「萬籟俱寂」指環境極安靜（可有人）；「杳無人煙」指無人居住。2.「廢寢忘食」為正面讚揚專注學業或工作，可用於溫習。3.「琳瑯滿目」專門形容物品繁多，不可形容風景。4.「驚心動魄」形容使人神魂顛倒或極度震撼，不能直接修飾人驚嚇的動態。",
+      "explain": "選項 B 中「廢寢忘食」形容哥哥溫習時連睡覺和吃飯都顧不上，褒義色彩及語境完全吻合。選項 A 的村莊在災難後應為「杳無人煙」或一片死寂，混用不當；選項 C「琳瑯滿目」誤用來形容風景；選項 D「驚心動魄」搭配主體錯誤。",
+      "generatedAt": "2026-12-11T12:50:54.170+08:00",
+      "source": "syllabus-auto:gemini-3.5-flash-lite",
+      "qaStatus": "passed",
+      "qaNotes": "依考綱藍圖生成並通過 Schema v1.0、防劇透及重複檢測"
+    },
+    {
+      "id": "auto_20261211_chi_P6_03_afpn",
+      "subject": "chi",
+      "grade": "P6",
+      "category": "rhetoric",
+      "catTag": "P6 雙重修辭與表達效果",
+      "syllabusRef": "syllabus/p6/chi.md#雙重修辭與表達效果",
+      "difficulty": "advanced",
+      "type": "mc",
+      "prompt": "閱讀以下句子：「微風吹拂着大地，小草在輕輕點頭，彷彿是一位位正在向春天致意的好孩子。」請問這句話同時運用了哪兩種修辭手法？",
+      "options": {
+        "A": "明喻、擬人",
+        "B": "暗喻、排比",
+        "C": "擬人、暗喻",
+        "D": "擬人、明喻"
+      },
+      "ans": "D",
+      "acceptAlts": [],
+      "unit": "",
+      "workSteps": "",
+      "trapTip": "切勿將「彷彿」直接當作暗喻標誌。句中「小草在輕輕點頭」賦予小草人的動作，屬擬人；「彷彿是一位位正在向春天致意的好孩子」帶有本體（小草）、喻詞（彷彿）與喻體（好孩子），構成明喻。",
+      "explain": "句中「小草在輕輕點頭」把小草擬人化（擬人）；後半句用「彷彿」把小草比作「好孩子」，具備明喻的結構特徵（明喻）。因此正確答案為擬人和明喻。",
+      "generatedAt": "2026-12-11T12:50:54.170+08:00",
+      "source": "syllabus-auto:gemini-3.5-flash-lite",
+      "qaStatus": "passed",
+      "qaNotes": "依考綱藍圖生成並通過 Schema v1.0、防劇透及重複檢測"
+    },
+    {
+      "id": "auto_20261211_math_P6_04_sfib",
+      "subject": "math",
+      "grade": "P6",
+      "category": "math_fraction_percent",
+      "catTag": "P6 百分數反向求原量與雙重增減",
+      "syllabusRef": "syllabus/p6/math.md#百分數的應用14大高頻陷阱",
+      "difficulty": "advanced",
+      "type": "word",
+      "prompt": "某款智能平板電腦的成本為 2400 元。店舖先將成本加價 25% 作為標價出售。在週年慶期間，店舖再將標價按八折（即 80%）出售。請問：<br>(1) 該平板電腦最後的售價是多少元？<br>(2) 在這次買賣中，店舖是賺了還是虧本？實際金額是多少元？",
+      "ans": "2400",
+      "acceptAlts": [
+        "2400元",
+        "賺了0元"
+      ],
+      "unit": "元",
+      "workSteps": "(1) 標價 = 2400 × (1 + 25%) = 2400 × 1.25 = 3000 元。\n最後售價 = 3000 × 0.8 = 2400 元。\n(2) 售價為 2400 元，成本亦為 2400 元，售價等於成本。\n因此，店舖既不賺也沒有虧本（賺了 0 元）。",
+      "trapTip": "小六學生常誤以為「先加價 25% 再打八折」會賺錢或虧本。實際上數學上 1.25 × 0.8 = 1.00，加價與折扣剛好互相抵消，最終售價等於原成本！",
+      "explain": "這是一道經典的「連環增減／雙重折扣陷阱」呈分試考題。透過計算標價為 3000 元，再打八折後為 2400 元，剛好回到原成本，故利潤為 0 元。",
+      "generatedAt": "2026-12-11T12:50:54.170+08:00",
+      "source": "syllabus-auto:gemini-3.5-flash-lite",
+      "qaStatus": "passed",
+      "qaNotes": "依考綱藍圖生成並通過 Schema v1.0、防劇透及重複檢測"
     }
   ]
 }
