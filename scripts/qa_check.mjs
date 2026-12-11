@@ -164,9 +164,26 @@ export function validateQuestionItem(item, sourceLabel) {
     if (!item.options || typeof item.options !== 'object') {
       errs.push(`${sourceLabel} [${item.id}]: MC question missing options object`);
     } else {
+      const exactSeen = new Set();
+      const unorderedSeen = new Set();
       for (const optKey of ['A', 'B', 'C', 'D']) {
         if (typeof item.options[optKey] !== 'string' || !item.options[optKey].trim()) {
           errs.push(`${sourceLabel} [${item.id}]: MC option ${optKey} missing/empty`);
+        } else {
+          const val = item.options[optKey].trim();
+          const compact = val.replace(/\s+/g, '');
+          if (exactSeen.has(compact)) {
+            errs.push(`${sourceLabel} [${item.id}]: duplicate MC option "${val}"`);
+          }
+          exactSeen.add(compact);
+          const tokens = val.split(/[、，,\/\s與及和]+/).map((s) => s.trim()).filter(Boolean);
+          if (tokens.length >= 2 && tokens.length <= 4) {
+            const sig = [...tokens].sort().join('|');
+            if (unorderedSeen.has(sig)) {
+              errs.push(`${sourceLabel} [${item.id}]: unordered duplicate MC option "${val}"`);
+            }
+            unorderedSeen.add(sig);
+          }
         }
       }
       if (!['A', 'B', 'C', 'D'].includes(String(item.ans).trim().toUpperCase())) {
@@ -175,11 +192,29 @@ export function validateQuestionItem(item, sourceLabel) {
     }
   }
 
+  if (item.type !== 'mc') {
+    const cleanP = String(item.prompt || '').replace(/<[^>]+>/g, ' ');
+    if (/(?:\(1\)|（1）)[\s\S]*(?:\(2\)|（2）)/.test(cleanP)) {
+      errs.push(`${sourceLabel} [${item.id}]: multi-subquestion prompt ((1)/(2)) incompatible with single-answer input`);
+    }
+  }
+
   if (item.subject === 'chi' && item.type !== 'mc' && typeof item.ans === 'string' && item.ans.length >= 2) {
     const cleanPrompt = String(item.prompt || '').replace(/<[^>]+>/g, '');
     if (cleanPrompt.includes(item.ans)) {
       errs.push(`${sourceLabel} [${item.id}]: SPOILER — answer "${item.ans}" appears verbatim in prompt`);
     }
+  }
+
+  const checkLatexFields = [
+    item.prompt,
+    item.workSteps,
+    item.trapTip,
+    item.explain,
+    ...(item.options && typeof item.options === 'object' ? Object.values(item.options) : [])
+  ].filter((v) => typeof v === 'string').join('\n');
+  if (/\\(?:frac|times|div|cdot|leq|geq|le|ge|sqrt|left|right)\b|\$[^$\n]*\\[a-zA-Z]+[^$\n]*\$/.test(checkLatexFields)) {
+    errs.push(`${sourceLabel} [${item.id}]: contains raw LaTeX syntax (use plain fractions like 7/12 instead of \\frac)`);
   }
 
   const serialized = JSON.stringify(item);

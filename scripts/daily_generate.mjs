@@ -211,10 +211,11 @@ ${blueprintBundle}
 1. **緊扣考綱藍圖出全新變式題**：題目所考的詞彙、成語、數學陷阱與難度必須直接來自上述對應藍圖，絕不可偏離指定年級深度，也不可照抄藍圖內舉例的完全相同數字或原句。
 2. **每題必須填寫 "syllabusRef"**：標明所依據的藍圖路徑及具體考點（例如 "syllabus/p6/math.md#百分數反向求原量" 或 "syllabus/p3/chi.md#單元三成語辨析"）。
 3. **私隱紅線**：不可出現任何真實香港學校名稱、真實班別名稱或真實學生姓名；人物一律使用「小文、小誠、嘉欣、志明、陳老師」等通用名稱。
-4. **數學 100% 精準驗算**：必須反覆驗算算式、單位換算（1 cm³ = 1 mL, 1 L = 1000 mL, 時間逢60進1）、百分數基準量與答案，確保 ans 與 workSteps 零誤差。
-5. **中文零劇透**：中文題（四選一 MC 為主）必須語境自然、干擾項具辨別度，不可把答案字眼劇透在題幹內。
-6. **每題必附具體 "trapTip"（常見失分陷阱）與清晰 "explain"（詳解）**。
-7. **切勿與近期已出題目重複**：${recentSample || '（無）'}
+4. **數學 100% 精準驗算 + 嚴禁 LaTeX 語法**：必須反覆驗算算式、單位換算（1 cm³ = 1 mL, 1 L = 1000 mL, 時間逢60進1）、百分數基準量與答案，確保 ans 與 workSteps 零誤差。**禁止使用任何 LaTeX 語法**（不可出現 \`\\frac\`、\`\\times\`、\`\\div\` 或 \`$...$\` 數學記號）；分數請直接用清晰純文字寫作 \`7/12\`、\`1又3/8\`，運算符號請用 \`×\`、\`÷\`、\`>\`、\`<\`。
+5. **中文零劇透 + MC 選項絕不可重複**：中文題（四選一 MC 為主）必須語境自然、不可把答案字眼劇透在題幹內。A/B/C/D 四個選項必須各具明確區分，**嚴禁出現詞語次序對調但實質相同的選項**（例如不可同時有「明喻、擬人」及「擬人、明喻」）。
+6. **單一答案格規範**：凡 \`type\` 為 \`single\` 或 \`word\` 的題目，每題只可問**一個**明確的最終數值問題，**不可拆分成 \`(1)\`、\`(2)\` 兩條子問題**，確保學生填寫單一答案即可自動批改。
+7. **每題必附具體 "trapTip"（常見失分陷阱）與清晰 "explain"（詳解）**。
+8. **切勿與近期已出題目重複**：${recentSample || '（無）'}
 
 【合法 category 代碼】
 - 中文 subject="chi"：idiom_diff, synonym_choice, main_idea, sentence_order, rhetoric, expository, connective_grammar, pinyin_mix
@@ -229,15 +230,25 @@ ${blueprintBundle}
   "syllabusRef": "syllabus/pX/科目.md#具體考點名稱",
   "difficulty": "standard" 或 "advanced" 或 "olympiad",
   "type": "mc" 或 "single" 或 "word",
-  "prompt": "完整題目（換行可用 <br>，中文題優先用 mc）",
-  "options": {"A":"...","B":"...","C":"...","D":"..."} （僅當 type 為 mc 時提供，否則省略）,
+  "prompt": "完整題目（換行可用 <br>，中文題優先用 mc，非 MC 題只問一個單一數值問題）",
+  "options": {"A":"...","B":"...","C":"...","D":"..."} （僅當 type 為 mc 時提供，否則省略；四個選項不可重複或僅次序對調）,
   "ans": "標準答案（mc 填 A/B/C/D；數值題填純數字或標準答案）",
   "acceptAlts": ["其他可接受答案寫法"],
   "unit": "單位（如 元、cm、個，無則空字串）",
-  "workSteps": "數學標準列式與計算過程（中文題可空字串）",
+  "workSteps": "數學標準列式與計算過程（純文字分數如 7/12，勿用 LaTeX；中文題可空字串）",
   "trapTip": "香港小學生最易失分的具體陷阱提示",
   "explain": "完整解析"
 }`;
+
+  function sanitizeMathNotation(val) {
+    if (typeof val !== 'string') return val;
+    let out = val;
+    out = out.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2');
+    out = out.replace(/\\times\b/g, '×').replace(/\\div\b/g, '÷').replace(/\\cdot\b/g, '×');
+    out = out.replace(/\\leq?\b/g, '≤').replace(/\\geq?\b/g, '≥');
+    out = out.replace(/\$([^$\n]*[\/<>×÷=≤≥][^$\n]*)\$/g, '$1');
+    return out.trim();
+  }
 
   if (DRY_RUN) {
     console.log(`🧪 DRY RUN OK! Assembled syllabus-grounded prompt (${systemPrompt.length.toLocaleString()} chars across ${plan.length} blueprints).`);
@@ -281,6 +292,9 @@ ${blueprintBundle}
     const grd = String(raw?.grade || '').trim().toUpperCase();
     const defaultRef = `syllabus/${grd.toLowerCase()}/${subj}.md`;
     const id = `auto_${stamp}_${subj || 'q'}_${grd || 'px'}_${String(i + 1).padStart(2, '0')}_${Math.random().toString(36).slice(2, 6)}`;
+    const cleanOptions = raw?.type === 'mc' && raw?.options && typeof raw.options === 'object'
+      ? Object.fromEntries(Object.entries(raw.options).map(([k, v]) => [k, sanitizeMathNotation(String(v || ''))]))
+      : undefined;
     const item = {
       id,
       subject: subj,
@@ -290,18 +304,18 @@ ${blueprintBundle}
       syllabusRef: String(raw?.syllabusRef || defaultRef).trim(),
       difficulty: ['standard', 'advanced', 'olympiad'].includes(raw?.difficulty) ? raw.difficulty : 'advanced',
       type: String(raw?.type || 'mc').trim(),
-      prompt: String(raw?.prompt || '').trim(),
-      ...(raw?.type === 'mc' && raw?.options ? { options: raw.options } : {}),
-      ans: raw?.ans !== undefined && raw?.ans !== null ? String(raw.ans).trim() : '',
-      acceptAlts: Array.isArray(raw?.acceptAlts) ? raw.acceptAlts.map((s) => String(s).trim()).filter(Boolean) : [],
+      prompt: sanitizeMathNotation(String(raw?.prompt || '')),
+      ...(cleanOptions ? { options: cleanOptions } : {}),
+      ans: raw?.ans !== undefined && raw?.ans !== null ? sanitizeMathNotation(String(raw.ans)) : '',
+      acceptAlts: Array.isArray(raw?.acceptAlts) ? raw.acceptAlts.map((s) => sanitizeMathNotation(String(s))).filter(Boolean) : [],
       unit: typeof raw?.unit === 'string' ? raw.unit.trim() : '',
-      workSteps: typeof raw?.workSteps === 'string' ? raw.workSteps.trim() : '',
-      trapTip: String(raw?.trapTip || '').trim(),
-      explain: String(raw?.explain || '').trim(),
+      workSteps: typeof raw?.workSteps === 'string' ? sanitizeMathNotation(raw.workSteps) : '',
+      trapTip: sanitizeMathNotation(String(raw?.trapTip || '')),
+      explain: sanitizeMathNotation(String(raw?.explain || '')),
       generatedAt: genIso,
       source: `syllabus-auto:${USED_MODEL}`,
       qaStatus: 'passed',
-      qaNotes: `依考綱藍圖生成並通過 Schema v1.0、防劇透及重複檢測`
+      qaNotes: `依考綱藍圖生成並通過 Schema v1.0、防劇透、防重複選項及格式檢測`
     };
 
     const errs = validateQuestionItem(item, `candidate#${i + 1}`);
