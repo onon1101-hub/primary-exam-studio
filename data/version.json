@@ -1,9 +1,9 @@
 {
   "appVersion": "2.4.0",
   "schemaVersion": "1.0",
-  "updatedAt": "2026-12-11T17:35:00+08:00",
+  "updatedAt": "2026-12-12T03:00:43.703+08:00",
   "approvedCount": 0,
-  "pendingCount": 46,
-  "lastAutoGenAt": "2026-12-11T12:50:54.170+08:00",
-  "note": "v2.4.0 升級：排句成段全符號容錯＋點按排序掣、閱讀長答題同義詞分點給分＋家長一鍵改分＋Gemini AI 語意閱卷"
+  "pendingCount": 52,
+  "lastAutoGenAt": "2026-12-12T03:00:43.703+08:00",
+  "note": "依考綱藍圖自動新增 6 題至家長待審區"
 }
