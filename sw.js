@@ -1,4 +1,4 @@
-const CACHE_NAME = 'primary-exam-studio-v2-4-0';
+const CACHE_NAME = 'primary-exam-studio-v2-4-1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -59,6 +59,27 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Cache-first for pinned PDF/rendering CDN libraries so iPad PWA can generate A4 PDFs even with flaky Wi-Fi
+  if (
+    !isSameOrigin &&
+    (url.hostname === 'cdnjs.cloudflare.com' || url.hostname === 'cdn.jsdelivr.net') &&
+    (url.pathname.includes('html2canvas') || url.pathname.includes('jspdf'))
+  ) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && (res.status === 200 || res.type === 'opaque')) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        });
+      })
     );
     return;
   }

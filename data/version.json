@@ -1,9 +1,9 @@
 {
-  "appVersion": "2.4.0",
+  "appVersion": "2.4.1",
   "schemaVersion": "1.0",
-  "updatedAt": "2026-12-14T02:55:55.478+08:00",
+  "updatedAt": "2026-12-15T18:45:00+08:00",
   "approvedCount": 0,
   "pendingCount": 61,
   "lastAutoGenAt": "2026-12-14T02:55:55.478+08:00",
-  "note": "依考綱藍圖自動新增 4 題至家長待審區"
+  "note": "修復 iPad 主畫面 PWA 列印：新增分塊高清 A4 PDF 產生器與一鍵 AirPrint 系統分享選單"
 }
