@@ -492,6 +492,35 @@
       { diff: 'advanced', prompt: 'Leo brushes his cat only on Sunday (1/7 days).<br>Leo ________ brushes his cat.', ans: 'seldom', explain: '1 out of 7 days = seldom (很少).' },
       { diff: 'olympiad', prompt: '[Challenge] Zoe cleans the rabbit cage on Tue, Thu and Sat (3/7 days), while she forgets to lock the door on 0 days.<br>Zoe ________ cleans the rabbit cage.', ans: 'sometimes', explain: '3 out of 7 days = sometimes (有時). Ignore the distractor about locking the door.' }
     ],
+    generateFreqDynamic: (count = 5, diff = 'advanced') => {
+      const names = ['Tim', 'Amy', 'Leo', 'Mia', 'Zoe', 'Ben', 'Chloe', 'Lucas', 'Emma', 'Ryan'];
+      const tasks = [
+        { verb: 'feeds', obj: 'the goldfish' },
+        { verb: 'walks', obj: 'the puppy' },
+        { verb: 'cleans', obj: 'the hamster cage' },
+        { verb: 'waters', obj: 'the plants' },
+        { verb: 'brushes', obj: 'the cat' },
+        { verb: 'packs', obj: 'a reusable bottle' }
+      ];
+      const freqs = [
+        { days: 'Mon, Tue, Wed, Thu, Fri, Sat and Sun (7/7 days)', ans: 'always', exp: '7/7 days = always' },
+        { days: 'Mon, Tue, Wed, Thu and Sat (5/7 days)', ans: 'often', exp: '5/7 days = often' },
+        { days: 'Tue, Thu and Sat (3/7 days)', ans: 'sometimes', exp: '3/7 days = sometimes' },
+        { days: 'only on Sunday (1/7 days)', ans: 'seldom', exp: '1/7 days = seldom' },
+        { days: 'on no days at all (0/7 days)', ans: 'never', exp: '0/7 days = never' }
+      ];
+      return _generateUnique(count, (idx) => {
+        const name = names[idx % names.length];
+        const task = tasks[(idx + _rand(0, tasks.length - 1)) % tasks.length];
+        const f = freqs[idx % freqs.length];
+        const distractor = diff === 'olympiad' ? ' (even when it is rainy on 2 days)' : '';
+        return {
+          prompt: `${name} ${task.verb} ${task.obj} on ${f.days}${distractor}.<br>${name} ________ ${task.verb} ${task.obj}.`,
+          ans: f.ans,
+          explain: `${f.exp}.`
+        };
+      });
+    },
     num_unit_spell: [
       { diff: 'standard', prompt: 'Spell the number in English: <strong>12 公斤</strong> = ________ kilograms', ans: 'twelve', explain: '12 = twelve.' },
       { diff: 'standard', prompt: 'Spell the number in English: <strong>19 隻兔子</strong> = ________ rabbits', ans: 'nineteen', explain: '19 = nineteen.' },
@@ -499,6 +528,29 @@
       { diff: 'advanced', prompt: 'Spell the number in English: <strong>80 克</strong> = ________ grams', ans: 'eighty', explain: '80 = eighty.' },
       { diff: 'olympiad', prompt: '[Challenge] Spell the number in English: <strong>94 毫米</strong> = ________ millimetres', ans: 'ninety-four', explain: '94 = ninety-four (keep the "e" in ninety!).' }
     ],
+    generateNumSpellDynamic: (count = 5) => {
+      const ones = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+      const teens = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+      const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+      const toWords = (n) => n < 10 ? ones[n] : (n < 20 ? teens[n - 10] : (n % 10 === 0 ? tens[Math.floor(n / 10)] : `${tens[Math.floor(n / 10)]}-${ones[n % 10]}`));
+      const units = [
+        { zh: '厘米', en: 'centimetres' },
+        { zh: '公斤', en: 'kilograms' },
+        { zh: '克', en: 'grams' },
+        { zh: '毫米', en: 'millimetres' },
+        { zh: '米', en: 'metres' }
+      ];
+      return _generateUnique(count, (idx) => {
+        const n = _rand(11, 98);
+        const u = units[idx % units.length];
+        const w = toWords(n);
+        return {
+          prompt: `Spell the number in English: <strong>${n} ${u.zh}</strong> = ________ ${u.en}`,
+          ans: w,
+          explain: `${n} = ${w}.`
+        };
+      });
+    },
     mixed_tenses: [
       { diff: 'standard', prompt: 'Look! The little rabbits ________ (jump) happily on the grass now.', ans: 'are jumping', explain: 'Key word "Look! / now" -> Present Continuous: are jumping.' },
       { diff: 'standard', prompt: 'Ben usually ________ (visit) his grandpa\'s farm on Sundays.', ans: 'visits', explain: 'Key word "usually / on Sundays" -> Simple Present (3rd person singular): visits.' },
@@ -506,6 +558,21 @@
       { diff: 'advanced', prompt: 'We ________ (not / throw) rubbish on the ground. We keep Hong Kong clean.', ans: 'do not throw', acceptAlts: ["don't throw"], explain: 'General habit / rule -> Simple Present negative: do not throw / don\'t throw.' },
       { diff: 'olympiad', prompt: '[Challenge] Last Saturday, Sam ________ (go) to the pet shop, but he did not ________ (buy) a hamster because he already has two.', type: 'multi', ans: ['went', 'buy'], promptMulti: 'Last Saturday, Sam [[0]] (go) to the pet shop, but he did not [[1]] (buy) a hamster because he already has two.', explain: 'Simple Past: go -> went; after "did not", use the base form "buy"!' }
     ],
+    generateTensesDynamic: (count = 5, diff = 'advanced') => {
+      const bank = [
+        { prompt: 'Look! The little rabbits ________ (jump) happily on the grass now.', ans: 'are jumping', explain: '"Look! / now" -> Present Continuous: are jumping.' },
+        { prompt: 'Ben usually ________ (visit) his grandpa\'s farm on Sundays.', ans: 'visits', explain: '"usually / on Sundays" -> Simple Present: visits.' },
+        { prompt: 'Yesterday, our class ________ (have) a wonderful picnic in the park.', ans: 'had', explain: '"Yesterday" -> Simple Past: had.' },
+        { prompt: 'Listen! The birds ________ (sing) sweetly in the banyan tree.', ans: 'are singing', explain: '"Listen!" -> Present Continuous: are singing.' },
+        { prompt: 'Last Sunday, Lily ________ (go) to the organic farm with her family.', ans: 'went', explain: '"Last Sunday" -> Simple Past: go -> went.' },
+        { prompt: 'My sister ________ (brush) her teeth twice every day.', ans: 'brushes', explain: '"every day" -> Simple Present (3rd person singular): brushes.' },
+        { prompt: 'We ________ (not / throw) rubbish on the ground.', ans: 'do not throw', acceptAlts: ["don't throw"], explain: 'General rule -> Simple Present negative: do not throw.' },
+        { prompt: 'Two days ago, Tom ________ (buy) a cute hamster from the pet shop.', ans: 'bought', explain: '"Two days ago" -> Simple Past: buy -> bought.' },
+        { prompt: 'Right now, Dad ________ (wash) the apples in the kitchen.', ans: 'is washing', explain: '"Right now" -> Present Continuous: is washing.' },
+        { prompt: 'Did you ________ (see) the colourful lanterns last night?', ans: 'see', explain: 'After "Did", use the base form of the verb: see.' }
+      ];
+      return _shuffle(bank).slice(0, Math.min(count, bank.length));
+    },
     olympiad_tense_passage: {
       type: 'multi', marks: 10, perBlankMarks: 2,
       prompt: '<strong>[Star Challenge — Mixed Tenses Passage]</strong> Fill in each blank with the correct form of the verb:<br>Every Sunday morning, Lucy [[0]] (walk) her dog Lucky in the park. Last Sunday, it suddenly [[1]] (rain) heavily, so they [[2]] (not / stay) outside for long. Right now, Lucy [[3]] (brush) Lucky\'s fur at home while Lucky [[4]] (sleep) peacefully on the mat.',
@@ -524,13 +591,13 @@
   };
 
   // ---------------------------------------------------------------------------
-  // 3. P3 數學科（三上 8 大單元：參數化動態出題＋3層難度分級引擎＋零重複＋零洩題＋零單位疊字）
+  // 3. P3 數學科（三上 8 大單元：參數化動態出題＋3層難度分級引擎＋足額不重複）
   // ---------------------------------------------------------------------------
   function _generateUnique(count, generatorFn) {
     const out = [];
     const seen = new Set();
     let tries = 0;
-    const maxTries = Math.max(count * 12, 40);
+    const maxTries = Math.max(count * 30, 120);
     while (out.length < count && tries < maxTries) {
       tries++;
       const q = generatorFn(out.length, tries);
@@ -1188,36 +1255,89 @@
     },
     {
       id: 'u7_quad', label: '單元7 平行線和四邊形', defaultChecked: true,
-      generate: (count = 3, diff = 'advanced') => {
-        const stdPool = [
+      generate: (count = 5, diff = 'advanced') => _generateUnique(count, (idx) => {
+        const stdStatic = [
           { type: 'mc', marks: 2, catTag: '基礎・梯形', prompt: '以下哪一種四邊形「只有一組對邊平行」？', options: { A: '長方形', B: '平行四邊形', C: '梯形', D: '菱形' }, ans: 'C', explain: '梯形的定義是「只有一組對邊平行」的四邊形。' },
           { type: 'mc', marks: 2, catTag: '基礎・菱形', prompt: '關於「菱形」和「正方形」的共同特徵，下列哪一項正確？', options: { A: '四個角都是直角', B: '四條邊長度相等', C: '只有一組對邊平行', D: '鄰邊一定互相垂直' }, ans: 'B', explain: '菱形與正方形均具備「四條邊長度相等」及「兩組對邊平行」。' },
-          { type: 'mc', marks: 2, catTag: '基礎・平行線', prompt: '兩條在同一平面上永不相交、距離處處相等的直線叫做甚麼？', options: { A: '垂直線', B: '平行線', C: '曲線', D: '斜線' }, ans: 'B', explain: '距離處處相等且永不相交的直線稱為平行線。' }
+          { type: 'mc', marks: 2, catTag: '基礎・平行線', prompt: '兩條在同一平面上永不相交、距離處處相等的直線叫做甚麼？', options: { A: '垂直線', B: '平行線', C: '曲線', D: '斜線' }, ans: 'B', explain: '距離處處相等且永不相交的直線稱為平行線。' },
+          { type: 'mc', marks: 2, catTag: '基礎・長方形', prompt: '長方形共有多少組互相平行的對邊？', options: { A: '0 組', B: '1 組', C: '2 組', D: '4 組' }, ans: 'C', explain: '長方形上下對邊平行、左右對邊平行，共有 2 組平行對邊。' },
+          { type: 'mc', marks: 2, catTag: '基礎・直角數', prompt: '以下哪一種四邊形的四個角「必定」都是直角？', options: { A: '菱形', B: '平行四邊形', C: '梯形', D: '長方形' }, ans: 'D', explain: '長方形與正方形的四個角必定都是直角。' }
         ];
-        const advPool = [
+        const advStatic = [
           { type: 'mc', marks: 3, catTag: '進階・包含關係', prompt: '下列關於四邊形包含關係的說法，哪一項是<strong>錯誤</strong>的？', options: { A: '所有正方形都是長方形', B: '所有正方形都是菱形', C: '所有平行四邊形都是長方形', D: '所有長方形都是平行四邊形' }, ans: 'C', explain: '平行四邊形的四個角不一定是直角，所以不是所有平行四邊形都是長方形。' },
           { type: 'mc', marks: 3, catTag: '進階・梯形剪拼', prompt: '把一個平行四邊形沿一條直線剪成兩部分，<strong>不可能</strong>同時剪出以下哪一組圖形？', options: { A: '兩個三角形', B: '兩個平行四邊形', C: '兩個梯形', D: '兩個正方形（任意平行四邊形都必定可以）' }, ans: 'D', explain: '一般斜角平行四邊形不含直角，無法直接一刀剪出兩個正方形。' },
-          ...stdPool
+          { type: 'mc', marks: 3, catTag: '進階・特徵對比', prompt: '以下哪一種四邊形「兩組對邊分別平行且相等，但鄰邊長度不一定相等」？', options: { A: '正方形', B: '菱形', C: '長方形', D: '梯形' }, ans: 'C', explain: '長方形兩組對邊平行且相等，長與闊（鄰邊）不一定相等。' }
         ];
-        const olyPool = [
+        const olyStatic = [
           { type: 'mc', marks: 4, catTag: '尖子・幾何推理', prompt: '【尖子特徵辨析】一個四邊形有兩組對邊分別平行，且四條邊長度相等，但<strong>沒有</strong>任何直角。這個四邊形必然是：', options: { A: '正方形', B: '非正方形的菱形', C: '直角梯形', D: '長方形' }, ans: 'B', explain: '四邊相等且對邊平行是菱形；因沒有直角，故必為非正方形的菱形。' },
-          { type: 'mc', marks: 4, catTag: '尖子・拼圖推理', prompt: '【尖子拼圖】用兩個完全相同的「直角梯形」拼成一個大圖形，<strong>不可能</strong>拼出以下哪一種四邊形？', options: { A: '長方形', B: '平行四邊形', C: '等腰梯形', D: '只有一組對邊長度相等的菱形' }, ans: 'D', explain: '菱形必須四條邊完全相等，兩直角梯形可拼成長方形、平行四邊形或等腰梯形。' },
-          { type: 'single', marks: 4, catTag: '尖子・周界逆推', prompt: '一個菱形的周界是 <strong>52 厘米</strong>，它其中一條邊長多少厘米？', ans: '13', unit: '厘米', workSteps: '52 ÷ 4 = 13', explain: '菱形四條邊長度相等，每條邊長 52 ÷ 4 = 13 厘米。' },
-          ...advPool
+          { type: 'mc', marks: 4, catTag: '尖子・拼圖推理', prompt: '【尖子拼圖】用兩個完全相同的「直角梯形」拼成一個大圖形，<strong>不可能</strong>拼出以下哪一種四邊形？', options: { A: '長方形', B: '平行四邊形', C: '等腰梯形', D: '只有一組對邊長度相等的菱形' }, ans: 'D', explain: '菱形必須四條邊完全相等，兩直角梯形可拼成長方形、平行四邊形或等腰梯形。' }
         ];
-        const src = diff === 'olympiad' ? olyPool : (diff === 'standard' ? stdPool : advPool);
-        return _shuffle(src).slice(0, Math.min(count, src.length));
-      }
+
+        if (diff === 'standard') {
+          if (idx < stdStatic.length) return stdStatic[idx];
+          const side = _rand(4, 18);
+          return {
+            type: 'single', marks: 2, catTag: '基礎・四邊形邊長',
+            prompt: `一個正方形的其中一條邊長 <strong>${side} 厘米</strong>，它的四條邊合共長多少厘米？`,
+            ans: String(side * 4), unit: '厘米',
+            explain: `正方形四邊相等：${side} × 4 = ${side * 4} 厘米。`
+          };
+        }
+        if (diff === 'advanced') {
+          if (idx < advStatic.length) return advStatic[idx];
+          if (idx % 2 === 0) {
+            const side = _rand(6, 22);
+            const shape = _pick(['菱形', '正方形']);
+            return {
+              type: 'single', marks: 3, catTag: '進階・周界計算',
+              prompt: `一個${shape}的每條邊長都是 <strong>${side} 厘米</strong>，它的周界是多少厘米？`,
+              ans: String(side * 4), unit: '厘米',
+              explain: `${shape}四條邊長度相等，周界 = ${side} × 4 = ${side * 4} 厘米。`
+            };
+          } else {
+            const L = _rand(10, 24), W = _rand(4, L - 2);
+            return {
+              type: 'single', marks: 3, catTag: '進階・平行四邊形周界',
+              prompt: `一個平行四邊形的兩條鄰邊分別長 <strong>${L} 厘米</strong>和 <strong>${W} 厘米</strong>，它的周界是多少厘米？`,
+              ans: String((L + W) * 2), unit: '厘米',
+              explain: `平行四邊形兩組對邊分別相等，周界 = (${L} + ${W}) × 2 = ${(L + W) * 2} 厘米。`
+            };
+          }
+        }
+        // olympiad
+        if (idx < olyStatic.length) return olyStatic[idx];
+        if (idx % 2 === 0) {
+          const side = _rand(9, 28);
+          const peri = side * 4;
+          return {
+            type: 'single', marks: 4, catTag: '尖子・菱形逆推邊長',
+            prompt: `【逆向推理】一個菱形的周界是 <strong>${peri} 厘米</strong>，它其中一條邊長多少厘米？`,
+            ans: String(side), unit: '厘米',
+            workSteps: `${peri} ÷ 4 = ${side}`,
+            explain: `菱形四條邊長度相等，每條邊長 ${peri} ÷ 4 = ${side} 厘米。`
+          };
+        } else {
+          const w = _rand(6, 15), l = w + _rand(4, 12);
+          const peri = (l + w) * 2;
+          return {
+            type: 'single', marks: 4, catTag: '尖子・平行四邊形逆推',
+            prompt: `【逆向推理】一個平行四邊形的周界是 <strong>${peri} 厘米</strong>，已知它的一條長邊為 ${l} 厘米，那麼它的一條短邊長多少厘米？`,
+            ans: String(w), unit: '厘米',
+            workSteps: `${peri} ÷ 2 − ${l} = ${l + w} − ${l} = ${w}`,
+            trapTip: '先將周界除以 2 得到「一條長邊＋一條短邊」，再減去長邊！',
+            explain: `相鄰兩邊之和 = ${peri} ÷ 2 = ${l + w} 厘米，短邊 = ${l + w} − ${l} = ${w} 厘米。`
+          };
+        }
+      })
     },
     {
       id: 'u8_24h', label: '單元8 24小時報時制', defaultChecked: true,
-      generate: (count = 3, diff = 'advanced') => _generateUnique(count, (idx) => {
+      generate: (count = 5, diff = 'advanced') => _generateUnique(count, (idx) => {
         if (diff === 'olympiad') {
           const mode = idx % 3;
           if (mode === 0) {
-            // 跨日 24 小時制時間計算
-            const startH = _rand(21, 23), startM = _rand(20, 50);
-            const durH = _rand(2, 4), durM = _rand(20, 45);
+            const startH = _rand(20, 23), startM = _rand(15, 55);
+            const durH = _rand(2, 5), durM = _rand(15, 50);
             const totalMin = (startH * 60 + startM + durH * 60 + durM) % (24 * 60);
             const eh = Math.floor(totalMin / 60), em = totalMin % 60;
             const ans = `${_pad2(eh)}:${_pad2(em)}`;
@@ -1231,9 +1351,8 @@
               explain: `總分鐘數跨過午夜 24:00，換算為翌日 ${ans}。`
             };
           } else if (mode === 1) {
-            // 跨午夜時長計算
-            const sh = _rand(21, 23), sm = _pick([15, 30, 45]);
-            const eh = _rand(1, 3), em = _pick([10, 20, 40]);
+            const sh = _rand(20, 23), sm = _rand(1, 11) * 5;
+            const eh = _rand(1, 4), em = _rand(1, 11) * 5;
             const mins = (24 * 60 - (sh * 60 + sm)) + (eh * 60 + em);
             return {
               type: 'single', marks: 4, catTag: '尖子・跨日總時長',
@@ -1243,8 +1362,7 @@
               explain: `分段計時：${_pad2(sh)}:${_pad2(sm)} 至 24:00 為 ${24 * 60 - (sh * 60 + sm)} 分鐘，加上翌日 ${eh * 60 + em} 分鐘，共 ${mins} 分鐘。`
             };
           } else {
-            // 00:xx 午夜轉換（防洩漏示範！）
-            const mm = _pick([5, 15, 25, 35, 45]);
+            const mm = _rand(1, 58);
             const ans = `12:${_pad2(mm)}`;
             const hint = _safeFormatHint(ans, ['09:30', '11:40', '08:20']);
             return {
@@ -1258,7 +1376,7 @@
         }
 
         if (diff === 'standard') {
-          const pmH = _rand(1, 10), pmM = _rand(10, 55);
+          const pmH = _rand(1, 11), pmM = _rand(5, 58);
           const h24 = pmH + 12;
           const ans = `${h24}:${_pad2(pmM)}`;
           const hint = _safeFormatHint(ans, ['14:20', '18:05', '16:40']);
@@ -1273,7 +1391,7 @@
         // advanced
         const mode = idx % 2;
         if (mode === 0) {
-          const mm = _pick([10, 15, 25, 40, 50]);
+          const mm = _rand(5, 58);
           const ans = `12:${_pad2(mm)}`;
           const hint = _safeFormatHint(ans, ['09:30', '11:20', '08:45']);
           return {
@@ -1284,7 +1402,7 @@
             explain: `00:${_pad2(mm)} 對應 12 小時報時制的上午 ${ans}。`
           };
         } else {
-          const h24 = _rand(13, 22), mm = _rand(10, 55);
+          const h24 = _rand(13, 23), mm = _rand(5, 58);
           const ans = `${h24 - 12}:${_pad2(mm)}`;
           const hint = _safeFormatHint(ans, ['3:20', '7:45', '5:10']);
           return {
@@ -1299,146 +1417,454 @@
   ];
 
   // ---------------------------------------------------------------------------
-  // 4. P3 綜合人文科（營養標籤計算、減廢原則、交通分區）
+  // 4. P3 綜合人文科（直接還原《3上人文（大考）》5大課題無答案練習庫・全中文・不顯示校名）
   // ---------------------------------------------------------------------------
+  const P3_HUM_BREAD_TABLE_HTML = `
+    <div class="my-3 overflow-x-auto">
+      <table class="w-full text-xs sm:text-sm border-collapse border border-slate-400 bg-white text-slate-800">
+        <thead>
+          <tr class="bg-slate-100 font-bold text-center">
+            <th class="border border-slate-400 px-2 py-1.5">營養資料（每 100 克）</th>
+            <th class="border border-slate-400 px-2 py-1.5">珍味牌麵包<br><span class="text-blue-700">售價：15 元</span></th>
+            <th class="border border-slate-400 px-2 py-1.5">香思牌麵包<br><span class="text-blue-700">售價：30 元</span></th>
+            <th class="border border-slate-400 px-2 py-1.5">盈營牌麵包<br><span class="text-blue-700">售價：22 元</span></th>
+          </tr>
+        </thead>
+        <tbody class="text-center">
+          <tr><td class="border border-slate-400 px-2 py-1 font-semibold bg-slate-50">能量</td><td class="border border-slate-400 px-2 py-1">340 千卡</td><td class="border border-slate-400 px-2 py-1">268 千卡</td><td class="border border-slate-400 px-2 py-1">198 千卡</td></tr>
+          <tr><td class="border border-slate-400 px-2 py-1 font-semibold bg-slate-50">總脂肪</td><td class="border border-slate-400 px-2 py-1">6.9 克</td><td class="border border-slate-400 px-2 py-1">4.3 克</td><td class="border border-slate-400 px-2 py-1">3.9 克</td></tr>
+          <tr><td class="border border-slate-400 px-2 py-1 font-semibold bg-slate-50">總碳水化合物</td><td class="border border-slate-400 px-2 py-1">51 克</td><td class="border border-slate-400 px-2 py-1">40 克</td><td class="border border-slate-400 px-2 py-1">35.5 克</td></tr>
+          <tr><td class="border border-slate-400 px-2 py-1 font-semibold bg-slate-50">糖</td><td class="border border-slate-400 px-2 py-1">23.5 克</td><td class="border border-slate-400 px-2 py-1">12 克</td><td class="border border-slate-400 px-2 py-1">6.5 克</td></tr>
+          <tr><td class="border border-slate-400 px-2 py-1 font-semibold bg-slate-50">蛋白質</td><td class="border border-slate-400 px-2 py-1">6.9 克</td><td class="border border-slate-400 px-2 py-1">7.4 克</td><td class="border border-slate-400 px-2 py-1">8.9 克</td></tr>
+          <tr><td class="border border-slate-400 px-2 py-1 font-semibold bg-slate-50">鈉</td><td class="border border-slate-400 px-2 py-1">450 毫克</td><td class="border border-slate-400 px-2 py-1">393 毫克</td><td class="border border-slate-400 px-2 py-1">279 毫克</td></tr>
+          <tr><td class="border border-slate-400 px-2 py-1 font-semibold bg-slate-50">保存期限</td><td class="border border-slate-400 px-2 py-1">2 天</td><td class="border border-slate-400 px-2 py-1">5 天</td><td class="border border-slate-400 px-2 py-1">7 天</td></tr>
+        </tbody>
+      </table>
+    </div>`;
+
+  const P3_HUM_NEWS_HTML = `
+    <div class="my-3 p-4 rounded-xl bg-slate-50 border border-slate-400 text-slate-800 space-y-2 leading-relaxed">
+      <div class="font-black text-center text-base text-slate-900">月月放煙火惹隱憂　空氣加劇污染撲民居</div>
+      <p>《財政預算案》提到，會向旅遊事務署及旅發局增撥 10.95 億元，加強本地特色旅遊活動「月月放煙火」，多個環保團體憂慮會污染環境。去年 7 月銅鑼灣上演「樂聚維港嘉年華」煙火表演，以及 10 月 1 日的國慶煙花匯演後，中環和銅鑼灣的懸浮粒子及二氧化硫並未明顯上升，環團解釋與當日風速較強，得以吹散污染物有關，然而若風向吹向內陸，或吹微風，污染物及異味恐會吹入民居。</p>
+      <p>環保團體綠惜地球總幹事指，理解當局振興旅遊業的原意，但「1 年內放 12 次煙火實在太誇張」，擔心空氣受污染。他相信煙花與煙火均含火藥及硫磺，燃放時會產生二氧化硫、二氧化碳及一氧化碳的污染物，亦因加入鎂或鋁等重金屬致產生不同顏色火焰。</p>
+      <p>地球之友行政總裁坦言反對「月月放煙火」大計，因為燃放煙花時釋出的微細懸浮粒子 PM2.5 及可吸入懸浮粒子 PM10，均會刺激呼吸系統，誘發哮喘，有礙長者及長期病患者健康。他促當局三思，建議日後改用無人機表演，更符合綠色及減碳趨勢。</p>
+      <div class="text-right text-xs text-slate-500">資料撮要自 2024 年 3 月 14 日報章</div>
+    </div>`;
+
   const P3_HUM_TOPICS = [
     {
-      id: 'nutrition', label: '營養標籤計算與健康飲食', defaultChecked: true,
+      id: 'hum_t1_housing_clothes',
+      label: '課題 1：香港房屋類型與場合衣著',
+      defaultChecked: true,
       items: [
         {
-          type: 'single', marks: 3,
-          prompt: '一盒紙包飲品淨容量為 <strong>250 毫升</strong>。營養標籤顯示每 100 毫升含糖 <strong>6 克</strong>。喝完整盒飲品，共攝取了多少克糖？',
-          ans: '15', unit: '克',
-          workSteps: '6 × (250 ÷ 100) = 6 × 2.5 = 15',
-          explain: '250 毫升是 100 毫升的 2.5 倍，6 × 2.5 = 15 克糖。'
-        },
-        {
-          type: 'mc', marks: 2,
-          prompt: '根據香港食物安全中心「低糖」標準，每 100 毫升飲品含糖量不可超過 5 克。以下哪一款飲品屬於「低糖」？',
-          options: { A: '甲牌檸檬茶（每100毫升含糖 12 克）', B: '乙牌無糖綠茶（每100毫升含糖 0 克）', C: '丙牌橙汁（每100毫升含糖 9.5 克）', D: '丁牌朱古力奶（每100毫升含糖 8 克）' },
+          type: 'mc', marks: 2, catTag: '房屋類型配對',
+          prompt: '「香港窩居」問答：是香港最常見的房屋類別，由政府或志願團體興建，出租予低收入市民。這是哪一種房屋類型？',
+          options: { A: '村屋', B: '公共屋邨', C: '私人屋苑', D: '唐樓' },
           ans: 'B',
-          explain: '每 100 毫升含糖量 ≤ 5 克才屬低糖，乙牌無糖綠茶含糖 0 克，符合標準。'
+          explain: '公共屋邨由政府或志願團體興建，以較低租金出租予低收入家庭。'
         },
         {
-          type: 'single', marks: 3,
-          prompt: '一包餅乾共有 <strong>2 個食用分量</strong>，營養標籤列出「每食用分量」含鈉 <strong>180 毫克</strong>。如果吃完整包餅乾，會攝取多少毫克鈉？',
-          ans: '360', unit: '毫克',
-          workSteps: '180 × 2 = 360',
-          explain: '2 個食用分量＝180 × 2＝360 毫克鈉。'
-        }
-      ]
-    },
-    {
-      id: 'waste_4r', label: '減廢原則（4R 環保生活）', defaultChecked: true,
-      items: [
-        {
-          type: 'mc', marks: 2,
-          prompt: '逛街購物時自備環保袋，拒絕拿取即棄膠袋，實踐了哪一項環保 4R 原則？',
-          options: { A: '減少使用 (Reduce)', B: '循環再造 (Recycle)', C: '物盡其用 (Reuse)', D: '替代使用 (Replace)' },
+          type: 'mc', marks: 2, catTag: '房屋類型配對',
+          prompt: '「香港窩居」問答：通常位於新界原居民的村落中，普遍樓高不過三層。這是哪一種房屋類型？',
+          options: { A: '村屋', B: '公共屋邨', C: '私人屋苑', D: '唐樓' },
           ans: 'A',
-          explain: '從源頭減少消耗即棄膠袋屬於「減少使用 (Reduce)」。'
+          explain: '新界村屋普遍樓高不超過三層（俗稱三層村屋／丁屋）。'
         },
         {
-          type: 'mc', marks: 2,
-          prompt: '把乾淨的廢紙放進藍色回收箱、鋁罐放進黃色回收箱、膠樽放進啡色回收箱，屬於哪一項原則？',
-          options: { A: 'Reduce 減少使用', B: 'Reuse 物盡其用', C: 'Recycle 循環再造', D: 'Refuse 拒絕使用' },
-          ans: 'C',
-          explain: '藍廢紙、黃鋁罐、啡膠樽屬於分類回收與「循環再造 (Recycle)」。'
+          type: 'mc', marks: 2, catTag: '房屋類型配對',
+          prompt: '「香港窩居」問答：住宅大約有五至八層高，不設升降機。隨着城市的發展，這種房屋無可避免地需要逐一拆卸。這是哪一種房屋類型？',
+          options: { A: '村屋', B: '公共屋邨', C: '私人屋苑', D: '唐樓' },
+          ans: 'D',
+          explain: '舊式唐樓一般五至八層高、沒有升降機。'
         },
         {
-          type: 'single', wideInput: true, marks: 4,
-          prompt: '請舉出一個你在日常生活中實踐「物盡其用 (Reuse)」的具體例子：',
-          ans: '把單面影印過的廢紙背面當作草稿紙使用（或把舊玻璃樽洗淨作筆筒）。',
-          acceptKeywords: ['廢紙', '背面', '草稿', '重用', '舊', '筆筒', '環保袋', '水樽'],
-          explain: '把物品清洗或改裝後再次使用即為物盡其用 (Reuse)。'
+          type: 'single', marks: 1, catTag: '場合衣著配對',
+          sectionHeaderHtml: `<div class="my-2 p-3 rounded-lg bg-slate-50 border border-slate-300 text-xs sm:text-sm font-bold text-slate-800">衣著選項（請填寫英文字母）：<br>A. 泳衣或泳褲　B. 團隊制服　C. 便服　D. 校服　E. 端莊衣飾　F. 禦寒衣物　G. 體育服　H. 家居睡衣</div>`,
+          prompt: '為以下活動配對最適合的衣著（填寫英文字母 A–H）：<strong>升旗隊進行升旗活動</strong> （[[0]]）',
+          ans: 'B', acceptAlts: ['團隊制服'],
+          explain: '升旗隊進行升旗儀式應穿着整齊的「B. 團隊制服」。'
+        },
+        {
+          type: 'single', marks: 1, catTag: '場合衣著配對',
+          prompt: '為以下活動配對最適合的衣著（填寫英文字母 A–H）：<strong>參加水運會游泳比賽</strong> （[[0]]）',
+          ans: 'A', acceptAlts: ['泳衣或泳褲'],
+          explain: '游泳比賽應穿着「A. 泳衣或泳褲」。'
+        },
+        {
+          type: 'single', marks: 1, catTag: '場合衣著配對',
+          prompt: '為以下活動配對最適合的衣著（填寫英文字母 A–H）：<strong>學校結業禮</strong> （[[0]]）',
+          ans: 'D', acceptAlts: ['校服'],
+          explain: '學校結業禮屬莊重校內典禮，應穿着「D. 校服」。'
+        },
+        {
+          type: 'single', marks: 1, catTag: '場合衣著配對',
+          prompt: '為以下活動配對最適合的衣著（填寫英文字母 A–H）：<strong>出席表姐的婚禮</strong> （[[0]]）',
+          ans: 'E', acceptAlts: ['端莊衣飾'],
+          explain: '出席婚禮應穿着得體的「E. 端莊衣飾」。'
+        },
+        {
+          type: 'single', marks: 1, catTag: '場合衣著配對',
+          prompt: '為以下活動配對最適合的衣著（填寫英文字母 A–H）：<strong>參加學校陸運會</strong> （[[0]]）',
+          ans: 'G', acceptAlts: ['體育服'],
+          explain: '參加陸運會運動比賽應穿着「G. 體育服」。'
+        },
+        {
+          type: 'single', marks: 1, catTag: '場合衣著配對',
+          prompt: '為以下活動配對最適合的衣著（填寫英文字母 A–H）：<strong>到北海道體驗冰雪節</strong> （[[0]]）',
+          ans: 'F', acceptAlts: ['禦寒衣物'],
+          explain: '冰雪節天氣寒冷，應穿着「F. 禦寒衣物」。'
         }
       ]
     },
     {
-      id: 'transport', label: '交通分區與社區設施', defaultChecked: true,
+      id: 'hum_t2_ecology_water',
+      label: '課題 2：香港生態安全與食水供應',
+      defaultChecked: true,
       items: [
         {
-          type: 'mc', marks: 2,
-          prompt: '以下哪一種公共交通工具只在「香港島」北岸行駛，被親切地稱為「叮叮」？',
-          options: { A: '輕鐵', B: '電車', C: '港鐵東鐵綫', D: '纜車' },
-          ans: 'B',
-          explain: '香港電車（叮叮）行走於港島北岸（堅尼地城至筲箕灣及跑馬地）；輕鐵則行駛於新界西北（屯門、元朗、天水圍）。'
+          type: 'single', marks: 2, catTag: '找錯處改正',
+          prompt: '【找錯處改正】閱讀句子並填上正確字詞：<br>「香港有兩個主要食水來源，分別是從<u>浙江省</u>購買的東江水及收集天然的雨水。」→ 正確應改為：[[0]]',
+          ans: '廣東省', acceptAlts: ['廣東'],
+          explain: '香港的東江水是從「廣東省」購買，並非浙江省。'
         },
         {
-          type: 'mc', marks: 2,
-          prompt: '如果想由九龍尖沙咀過海到香港島中環，最環保又不會遇上塞車的公共交通選擇是：',
-          options: { A: '乘私家車經紅隧', B: '乘天星小輪或港鐵荃灣綫', C: '乘的士經西隧', D: '乘輕鐵' },
+          type: 'single', marks: 2, catTag: '找錯處改正',
+          prompt: '【找錯處改正】閱讀句子並填上正確字詞：<br>「香港最大的兩個水塘分別是船灣淡水湖和<u>城門水塘</u>，水資源非常珍貴，我們應珍惜用水。」→ 正確應改為：[[0]]',
+          ans: '萬宜水庫', acceptAlts: ['萬宜水塘'],
+          explain: '香港容量最大的兩個水塘是「萬宜水庫」和「船灣淡水湖」。'
+        },
+        {
+          type: 'single', marks: 2, catTag: '找錯處改正',
+          prompt: '【找錯處改正】閱讀句子並填上正確字詞：<br>「生態安全包括<u>火</u>、大氣、生物物種安全等方面，是人類生存發展的基本條件。」→ 正確應改為：[[0]]',
+          ans: '水', acceptAlts: ['土地', '水資源', '土壤'],
+          explain: '生態安全涵蓋水、土地、大氣及生物物種安全，而非「火」。'
+        },
+        {
+          type: 'single', marks: 2, catTag: '找錯處改正',
+          prompt: '【找錯處改正】閱讀句子並填上正確字詞：<br>「香港特區政府實行環保工作，如污水處理基建、轉廢為材、擴展<u>十八區堆填計劃</u>等等。」→ 正確應改為：[[0]]',
+          ans: '綠在區區', acceptAlts: ['回收計劃', '十八區回收計劃', '社區回收網絡'],
+          explain: '政府推動的是減廢與回收（如「綠在區區」／十八區社區回收網絡），而非擴展堆填計劃。'
+        }
+      ]
+    },
+    {
+      id: 'hum_t3_transport',
+      label: '課題 3：香港各區交通工具分佈',
+      defaultChecked: true,
+      items: [
+        {
+          type: 'single', marks: 3, catTag: '交通區域分類',
+          sectionHeaderHtml: `<div class="my-2 p-3 rounded-lg bg-slate-50 border border-slate-300 text-xs sm:text-sm font-bold text-slate-800">交通工具選項（英文字母可重複使用，請以逗號或空格分隔）：<br>A. 輕便鐵路　B. 電車　D. 山頂纜車　E. 渡海小輪　F. 藍色的士　G. 東涌纜車</div>`,
+          prompt: '選出服務【香港島】的 3 種交通工具（填寫 3 個英文字母）：[[0]]',
+          ans: 'BDE', acceptAlts: ['B,D,E', 'B D E', 'BED', 'DBE', 'DEB', 'EBD', 'EDB'],
+          explain: '服務香港島：B. 電車（港島北岸）、D. 山頂纜車（中環至太平山頂）、E. 渡海小輪（維港兩岸）。'
+        },
+        {
+          type: 'single', marks: 1, catTag: '交通區域分類',
+          prompt: '選出服務【九龍】的 1 種交通工具（填寫 1 個英文字母）：[[0]]',
+          ans: 'E', acceptAlts: ['渡海小輪'],
+          explain: '服務九龍：E. 渡海小輪（往返尖沙咀／紅磡與港島）。'
+        },
+        {
+          type: 'single', marks: 3, catTag: '交通區域分類',
+          prompt: '選出服務【新界（含離島）】的 3 種交通工具（填寫 3 個英文字母）：[[0]]',
+          ans: 'AFG', acceptAlts: ['A,F,G', 'A F G', 'AGF', 'FAG', 'FGA', 'GAF', 'GFA'],
+          explain: '服務新界：A. 輕便鐵路（屯門、元朗、天水圍）、F. 藍色的士（大嶼山）、G. 東涌纜車（昂坪360）。'
+        }
+      ]
+    },
+    {
+      id: 'hum_t4_shopping_label',
+      label: '課題 4：精明消費、特色街道與食物標籤',
+      defaultChecked: true,
+      items: [
+        {
+          type: 'mc', marks: 2, catTag: '香港特色街道',
+          prompt: '以下哪一條香港特色街道以售賣電子硬件、電訊產品為主？',
+          options: { A: '金魚街', B: '女人街', C: '赤柱大街', D: '鴨寮街' },
+          ans: 'D',
+          explain: '深水埗鴨寮街以售賣電子零件、電訊產品及二手電器聞名。'
+        },
+        {
+          type: 'mc', marks: 2, catTag: '購物地點特色',
+          prompt: '一般情況下，以下哪一個購物地點會提供 24 小時的購物服務？',
+          options: { A: '百貨公司', B: '商場', C: '便利店', D: '街市' },
+          ans: 'C',
+          explain: '香港大部分連鎖便利店均提供 24 小時全天候營業服務。'
+        },
+        {
+          type: 'mc', marks: 2, catTag: '消費者機構',
+          prompt: '如要投訴香港店舖的服務，可以向哪一個機構尋求協助？',
+          options: { A: '消費者委員會', B: '海關', C: '平等機會委員會', D: '衞生署' },
+          ans: 'A',
+          explain: '消費者委員會負責處理消費投訴、保障消費者權益及提供調解協助。'
+        },
+        {
+          type: 'mc', marks: 2, catTag: '超級市場特色',
+          prompt: '以下哪一個<strong>不是</strong>超級市場的特色？',
+          options: { A: '以自助形式為主', B: '提供手推車', C: '只接受以現金付款', D: '貨品多元化' },
+          ans: 'C',
+          explain: '超級市場接受八達通、信用卡、電子錢包及現金等多種付款方式，並非只接受現金。'
+        },
+        {
+          type: 'mc', marks: 2, catTag: '營養標籤比較',
+          sectionHeaderHtml: P3_HUM_BREAD_TABLE_HTML,
+          prompt: '家寶的表哥不喜歡吃太甜的麵包，根據上方食物標籤，她應選購哪個牌子的麵包？',
+          options: { A: '珍味牌麵包', B: '香思牌麵包', C: '盈營牌麵包', D: '以上皆是' },
+          ans: 'C',
+          explain: '每 100 克含糖量：珍味牌 23.5 克、香思牌 12 克、盈營牌僅 6.5 克（最低），故應選 C。'
+        },
+        {
+          type: 'mc', marks: 2, catTag: '消費者權益',
+          prompt: '有推銷員正在宣傳珍味牌麵包，為顧客提供試食，說：「口感好！味道佳！價錢最公道，不買便走寶了！」，並直接把一包珍味牌麵包塞給家寶。店員有機會損害了消費者哪一項權益？',
+          options: { A: '知情權', B: '選擇權', C: '投訴權', D: '以上皆是' },
           ans: 'B',
-          explain: '天星小輪與港鐵載客量高、碳排放低，且不受路面擠塞影響。'
+          explain: '強行推銷、施壓逼顧客購買侵犯了消費者的自主「選擇權」。'
+        },
+        {
+          type: 'mc', marks: 2, catTag: '零用錢預算',
+          prompt: '家寶的零用錢包裏有 <strong>1 張 $20 紙幣、1 個 $5 硬幣和 1 個 $1 硬幣</strong>（合共 26 元）。她打算用自己的零用錢買其中一個品牌的麵包作明天早餐，可惜發現不夠錢，你認為她選了哪一個品牌的麵包？',
+          options: { A: '珍味牌麵包（15元）', B: '香思牌麵包（30元）', C: '盈營牌麵包（22元）' },
+          ans: 'B',
+          explain: '零用錢共有 20 + 5 + 1 = 26 元，只有香思牌麵包（30 元）超出預算不夠錢。'
+        },
+        {
+          type: 'mc', marks: 2, catTag: '精明消費注意事項',
+          prompt: '購買麵包付款時，媽媽提醒家寶作為精明消費者的注意事項。以下哪一項是<strong>不正確</strong>的？',
+          options: { A: '核對及保留收據。', B: '向店員投訴產品價錢太貴。', C: '查看產品包裝有沒有破掉。', D: '看清楚列明的營養成分。' },
+          ans: 'B',
+          explain: '商品明碼實價，消費者可自行比較選擇，並非無故向店員投訴價錢太貴。'
+        }
+      ]
+    },
+    {
+      id: 'hum_t5_waste_airnews',
+      label: '課題 5：廢物分類、減廢原則與空氣污染新聞',
+      defaultChecked: true,
+      items: [
+        {
+          type: 'multi', marks: 4, perBlankMarks: 1, catTag: '廢物回收分類',
+          sectionHeaderHtml: `<div class="my-2 p-3 rounded-lg bg-slate-50 border border-slate-300 text-xs sm:text-sm font-bold text-slate-800">回收類別（每個答案只用一次，填寫英文字母）：A. 廢紙　B. 金屬　C. 塑膠　D. 玻璃</div>`,
+          prompt: '請分辨以下家居廢物的回收類別：<br>1. 汽水罐：[[0]]　2. 牛奶玻璃瓶：[[1]]　3. 咖啡紙杯：[[2]]　4. 塑料瓶：[[3]]',
+          ans: ['B', 'D', 'A', 'C'],
+          explain: '1. 汽水罐→B(金屬)；2. 牛奶玻璃瓶→D(玻璃)；3. 咖啡紙杯→A(廢紙)；4. 塑料瓶→C(塑膠)。'
+        },
+        {
+          type: 'multi', marks: 5, perBlankMarks: 1, catTag: '垃圾減少的原則',
+          sectionHeaderHtml: `<div class="my-2 p-3 rounded-lg bg-slate-50 border border-slate-300 text-xs sm:text-sm font-bold text-slate-800">垃圾減少的原則（每個答案只用一次，填寫英文字母）：<br>A. 減少使用　B. 增加使用　C. 維修使用　D. 廢物利用　E. 拒絕使用　F. 循環再造</div>`,
+          prompt: '判別以下行為符合哪一項減廢原則（填寫英文字母）：<br>1. 用金屬餐具代替即棄紙餐具：[[0]]<br>2. 將廢紙及舊燈泡製作成聖誕裝飾物：[[1]]<br>3. 把舊書本拿到廢紙回收廠：[[2]]<br>4. 平板電腦屏幕跌破了，拿到維修保養中心更換屏幕：[[3]]<br>5. 洗手後關掉水龍頭：[[4]]',
+          ans: ['E', 'D', 'F', 'C', 'A'],
+          explain: '1. 拒絕即棄餐具→E(拒絕使用)；2. 舊物改作裝飾→D(廢物利用)；3. 交廢紙回收廠→F(循環再造)；4. 更換屏幕繼續用→C(維修使用)；5. 節約用水→A(減少使用)。'
+        },
+        {
+          type: 'mc', marks: 2, catTag: '空氣污染新聞',
+          sectionHeaderHtml: P3_HUM_NEWS_HTML,
+          prompt: '根據上方新聞報道，放煙火主要帶來哪一種的污染問題？',
+          options: { A: '空氣污染', B: '水質污染', C: '土地污染', D: '噪音污染' },
+          ans: 'A',
+          explain: '標題與內文均指出燃放煙火會產生懸浮粒子、二氧化硫等污染物，加劇空氣污染。'
+        },
+        {
+          type: 'mc', marks: 2, catTag: '空氣污染新聞',
+          prompt: '為甚麼在去年 7 月煙火表演後，所錄得的污染物<strong>未有明顯</strong>上升？',
+          options: { A: '因為使用環保煙火', B: '因為當日風速較強', C: '因為當日人數較多', D: '因為當日風速較弱' },
+          ans: 'B',
+          explain: '第一段指出「環團解釋與當日風速較強，得以吹散污染物有關」。'
+        },
+        {
+          type: 'mc', marks: 2, catTag: '空氣污染新聞',
+          prompt: '根據以上報道，哪類人士較容易受放煙火帶來的污染影響健康？',
+          options: { A: '兒童及成人', B: '青少年', C: '長者及長期病患者', D: '兒童及長者' },
+          ans: 'C',
+          explain: '第三段指出 PM2.5 及 PM10 會刺激呼吸系統，誘發哮喘，有礙「長者及長期病患者」健康。'
+        },
+        {
+          type: 'mc', marks: 2, catTag: '空氣污染新聞',
+          prompt: '以下哪一項建議<strong>不符合</strong>綠色及減碳的趨勢？',
+          options: { A: '減少放煙火的次數', B: '改用環保煙花', C: '改用無人機表演', D: '在風速弱的日子放煙火' },
+          ans: 'D',
+          explain: '在風速弱的日子放煙火會令污染物及異味吹入民居難以吹散，且並無減碳效果。'
         }
       ]
     }
   ];
 
   // ---------------------------------------------------------------------------
-  // 5. P3 科學科（光合作用、食物測試實驗、物質與生物）
+  // 5. P3 科學科（全英文介面與題目・完整還原《三上科學大考》4大課題・嚴禁顯示校名）
   // ---------------------------------------------------------------------------
+  const P3_SCI_PART_C_TABLE = `
+    <div class="my-3 space-y-2">
+      <p class="text-slate-800">Andy is testing the sugar content of different samples. He adds 5 drops of <strong>solution Z</strong> into 4 samples respectively. Then he puts all test tubes into a <strong>hot water bath for 10 minutes</strong>. Here is the result:</p>
+      <table class="w-full max-w-md mx-auto text-sm border-collapse border border-slate-500 bg-white text-slate-900">
+        <thead>
+          <tr class="bg-slate-100 font-bold">
+            <th class="border border-slate-500 px-3 py-1.5 text-left">Sample</th>
+            <th class="border border-slate-500 px-3 py-1.5 text-left">Colour of solution Z after test</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="border border-slate-500 px-3 py-1">Sample A</td><td class="border border-slate-500 px-3 py-1">Blue</td></tr>
+          <tr><td class="border border-slate-500 px-3 py-1">Sample B</td><td class="border border-slate-500 px-3 py-1 font-bold">Orange</td></tr>
+          <tr><td class="border border-slate-500 px-3 py-1">Sample C</td><td class="border border-slate-500 px-3 py-1">Blue</td></tr>
+          <tr><td class="border border-slate-500 px-3 py-1">Sample D</td><td class="border border-slate-500 px-3 py-1">Blue</td></tr>
+        </tbody>
+      </table>
+    </div>`;
+
+  const P3_SCI_PART_D_TABLE = `
+    <div class="my-3 space-y-2">
+      <p class="text-slate-800">Simon is doing an experiment with <strong>iodine solution</strong>.</p>
+      <div class="p-3 rounded-lg bg-slate-50 border border-slate-300 text-xs sm:text-sm text-slate-800">
+        <strong>Procedure of the test:</strong><br>
+        Step 1: Put some food on the white tile.<br>
+        Step 2: Add 3 drops of iodine solution on the sample respectively.<br>
+        Step 3: Record the colour change of the iodine solution.
+      </div>
+      <table class="w-full max-w-lg mx-auto text-sm border-collapse border border-slate-500 bg-white text-slate-900 text-center">
+        <thead>
+          <tr class="bg-slate-100 font-bold">
+            <th class="border border-slate-500 px-3 py-1.5">Sample</th>
+            <th class="border border-slate-500 px-3 py-1.5">Before test</th>
+            <th class="border border-slate-500 px-3 py-1.5">After test</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="border border-slate-500 px-3 py-1">A</td><td class="border border-slate-500 px-3 py-1">Brown</td><td class="border border-slate-500 px-3 py-1">Brown</td></tr>
+          <tr><td class="border border-slate-500 px-3 py-1 font-bold">B (Bread)</td><td class="border border-slate-500 px-3 py-1">3a. ( ? )</td><td class="border border-slate-500 px-3 py-1">3b. ( ? )</td></tr>
+        </tbody>
+      </table>
+    </div>`;
+
   const P3_SCI_TOPICS = [
     {
-      id: 'photosynthesis', label: '光合作用與植物生長', defaultChecked: true,
+      id: 'sci_t1_plants',
+      label: 'Topic 1: Plants & Photosynthesis',
+      defaultChecked: true,
       items: [
         {
-          type: 'mc', marks: 2,
-          prompt: '綠色植物進行「光合作用」製造養分時，需要吸收哪三樣基本條件？',
-          options: { A: '陽光、水、二氧化碳', B: '陽光、氧氣、泥土', C: '水、氧氣、肥料', D: '二氧化碳、油、熱力' },
-          ans: 'A',
-          explain: '光合作用原料為：陽光（光能）＋水＋二氧化碳，在葉綠素協助下製造養分（澱粉）並釋出氧氣。'
+          type: 'single', marks: 3, catTag: 'Part A・Plant Needs',
+          sectionHeaderHtml: `<div class="my-2 p-3 rounded-lg bg-slate-50 border border-slate-400 text-xs sm:text-sm font-bold text-slate-800">Andy wants to plant herbs at home. What does the plant need and make? Fill in the blanks with the correct <u>Letters</u>:<br><span class="inline-block mt-1">A) Oxygen　B) Photosynthesis　C) Sunlight　D) Carbon dioxide　E) Sugar　F) Water</span></div>`,
+          prompt: '<strong>The plant needs</strong> (fill in the 3 correct letters, e.g. A, B, E): [[0]]',
+          ans: 'CDF', acceptAlts: ['C,D,F', 'C D F', 'CFD', 'DCF', 'DFC', 'FCD', 'FDC', 'Sunlight, Carbon dioxide, Water'],
+          explain: 'Plants need Sunlight (C), Carbon dioxide (D) and Water (F) to make food.'
         },
         {
-          type: 'single', clozeHandwrite: true, marks: 2,
-          prompt: '植物進行光合作用時，會釋出供人類和動物呼吸的重要氣體，這種氣體叫做 [[0]]。',
-          ans: '氧氣',
-          explain: '光合作用吸收二氧化碳，並釋出氧氣。'
+          type: 'single', marks: 2, catTag: 'Part A・Plant Makes',
+          prompt: '<strong>The plant makes</strong> (fill in the 2 correct letters, e.g. C, F): [[0]]',
+          ans: 'AE', acceptAlts: ['A,E', 'A E', 'EA', 'E,A', 'E A', 'Oxygen, Sugar'],
+          explain: 'During photosynthesis, plants make Oxygen (A) and Sugar (E).'
         },
         {
-          type: 'mc', marks: 3,
-          prompt: '實驗題：小明把兩盆相同的綠豆苗分別放在「陽光充足的窗台（甲盆）」和「完全漆黑的紙箱內（乙盆）」，同樣每天澆水。一星期後，哪一盆葉片較翠綠健壯？',
-          options: { A: '甲盆，因為有陽光進行光合作用製造養分', B: '乙盆，因為黑暗中水分不會蒸發', C: '兩盆完全一樣', D: '乙盆會開出更多花朵' },
-          ans: 'A',
-          explain: '植物必須有陽光才能進行光合作用及合成葉綠素，乙盆因缺乏陽光會變黃瘦弱。'
+          type: 'single', marks: 1, catTag: 'Part A・Process Name',
+          prompt: 'The above process is called ( [[0]] ). (Write the correct letter or word)',
+          ans: 'B', acceptAlts: ['Photosynthesis'],
+          explain: 'B) Photosynthesis is the process by which green plants make food using sunlight, water and carbon dioxide.'
         }
       ]
     },
     {
-      id: 'food_test', label: '食物測試實驗（澱粉／脂肪）', defaultChecked: true,
+      id: 'sci_t2_nutrients',
+      label: 'Topic 2: Food & Main Nutrients',
+      defaultChecked: true,
       items: [
         {
-          type: 'mc', marks: 2,
-          prompt: '在科學實驗中，把棕色「碘液 (Iodine solution)」滴在白飯或馬鈴薯片上，碘液會變成甚麼顏色？',
-          options: { A: '保持無色透明', B: '變成藍黑色（深藍色）', C: '變成鮮紅色', D: '變成綠色' },
+          type: 'single', marks: 2, catTag: 'Part B・Matching',
+          sectionHeaderHtml: `<div class="my-2 p-3 rounded-lg bg-slate-50 border border-slate-400 text-xs sm:text-sm font-bold text-slate-800">Andy wants to cook. Match each ingredient with its main nutrient(s). <em>(Some food can contain more than one nutrient.)</em><br><span class="inline-block mt-1">1. Vitamin C　　2. Protein　　3. Carbohydrates　　4. Fat</span></div>`,
+          prompt: 'Main nutrient of <strong>Noodle</strong> (write the number 1–4 or nutrient name): [[0]]',
+          ans: '3', acceptAlts: ['Carbohydrates'],
+          explain: 'Noodle is rich in Carbohydrates (3), which provide energy.'
+        },
+        {
+          type: 'single', marks: 4, catTag: 'Part B・Matching',
+          prompt: 'Main nutrients of <strong>Cheese</strong> (contains <u>two</u> main nutrients — write both numbers, e.g. 1, 3): [[0]]',
+          ans: '24', acceptAlts: ['2,4', '2 4', '4,2', '4 2', '42', 'Protein, Fat', 'Fat, Protein'],
+          explain: 'Cheese contains both Protein (2) and Fat (4).'
+        },
+        {
+          type: 'single', marks: 2, catTag: 'Part B・Matching',
+          prompt: 'Main nutrient of <strong>Lemon</strong> (write the number 1–4 or nutrient name): [[0]]',
+          ans: '1', acceptAlts: ['Vitamin C'],
+          explain: 'Lemon is rich in Vitamin C (1), which helps keep us healthy.'
+        }
+      ]
+    },
+    {
+      id: 'sci_t3_benedict',
+      label: "Topic 3: Food Test — Benedict's Solution (Sugar)",
+      defaultChecked: true,
+      items: [
+        {
+          type: 'mc', marks: 2, catTag: 'Part C・Sugar Test',
+          sectionHeaderHtml: P3_SCI_PART_C_TABLE,
+          prompt: 'Solution Z is used to test the presence of sugar. It is:',
+          options: { A: 'sugar solution', B: 'iodine solution', C: "Benedict's solution", D: 'detergent' },
+          ans: 'C',
+          explain: "Benedict's solution (blue) turns orange / brick-red when heated in a hot water bath with sugar."
+        },
+        {
+          type: 'mc', marks: 2, catTag: 'Part C・Sugar Test',
+          prompt: 'According to the test result table, which sample has sugar?',
+          options: { A: 'Sample A', B: 'Sample B', C: 'Sample C', D: 'Sample D' },
           ans: 'B',
-          explain: '碘液遇上「澱粉」會由棕色變成藍黑色。'
+          explain: 'Only Sample B turned solution Z from blue to orange, showing the presence of sugar.'
         },
         {
-          type: 'mc', marks: 2,
-          prompt: '把花生碎放在白紙（濾紙）上用力按壓，待乾後白紙上留下不會消失的「半透明油漬」，這證明花生含有豐富的：',
-          options: { A: '澱粉', B: '維生素 C', C: '脂肪（油分）', D: '水分' },
+          type: 'mc', marks: 2, catTag: 'Part C・Sugar Test',
+          prompt: 'Sample C does not contain sugar. But it tastes sweet because it contains:',
+          options: { A: 'vinegar', B: 'salt', C: 'vitamin C', D: 'sweetener' },
+          ans: 'D',
+          explain: 'Artificial sweetener tastes sweet without containing sugar.'
+        },
+        {
+          type: 'mc', marks: 2, catTag: 'Part C・Sugar Test',
+          prompt: 'Sample A remained blue (no sugar). Sample A should be:',
+          options: { A: 'water', B: 'coke', C: 'apple juice', D: 'sweetened milk tea' },
+          ans: 'A',
+          explain: 'Pure water contains no sugar, so Benedict\'s solution stays blue.'
+        },
+        {
+          type: 'mc', marks: 2, catTag: 'Part C・Sugar Test',
+          prompt: 'Sugar is a type of:',
+          options: { A: 'minerals', B: 'vitamins', C: 'carbohydrate', D: 'protein' },
           ans: 'C',
-          explain: '油紙測試（濾紙按壓留半透明油漬）是用於檢測食物中的脂肪。'
-        },
-        {
-          type: 'single', wideInput: true, marks: 3,
-          prompt: '實驗應用：如果把碘液滴在「白麵包」與「清水」上，觀察結果有甚麼不同？為甚麼？',
-          ans: '白麵包上的碘液會變成藍黑色，因為白麵包含有澱粉；清水上的碘液保持棕色，因為清水不含澱粉。',
-          acceptKeywords: ['藍黑', '澱粉', '棕色', '不含'],
-          explain: '白麵包富含澱粉故變藍黑色；清水不含澱粉故不變色（保持棕色）。'
+          explain: 'Both sugar and starch are types of carbohydrates.'
         }
       ]
     },
     {
-      id: 'matter_life', label: '物質特性與水的三態', defaultChecked: false,
+      id: 'sci_t4_iodine',
+      label: 'Topic 4: Food Test — Iodine Solution (Starch)',
+      defaultChecked: true,
       items: [
         {
-          type: 'mc', marks: 2,
-          prompt: '把一杯熱水放在桌面上，不久杯口上方出現白色霧氣，並在玻璃杯蓋內側凝結成小水珠。小水珠的形成屬於哪一種物態變化？',
-          options: { A: '凝固', B: '蒸發', C: '凝結', D: '熔化' },
+          type: 'mc', marks: 2, catTag: 'Part D・Starch Test',
+          sectionHeaderHtml: P3_SCI_PART_D_TABLE,
+          prompt: 'Iodine solution can be used to test the presence of:',
+          options: { A: 'minerals', B: 'sugar', C: 'starch', D: 'vitamins' },
           ans: 'C',
-          explain: '水蒸氣遇冷變成小水珠的過程稱為「凝結」。'
+          explain: 'Iodine solution is used to test for starch.'
+        },
+        {
+          type: 'mc', marks: 2, catTag: 'Part D・Starch Test',
+          prompt: 'Sample A remained brown (no starch). Sample A should be:',
+          options: { A: 'lemon', B: 'rice', C: 'noodle', D: 'corn' },
+          ans: 'A',
+          explain: 'Rice, noodle and corn all contain starch; lemon does not contain starch.'
+        },
+        {
+          type: 'mc', marks: 1, catTag: 'Part D・Result Table 3a',
+          prompt: 'Sample B is bread. What is the colour of iodine solution <strong>before</strong> the test (3a)?',
+          options: { A: 'Brown', B: 'Green', C: 'Orange', D: 'Dark blue' },
+          ans: 'A',
+          explain: 'Iodine solution is brown before testing.'
+        },
+        {
+          type: 'mc', marks: 1, catTag: 'Part D・Result Table 3b',
+          prompt: 'Sample B is bread. What is the colour of iodine solution <strong>after</strong> the test (3b)?',
+          options: { A: 'Brown', B: 'Green', C: 'Orange', D: 'Dark blue' },
+          ans: 'D',
+          explain: 'Bread contains starch, so iodine solution turns dark blue (blue-black) after the test.'
         }
       ]
     }
@@ -1523,26 +1949,26 @@
     hum: [
       {
         id: 'p3_hum_term1_exam',
-        label: '🌏 P3 綜合人文期考藍本（60分・營養標籤・減廢・交通分區）',
-        desc: '按原卷結構：選擇題、營養標籤計算、環保 4R 減廢原則、香港交通分區及生活情景題',
+        label: '🌏 P3 綜合人文上學期期考模擬卷（60分・5大課題完整還原）',
+        desc: '完整還原上學期期考 5 大課題：房屋類型與衣著、生態安全與食水、各區交通分類、特色街道與食物標籤、廢物減廢與空氣污染新聞（滿分 60 分・40 分鐘）',
+        durationMinutes: 40,
         generate: () => {
           const qs = [];
-          const meta = {
-            1: { title: '（一）營養標籤計算與健康飲食。（20%）', gridCols: 'grid-cols-1 gap-y-4' },
-            2: { title: '（二）環保減廢原則（4R 生活實踐）。（20%）', gridCols: 'grid-cols-1 gap-y-4' },
-            3: { title: '（三）香港交通分區與社區生活。（20%）', gridCols: 'grid-cols-1 gap-y-4' }
-          };
-          const nItems = P3_HUM_TOPICS.find(t => t.id === 'nutrition').items;
-          const wItems = P3_HUM_TOPICS.find(t => t.id === 'waste_4r').items;
-          const tItems = P3_HUM_TOPICS.find(t => t.id === 'transport').items;
-          nItems.forEach((it, i) => qs.push({ ...it, no: `一-${i + 1}`, part: 1, marks: i === 1 ? 6 : 7 }));
-          wItems.forEach((it, i) => qs.push({ ...it, no: `二-${i + 1}`, part: 2, marks: i === 2 ? 8 : 6 }));
-          tItems.forEach((it, i) => qs.push({ ...it, no: `三-${i + 1}`, part: 3, marks: 10 }));
+          const meta = {};
+          const cnNums = ['一', '二', '三', '四', '五'];
+          P3_HUM_TOPICS.forEach((topic, idx) => {
+            const p = idx + 1;
+            const cn = cnNums[idx] || String(p);
+            const secMarks = topic.items.reduce((acc, q) => acc + (Number(q.marks) || 2), 0);
+            meta[p] = { title: `（${cn}）${topic.label}（${secMarks} 分）`, gridCols: 'grid-cols-1 gap-y-4' };
+            topic.items.forEach((it, qi) => qs.push({ ...it, no: `${cn}-${qi + 1}`, part: p }));
+          });
           return {
             grade: 'hum_p3_eval2',
-            customTitle: '小學三年級綜合人文科・期考模擬試卷',
-            customSubtitle: 'P3 綜合人文期考藍本（營養標籤・減廢原則・交通分區・滿分 60 分）',
+            customTitle: '小學三年級綜合人文科・期考模擬練習卷',
+            customSubtitle: '三年級綜合人文科（上學期期考 5 大課題・滿分 60 分・40 分鐘）',
             maxMarks: 60,
+            durationMinutes: 40,
             customSectionMeta: meta,
             questions: qs
           };
@@ -1552,26 +1978,27 @@
     sci: [
       {
         id: 'p3_sci_term1_exam',
-        label: '🔬 P3 科學期考藍本（50分・光合作用・食物測試實驗）',
-        desc: '按原卷結構：光合作用概念與對照實驗、碘液澱粉／油紙脂肪食物測試實驗及物態變化',
+        label: '🔬 Primary 3 Science — Term Assessment Practice (30 marks・25 mins)',
+        desc: "Full English P.3 Science practice: Part A Plants & Photosynthesis (6m), Part B Food & Main Nutrients (8m), Part C Benedict's Solution Sugar Test (10m), Part D Iodine Starch Test (6m)",
+        durationMinutes: 25,
         generate: () => {
           const qs = [];
-          const meta = {
-            1: { title: '（一）植物的光合作用與對照實驗。（22%）', gridCols: 'grid-cols-1 gap-y-4' },
-            2: { title: '（二）食物測試實驗（澱粉與脂肪檢測）。（20%）', gridCols: 'grid-cols-1 gap-y-4' },
-            3: { title: '（三）物質與水的變化。（8%）', gridCols: 'grid-cols-1 gap-y-4' }
-          };
-          const pItems = P3_SCI_TOPICS.find(t => t.id === 'photosynthesis').items;
-          const fItems = P3_SCI_TOPICS.find(t => t.id === 'food_test').items;
-          const mItems = P3_SCI_TOPICS.find(t => t.id === 'matter_life').items;
-          pItems.forEach((it, i) => qs.push({ ...it, no: `一-${i + 1}`, part: 1, marks: i === 2 ? 8 : 7 }));
-          fItems.forEach((it, i) => qs.push({ ...it, no: `二-${i + 1}`, part: 2, marks: i === 2 ? 8 : 6 }));
-          mItems.forEach((it, i) => qs.push({ ...it, no: `三-${i + 1}`, part: 3, marks: 8 }));
+          const meta = {};
+          const letters = ['A', 'B', 'C', 'D'];
+          P3_SCI_TOPICS.forEach((topic, idx) => {
+            const p = idx + 1;
+            const pt = letters[idx] || String(p);
+            const secMarks = topic.items.reduce((acc, q) => acc + (Number(q.marks) || 2), 0);
+            meta[p] = { title: `Part ${pt}. ${topic.label} (${secMarks} marks)`, gridCols: 'grid-cols-1 gap-y-4' };
+            topic.items.forEach((it, qi) => qs.push({ ...it, no: `${pt}-${qi + 1}`, part: p }));
+          });
           return {
             grade: 'sci_p5_term2_exam',
-            customTitle: '小學三年級科學科・期考模擬試卷',
-            customSubtitle: 'P3 科學期考藍本（光合作用・食物測試實驗・滿分 50 分）',
-            maxMarks: 50,
+            isEnglishPaper: true,
+            customTitle: 'Primary 3 Science — Term Assessment Practice',
+            customSubtitle: "P.3 Science (Photosynthesis・Nutrients・Benedict's & Iodine Food Tests・30 marks・25 mins)",
+            maxMarks: 30,
+            durationMinutes: 25,
             customSectionMeta: meta,
             questions: qs
           };
@@ -1622,17 +2049,17 @@
     },
     hum: {
       dimensions: [
-        { key: 'textbook', title: '綜合人文期考主題', icon: '🌏' },
-        { key: 'workbook', title: '題型範圍', icon: '📝' },
-        { key: 'idiom', title: '生活應用補充', icon: '💡' }
+        { key: 'textbook', title: '三上綜合人文期考課題（勾選重溫・全中文）', icon: '🌏' },
+        { key: 'workbook', title: '', icon: '' },
+        { key: 'idiom', title: '', icon: '' }
       ],
       topics: P3_HUM_TOPICS
     },
     sci: {
       dimensions: [
-        { key: 'textbook', title: '科學期考主題', icon: '🔬' },
-        { key: 'workbook', title: '實驗題型', icon: '🧪' },
-        { key: 'idiom', title: '探究應用補充', icon: '💡' }
+        { key: 'textbook', title: 'P.3 Science Assessment Topics (English Only)', icon: '🔬' },
+        { key: 'workbook', title: '', icon: '' },
+        { key: 'idiom', title: '', icon: '' }
       ],
       topics: P3_SCI_TOPICS
     },

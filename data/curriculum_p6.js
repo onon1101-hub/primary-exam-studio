@@ -22,7 +22,7 @@
     const out = [];
     const seen = new Set();
     let tries = 0;
-    const maxTries = Math.max(count * 12, 40);
+    const maxTries = Math.max(count * 35, 160);
     while (out.length < count && tries < maxTries) {
       tries++;
       const q = generatorFn(out.length, tries);
@@ -40,15 +40,14 @@
   // 1. P6 數學科：參數化動態出題＋3層難度分級引擎
   // ---------------------------------------------------------------------------
   function generatePctAppQuestions(count = 5, diff = 'advanced') {
-    const items = ['運動鞋', '航拍機', '智能手錶', '平板電腦', '單車', '書包', '耳機'];
+    const items = ['運動鞋', '航拍機', '智能手錶', '平板電腦', '單車', '書包', '耳機', '數碼相機', '藍牙喇叭', '球拍'];
     return _generateUnique(count, (idx) => {
       if (diff === 'olympiad') {
         const mode = idx % 4;
         if (mode === 0) {
-          // 雙重增減逆推原價
-          const orig = _pick([200, 250, 400, 500, 600, 800, 1000]);
-          const upPct = _pick([20, 25, 50]);
-          const discPct = _pick([10, 20]);
+          const orig = _pick([200, 250, 300, 400, 500, 600, 750, 800, 900, 1000, 1200]);
+          const upPct = _pick([10, 20, 25, 40, 50]);
+          const discPct = _pick([10, 20, 25]);
           const finalP = _round2(orig * (1 + upPct / 100) * (1 - discPct / 100));
           const item = _pick(items);
           return {
@@ -60,12 +59,11 @@
             explain: `先還原減價前：${finalP} ÷ ${100 - discPct}% = ${_round2(finalP / (1 - discPct / 100))} 元，再還原加價前：÷ ${100 + upPct}% = ${orig} 元。`
           };
         } else if (mode === 1) {
-          // 含多餘干擾條件的量率對應
-          const total = _pick([120, 150, 160, 200, 240, 300]);
-          const girlPct = _pick([40, 45, 35]);
+          const total = _pick([100, 120, 150, 160, 180, 200, 240, 250, 300, 360]);
+          const girlPct = _pick([30, 35, 40, 45]);
           const boyPct = 100 - girlPct;
           const diffPpl = Math.round(total * (boyPct - girlPct) / 100);
-          const absentDistract = _rand(4, 9);
+          const absentDistract = _rand(3, 12);
           return {
             type: 'word', marks: 6, catTag: '尖子・量率對應',
             prompt: `【干擾條件辨析】六年級女生佔全級人數的 ${girlPct}%（今天有 ${absentDistract} 位同學請假），已知男生比女生多 <strong>${diffPpl} 人</strong>。六年級全級共有多少位學生？`,
@@ -75,11 +73,10 @@
             explain: `男生比女生多全級的 ${boyPct - girlPct}%，對應 ${diffPpl} 人，故全級＝${diffPpl} ÷ ${boyPct - girlPct}% = ${total} 人。`
           };
         } else if (mode === 2) {
-          // 連續增減淨百分率（防示範洩題！）
-          const p = _pick([10, 20, 25, 30]);
+          const p = _pick([10, 15, 20, 25, 30, 40]);
           const finalPct = _round2(100 * (1 - p / 100) * (1 + p / 100));
           const ans = `${finalPct}%`;
-          const hint = _safeFormatHint(ans, ['85%', '92%', '75%']);
+          const hint = _safeFormatHint(ans, ['85%', '92%', '78%']);
           const item = _pick(items);
           return {
             type: 'word', marks: 6, catTag: '尖子・連續增減',
@@ -90,9 +87,8 @@
             explain: `100% × ${100 - p}% × ${100 + p}% = ${ans}。`
           };
         } else {
-          // 盈虧綜合逆推成本
-          const cost = _pick([160, 200, 250, 300, 400]);
-          const profitPct = _pick([20, 25, 30]);
+          const cost = _pick([120, 150, 160, 200, 240, 250, 300, 400, 500]);
+          const profitPct = _pick([15, 20, 25, 30, 40]);
           const sellPrice = _round2(cost * (1 + profitPct / 100));
           const item = _pick(items);
           return {
@@ -109,8 +105,8 @@
       if (diff === 'standard') {
         const mode = idx % 3;
         if (mode === 0) {
-          const lastYr = _pick([120, 160, 200, 240, 300, 400]);
-          const pctOver = _pick([110, 120, 125, 130, 140, 150]);
+          const lastYr = _pick([120, 150, 160, 200, 240, 300, 350, 400, 500]);
+          const pctOver = _pick([110, 115, 120, 125, 130, 140, 150, 160]);
           const thisYr = _round2(lastYr * pctOver / 100);
           return {
             type: 'single', marks: 3, catTag: '基礎・大於100%',
@@ -120,8 +116,8 @@
             explain: `${lastYr} × (${pctOver} ÷ 100) = ${thisYr} 本。`
           };
         } else if (mode === 1) {
-          const orig = _pick([150, 200, 250, 300, 400, 500]);
-          const off = _pick([10, 20, 25, 30]);
+          const orig = _pick([120, 150, 200, 250, 300, 400, 500, 600]);
+          const off = _pick([10, 15, 20, 25, 30, 35]);
           const sale = _round2(orig * (1 - off / 100));
           const item = _pick(items);
           return {
@@ -132,8 +128,8 @@
             explain: `減價 ${off}% 即付原價的 ${100 - off}%：${orig} × ${100 - off}% = ${sale} 元。`
           };
         } else {
-          const base = _pick([100, 150, 200, 250, 400]);
-          const inc = _pick([15, 20, 30, 40]);
+          const base = _pick([100, 120, 150, 200, 250, 300, 400, 500]);
+          const inc = _pick([10, 15, 20, 25, 30, 40]);
           const now = _round2(base * (1 + inc / 100));
           return {
             type: 'single', marks: 3, catTag: '基礎・百分增加',
@@ -152,23 +148,25 @@
           { morePct: 25, lessPct: 20, frac: '25 ÷ 125 × 100% = 20%' },
           { morePct: 60, lessPct: 37.5, frac: '60 ÷ 160 × 100% = 37.5%' },
           { morePct: 100, lessPct: 50, frac: '100 ÷ 200 × 100% = 50%' },
-          { morePct: 20, lessPct: 16.67, skip: true },
-          { morePct: 150, lessPct: 60, frac: '150 ÷ 250 × 100% = 60%' }
-        ].filter(x => !x.skip);
+          { morePct: 150, lessPct: 60, frac: '150 ÷ 250 × 100% = 60%' },
+          { morePct: 300, lessPct: 75, frac: '300 ÷ 400 × 100% = 75%' }
+        ];
+        const subjects = [['哥哥', '妹妹'], ['甲班', '乙班'], ['紅隊', '藍隊'], ['小明', '小華']];
+        const [s1, s2] = _pick(subjects);
         const bp = _pick(basePairs);
         const ans = `${bp.lessPct}%`;
         const hint = _safeFormatHint(ans, ['15%', '25%', '30%']);
         return {
           type: 'single', marks: 4, catTag: '進階・基準量切換',
-          prompt: `【基準量辨識】哥哥的儲蓄比妹妹多 ${bp.morePct}%，那麼妹妹的儲蓄比哥哥少百分之幾？（填百分數，如 ${hint}）`,
+          prompt: `【基準量辨識】${s1}的儲蓄比${s2}多 ${bp.morePct}%，那麼${s2}的儲蓄比${s1}少百分之幾？（填百分數，如 ${hint}）`,
           ans,
-          workSteps: `設妹妹為 100，則哥哥為 ${100 + bp.morePct}；(${bp.morePct} ÷ ${100 + bp.morePct}) × 100% = ${ans}`,
-          trapTip: '「比誰」誰就是基準量（分母）！後半句問「比哥哥少」，分母必須是哥哥的數值。',
-          explain: `基準量切換為哥哥：${bp.frac}。`
+          workSteps: `設${s2}為 100，則${s1}為 ${100 + bp.morePct}；(${bp.morePct} ÷ ${100 + bp.morePct}) × 100% = ${ans}`,
+          trapTip: `「比誰」誰就是基準量（分母）！後半句問「比${s1}少」，分母必須是${s1}的數值。`,
+          explain: `基準量切換為${s1}：${bp.frac}。`
         };
       } else if (mode === 1) {
-        const origShoe = _pick([240, 300, 400, 500, 600, 800]);
-        const offPct = _pick([15, 20, 25, 30]);
+        const origShoe = _pick([200, 240, 300, 360, 400, 500, 600, 800]);
+        const offPct = _pick([10, 15, 20, 25, 30]);
         const saleShoe = _round2(origShoe * (1 - offPct / 100));
         const item = _pick(items);
         return {
@@ -180,9 +178,9 @@
           explain: `現價佔原價的 ${100 - offPct}%，故原價＝${saleShoe} ÷ ${100 - offPct}% = ${origShoe} 元。`
         };
       } else if (mode === 2) {
-        const origPrice = _pick([200, 250, 400, 500, 600]);
-        const upPct = _pick([20, 25, 30]);
-        const discPct = _pick([10, 20]);
+        const origPrice = _pick([200, 250, 300, 400, 500, 600, 800]);
+        const upPct = _pick([10, 20, 25, 30]);
+        const discPct = _pick([10, 20, 25]);
         const afterUp = _round2(origPrice * (1 + upPct / 100));
         const finalPrice = _round2(afterUp * (1 - discPct / 100));
         const item = _pick(items);
@@ -195,9 +193,9 @@
           explain: `先加價得 ${afterUp} 元，再減 ${discPct}% 得 ${finalPrice} 元。`
         };
       } else {
-        const girlPct = _pick([45, 40, 35]);
+        const girlPct = _pick([45, 40, 35, 30]);
         const boyPct = 100 - girlPct;
-        const diffNum = _pick([12, 18, 24, 30]);
+        const diffNum = _pick([12, 18, 24, 30, 36, 42]);
         return {
           type: 'mc', marks: 3, catTag: '進階・基準量判斷',
           prompt: `【基準量判斷】「六年級女生人數佔全級人數的 ${girlPct}%，男生比女生多 ${diffNum} 人。」計算全級人數時，以下哪一條算式正確？`,
@@ -220,10 +218,9 @@
       if (diff === 'olympiad') {
         const mode = idx % 3;
         if (mode === 0) {
-          // 排水法求不規則物體體積（含水箱高度干擾）
-          const L = _pick([20, 25, 30]), W = _pick([15, 20]);
-          const h1 = _rand(8, 12), rise = _pick([1.5, 2, 2.5, 3, 4]);
-          const tankH = 25;
+          const L = _pick([15, 20, 25, 30]), W = _pick([10, 12, 15, 20]);
+          const h1 = _rand(6, 13), rise = _pick([1.5, 2, 2.5, 3, 3.5, 4, 4.5]);
+          const tankH = _pick([22, 25, 28, 30]);
           const stoneVol = _round2(L * W * rise);
           return {
             type: 'word', marks: 5, catTag: '尖子・排水法體積',
@@ -234,22 +231,20 @@
             explain: `底面積 ${L * W} cm² × 上升高度 ${rise} cm = ${stoneVol} cm³。`
           };
         } else if (mode === 1) {
-          // 倒水轉換容器求新水深
-          const L1 = 20, W1 = 15, H1 = _pick([12, 16, 18]);
-          const L2 = 30, W2 = 20;
+          const L1 = _pick([15, 20, 25]), W1 = _pick([12, 15, 16]), H1 = _pick([10, 12, 15, 16, 18, 20]);
+          const L2 = _pick([25, 30, 40]), W2 = _pick([15, 20]);
           const vol = L1 * W1 * H1;
           const newH = _round2(vol / (L2 * W2));
           return {
             type: 'word', marks: 5, catTag: '尖子・轉容器水深',
-            prompt: `把甲容器（長 ${L1} cm、闊 ${W1} cm）內深 ${H1} cm 的水，全部倒入一個長 ${L2} cm、闊 ${W2} cm、高 25 cm 的空長方體乙容器中，乙容器內的水深是多少 cm？`,
+            prompt: `把甲容器（長 ${L1} cm、闊 ${W1} cm）內深 ${H1} cm 的水，全部倒入一個長 ${L2} cm、闊 ${W2} cm、高 30 cm 的空長方體乙容器中，乙容器內的水深是多少 cm？`,
             ans: String(newH), unit: 'cm',
             workSteps: `水體積 = ${L1} × ${W1} × ${H1} = ${vol} cm³；新水深 = ${vol} ÷ (${L2} × ${W2}) = ${newH}`,
             explain: `水的體積不變（${vol} cm³），除以乙容器底面積 ${L2 * W2} cm² 得新水深 ${newH} cm。`
           };
         } else {
-          // 排水溢出法
-          const L = 20, W = 10, H = 15, waterH = 12;
-          const overflowMl = _pick([250, 400, 500, 650]);
+          const L = _pick([15, 20, 25]), W = _pick([10, 12, 15]), H = _pick([15, 18, 20]), waterH = H - _rand(2, 4);
+          const overflowMl = _pick([200, 250, 350, 400, 500, 650, 750]);
           const emptyVol = L * W * (H - waterH);
           const totalObjVol = emptyVol + overflowMl;
           return {
@@ -266,7 +261,7 @@
       if (diff === 'standard') {
         const mode = idx % 3;
         if (mode === 0) {
-          const L1 = _rand(2, 7), mL1 = _pick([150, 250, 350, 450, 600, 750]);
+          const L1 = _rand(1, 9), mL1 = _rand(10, 95) * 10;
           return {
             type: 'single', marks: 2, catTag: '基礎・容量體積換算',
             prompt: `單位換算：${L1} L ${mL1} mL ＝ [[0]] cm³`,
@@ -274,7 +269,7 @@
             explain: `1 L = 1000 mL = 1000 cm³，${L1} × 1000 + ${mL1} = ${L1 * 1000 + mL1} cm³。`
           };
         } else if (mode === 1) {
-          const m3Val = _pick([1.2, 1.5, 2.4, 3.5, 4.2, 0.8]);
+          const m3Val = _round2(_rand(5, 48) / 10);
           return {
             type: 'single', marks: 2, catTag: '基礎・m³ 與 L 換算',
             prompt: `單位換算：${m3Val} m³ ＝ [[0]] L`,
@@ -282,7 +277,7 @@
             explain: `1 m³ = 1000 L，${m3Val} × 1000 = ${_round2(m3Val * 1000)} L。`
           };
         } else {
-          const cm3 = _pick([250, 450, 650, 750, 850]);
+          const cm3 = _rand(15, 95) * 10;
           return {
             type: 'single', marks: 2, catTag: '基礎・cm³ 轉 L',
             prompt: `單位換算：${cm3} cm³ ＝ [[0]] L（用小數表示）`,
@@ -295,7 +290,7 @@
       // advanced
       const mode = idx % 3;
       if (mode === 0) {
-        const L1 = _rand(2, 8), mL1 = _pick([25, 45, 60, 80, 95]); // 兩位數補零陷阱
+        const L1 = _rand(2, 9), mL1 = _rand(12, 98);
         return {
           type: 'single', marks: 3, catTag: '進階・補零換算',
           prompt: `單位換算：${L1} L ${mL1} mL ＝ [[0]] cm³`,
@@ -304,7 +299,7 @@
           explain: `${L1} × 1000 + ${mL1} = ${L1 * 1000 + mL1} cm³。`
         };
       } else if (mode === 1) {
-        const tankL = _pick([20, 25, 30]), tankW = _pick([10, 15, 20]), tankH = _pick([12, 16, 18, 20]);
+        const tankL = _pick([15, 20, 25, 30, 35]), tankW = _pick([10, 12, 15, 20]), tankH = _pick([10, 12, 14, 16, 18, 20]);
         const waterL = _round2((tankL * tankW * tankH) / 1000);
         return {
           type: 'word', marks: 4, catTag: '進階・容器容量計算',
@@ -314,9 +309,9 @@
           explain: `先算容積 ${tankL * tankW * tankH} cm³，再除以 1000 轉為升：${waterL} L。`
         };
       } else {
-        const pourL = _pick([2.4, 3.6, 4.5, 5.4, 6.0]);
-        const baseL = 30, baseW = 20;
-        const depthCm = _round2((pourL * 1000) / (baseL * baseW));
+        const baseL = _pick([20, 25, 30, 40]), baseW = _pick([15, 20]);
+        const depthCm = _rand(4, 14);
+        const pourL = _round2((baseL * baseW * depthCm) / 1000);
         return {
           type: 'word', marks: 4, catTag: '進階・注水水深應用',
           prompt: `把 <strong>${pourL} L</strong> 的清水倒入一個長 ${baseL} cm、闊 ${baseW} cm、高 20 cm 的空長方體水箱中，水面的高度是多少 cm？`,
