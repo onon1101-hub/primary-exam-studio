@@ -703,6 +703,51 @@
               自由勾選以下多維度範圍，系統會自動混合抽取對應題目（成語與不供詞填充嚴格不設詞語選項框）：
             </p>
 
+            <!-- Chinese Term Exam One-Click Preset & Local Custom Presets Bar -->
+            <div id="chiExamPresetBar" class="p-2.5 rounded-xl bg-gradient-to-br from-indigo-50 to-blue-50/70 dark:from-indigo-950/40 dark:to-zinc-900/60 border border-indigo-200/90 space-y-2">
+              <button type="button" id="chiTermExamPresetBtn" onclick="window.applyTermExamPreset()" class="w-full py-2 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition text-left flex items-center justify-between gap-1.5">
+                <span id="chiTermExamPresetLabel">🎯 三上中文期考全真範圍（甲20詞＋乙30成語＋丙20拼音）</span>
+                <span class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-white/20">一鍵出卷</span>
+              </button>
+
+              <!-- Sub-part toggles for Term Exam Preset -->
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-bold text-indigo-900">
+                <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+                  <input type="checkbox" id="presetPartVocab" checked onchange="window.onChiPresetPartChange()" class="accent-indigo-600">
+                  <span id="presetPartVocabLbl">甲・20詞</span>
+                </label>
+                <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+                  <input type="checkbox" id="presetPartIdiom" checked onchange="window.onChiPresetPartChange()" class="accent-indigo-600">
+                  <span id="presetPartIdiomLbl">乙・30成語</span>
+                </label>
+                <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+                  <input type="checkbox" id="presetPartPinyin" checked onchange="window.onChiPresetPartChange()" class="accent-indigo-600">
+                  <span id="presetPartPinyinLbl">丙・20拼音</span>
+                </label>
+                <select id="presetP3PinyinType" onchange="window.onChiPresetPartChange()" class="ml-auto px-1.5 py-0.5 rounded border border-indigo-300 bg-white text-indigo-800 text-[10px] font-bold">
+                  <option value="mc">看詞選拼音(4選1)</option>
+                  <option value="fill">看詞填拼音</option>
+                  <option value="write">看拼音寫詞語</option>
+                  <option value="mix">三種題型混合</option>
+                </select>
+              </div>
+
+              <!-- Active preset banner -->
+              <div id="chiPresetActiveBanner" class="hidden flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-emerald-100/90 border border-emerald-300 text-[10px] font-bold text-emerald-900">
+                <span>✅ 目前為「期考全真預設模式」（可於下方微調剔除或貼表篩選）</span>
+                <button type="button" onclick="window.clearTermExamPreset()" class="shrink-0 px-1.5 py-0.5 rounded bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50">退出預設</button>
+              </div>
+
+              <!-- Saved Custom Presets (localStorage) -->
+              <div id="chiSavedPresetsRow" class="pt-1.5 border-t border-indigo-200/70 flex items-center gap-1.5">
+                <select id="chiSavedPresetsSelect" class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold">
+                  <option value="">📂 本機自訂預設組合（暫無）</option>
+                </select>
+                <button type="button" onclick="window.loadChiCustomPreset()" class="px-2 py-1 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-300 text-[10px] font-bold shrink-0">載入</button>
+                <button type="button" onclick="window.deleteChiCustomPreset()" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-bold shrink-0">刪除</button>
+              </div>
+            </div>
+
             <!-- Dimension 1: 識字加油站 / 課本單元 -->
             <details id="scopeGroupTextbook" class="scope-accordion" open>
               <summary class="px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700">
@@ -757,7 +802,7 @@
               </div>
             </details>
 
-            <!-- Dimension 4: Optional Textbook Lesson Supplement (e.g. P3 Chinese Lessons 1-16) -->
+            <!-- Dimension 4: Optional Textbook Lesson Supplement (e.g. P3/P6 Chinese Lessons 1-16) -->
             <details id="scopeGroupLessons" class="scope-accordion hidden">
               <summary class="px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700">
                 <span class="flex items-center gap-1.5"><span id="scopeIconLessons">📖</span><span id="scopeTitleLessons">課本課次補充</span></span>
@@ -793,28 +838,43 @@
                 <label class="flex items-start gap-2 cursor-pointer select-none">
                   <input type="checkbox" id="chiFullCoverageChk" onchange="window.onChiFullCoverageChange(this.checked)" class="mt-0.5 w-4 h-4 rounded accent-indigo-600">
                   <span class="text-[11px] font-bold text-indigo-700 leading-snug">
-                    出齊所選範圍全部詞語／成語（全範圍覆蓋模式）
-                    <span class="block font-normal text-slate-500 text-[10px]">勾選後按所選識字加油站、課本詞語及躍思成語剩餘已選數量全部出齊</span>
+                    出齊所選範圍全部詞語／成語／拼音（全範圍覆蓋模式）
+                    <span class="block font-normal text-slate-500 text-[10px]">勾選後按所選識字加油站、課本詞語、成語及拼音剩餘已選數量全部出齊</span>
                   </span>
                 </label>
 
-                <!-- Chinese Word / Idiom Fine-Tune Exclusion & Paste Filter -->
+                <!-- Chinese Word / Idiom / Pinyin Fine-Tune Exclusion & Reverse-Retention Paste Filter -->
                 <details id="chiFineTunePanel" class="rounded-xl border border-indigo-200 bg-white/80 dark:bg-zinc-900/70">
                   <summary class="px-2.5 py-2 cursor-pointer flex items-center justify-between text-[11px] font-bold text-indigo-800 select-none">
-                    <span>✂️ 已選詞語／成語微調清單（點擊剔除不考項目）</span>
-                    <span id="chiFineTuneCountBadge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-black">保留 0 / 0 詞</span>
+                    <span>✂️ 已選詞語／成語／拼音微調清單（點擊剔除）</span>
+                    <span id="chiFineTuneCountBadge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-black">保留 0 / 0 項</span>
                   </summary>
                   <div class="px-2.5 pb-2.5 pt-1.5 border-t border-indigo-100 space-y-2">
+                    <!-- Quick Select All / Clear All / Invert Controls -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <button type="button" onclick="window.selectAllChiFineTune()" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition">☑️ 全選</button>
+                      <button type="button" onclick="window.clearAllChiFineTune()" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition">⬜ 全清</button>
+                      <button type="button" onclick="window.invertChiFineTune()" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition">🔁 反選</button>
+                      <button type="button" onclick="window.generateRemainingChiWords()" class="ml-auto px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">⚡ 出齊剩餘已選</button>
+                    </div>
+
+                    <!-- Reverse-Retention Paste Filter -->
                     <div class="space-y-1.5">
-                      <label for="chiPasteFilterInput" class="block text-[10px] font-bold text-slate-600">📋 快速貼上詞表篩選（貼入學校必考詞語文字，自動比對只保留命中詞語）：</label>
-                      <textarea id="chiPasteFilterInput" rows="2" placeholder="例：翠綠、猛烈、眺望、一望無際、山明水秀…" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+                      <label for="chiPasteFilterInput" class="block text-[10px] font-bold text-slate-600">📋 考前範圍反向保留篩選（貼入學校期考範圍文字，自動取消未命中項目、僅保留命中項目）：</label>
+                      <textarea id="chiPasteFilterInput" rows="2" placeholder="貼入必考詞語、成語或拼音詞（例：清脆、逐漸、一舉兩得、富可敵國、猛烈…）" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
                       <div class="flex flex-wrap gap-1.5">
-                        <button type="button" onclick="window.applyChiPasteFilter()" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold transition">🎯 只保留命中詞語</button>
-                        <button type="button" onclick="window.resetChiExcludedWords()" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold transition">🔄 全部恢復勾選</button>
-                        <button type="button" onclick="window.generateRemainingChiWords()" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">⚡ 出齊剩餘已選詞語</button>
+                        <button type="button" onclick="window.applyChiPasteFilter()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold transition">🎯 反向保留命中項目</button>
+                        <button type="button" onclick="window.resetChiExcludedWords()" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold transition">🔄 重設全部</button>
                       </div>
                     </div>
-                    <div id="chiFineTuneChips" class="max-h-44 overflow-y-auto pr-1 space-y-2 pt-1 border-t border-slate-200/70"></div>
+
+                    <!-- Save as Local Custom Preset -->
+                    <div class="flex items-center gap-1.5 pt-1 border-t border-slate-200/70">
+                      <input type="text" id="chiCustomPresetNameInput" placeholder="輸入自訂預設名稱（如：一月期考精選）" class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-800 text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                      <button type="button" onclick="window.saveChiCustomPreset()" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold shrink-0 transition">💾 儲存預設</button>
+                    </div>
+
+                    <div id="chiFineTuneChips" class="max-h-48 overflow-y-auto pr-1 space-y-2 pt-1 border-t border-slate-200/70"></div>
                   </div>
                 </details>
               </div>
@@ -16136,9 +16196,30 @@ ${blocks}
       appState.wizardSubject = 'chi';       // 'chi' | 'eng' | 'math' | 'hum' | 'sci'
       appState.selectedTemplateId = null;   // Mode B template id (curriculum or legacy)
       appState.scopeCountMode = 'per_unit_5'; // per_unit_3 | per_unit_5 | per_unit_10 | total_10 | total_15 | total_20 | total_30
-      appState.chiFullCoverage = false;     // 中文詞語／成語全範圍出齊開關
-      appState.chiExcludedWords = new Set(); // 家長微調剔除的不考詞語／成語
+      appState.chiFullCoverage = false;     // 中文詞語／成語／拼音全範圍出齊開關
+      appState.chiExcludedWords = new Set(); // 家長微調剔除的不考項目（以 namespace:word 隔離）
+      appState.chiExamPresetActive = false;  // 是否啟用 P3/P6 期考全真範圍一鍵預設
+      appState.chiPresetParts = { vocab: true, idiom: true, pinyin: true, p3PinyinMode: 'mc' };
       appState.voiceDictLang = 'chi';       // 'chi' | 'eng'
+      const CHI_CUSTOM_PRESETS_KEY = 'exam_studio_chi_custom_presets_v1';
+
+      window.speakMandarinWord = function(text) {
+        if (!('speechSynthesis' in window)) {
+          showToast('此瀏覽器不支援語音朗讀功能。', '🔇');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(String(text || ''));
+        utter.lang = 'zh-CN';
+        utter.rate = 0.8;
+        window.speechSynthesis.speak(utter);
+        showToast('🔊 正在以普通話朗讀…', '🎙️');
+      };
+
+      function chiKey(ns, word) {
+        return `${ns}:${word}`;
+      }
+
       appState.printFontSize = (function() {
         try {
           const saved = localStorage.getItem('exam_studio_print_font_size');
@@ -16171,7 +16252,7 @@ ${blocks}
         appState.paperCount++;
         generateMockPaper();
         renderPaper();
-        showToast(appState.chiFullCoverage ? '已開啟「出齊所選範圍全部詞語／成語」模式！' : '已切換回依題量設定抽題', '✅');
+        showToast(appState.chiFullCoverage ? '已開啟「出齊所選範圍全部詞語／成語／拼音」模式！' : '已切換回依題量設定抽題', '✅');
       };
 
       function getYuesiIdioms() {
@@ -16182,27 +16263,142 @@ ${blocks}
         const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
         const sel = ensureScopeState(g, 'chi');
         const P3 = window.CURRICULUM_P3;
+        const P6 = window.CURRICULUM_P6;
         const yuesiAll = getYuesiIdioms();
         const groups = [];
 
+        // 期考全真預設模式：列出該年級期考甲／乙／丙三部分項目供微調與反向篩選
+        if (appState.chiExamPresetActive) {
+          const parts = appState.chiPresetParts || { vocab: true, idiom: true, pinyin: true };
+          if (g === 'p3' && P3 && P3.chi && P3.chi.termExamPreset) {
+            const preset = P3.chi.termExamPreset;
+            if (parts.vocab) {
+              groups.push({
+                title: '甲、三上期考不供詞填充（20詞）',
+                items: preset.vocab20.map(v => ({ key: chiKey('preset_vocab', v.word), word: v.word, label: v.word }))
+              });
+            }
+            if (parts.idiom) {
+              const extSet = new Set(['富可敵國', '岌岌可危', '門庭冷落', '應付自如', '沒精打采', '智勇雙全']);
+              groups.push({
+                title: '乙、三上期考成語單元三、四（30詞・含延伸反義詞）',
+                items: preset.idioms30.map(w => ({
+                  key: chiKey('idiom', w),
+                  word: w,
+                  label: extSet.has(w) ? `${w} (反)` : w
+                }))
+              });
+            }
+            if (parts.pinyin && Array.isArray(P3.chi.pinyinBank)) {
+              groups.push({
+                title: '丙、三上期考漢語拼音（20詞）',
+                items: P3.chi.pinyinBank.map(p => ({ key: chiKey('pinyin', p.word), word: p.word, label: p.word }))
+              });
+            }
+            return groups;
+          }
+          if (g === 'p6' && P6 && P6.chi && P6.chi.termExamPreset) {
+            const preset = P6.chi.termExamPreset;
+            if (parts.vocab) {
+              groups.push({
+                title: '一、六上期考不供詞填充（20詞）',
+                items: preset.vocab20.map(w => ({ key: chiKey('preset_vocab', w), word: w, label: w }))
+              });
+            }
+            if (parts.idiom) {
+              groups.push({
+                title: '二、六上期考成語單元三至四（30詞）',
+                items: preset.idioms30.map(w => ({ key: chiKey('idiom', w), word: w, label: w }))
+              });
+            }
+            if (parts.pinyin && Array.isArray(preset.pinyin5)) {
+              groups.push({
+                title: '三、六上期考漢語拼音譯寫句子（5句）',
+                items: preset.pinyin5.map((p, i) => ({
+                  key: chiKey('pinyin', p.id),
+                  word: p.ans,
+                  matchText: `${p.ans} ${p.pinyin}`,
+                  label: `句${i + 1}：${p.ans.slice(0, 8)}…`
+                }))
+              });
+            }
+            return groups;
+          }
+        }
+
+        // 一般自由組卷模式：嚴格隔離《識字加油站》(vocab:) 與 課本課次(lesson:)
         const unitNums = sel.textbook.map(id => Number(String(id).replace('u', ''))).filter(n => !isNaN(n) && n > 0);
         if (unitNums.length) {
           const bank = g === 'p3' ? P3_CHI_VOCAB_BANK : P6_CHI_VOCAB_BANK;
           unitNums.forEach(u => {
             const words = bank.filter(v => v.unit === u).map(v => v.word);
-            if (words.length) groups.push({ title: `識字加油站・單元${u}`, words });
+            if (words.length) {
+              groups.push({
+                title: `識字加油站・單元${u}（獨立詞庫）`,
+                items: words.map(w => ({ key: chiKey('vocab', w), word: w, label: w }))
+              });
+            }
           });
         }
         if (g === 'p3' && P3 && (sel.lessons || []).length) {
           P3.chi.textbook.filter(l => sel.lessons.includes(l.id)).forEach(l => {
-            const words = l.items.map(it => it.a);
-            if (words.length) groups.push({ title: `課本・${l.label}`, words });
+            if (l.items.length) {
+              groups.push({
+                title: `課本課次・${l.label}`,
+                items: l.items.map(it => ({ key: chiKey('lesson', it.a), word: it.a, label: it.a }))
+              });
+            }
+          });
+        }
+        if (g === 'p6' && P6 && P6.chi && Array.isArray(P6.chi.textbook) && (sel.lessons || []).length) {
+          P6.chi.textbook.filter(l => sel.lessons.includes(l.id)).forEach(l => {
+            if (l.items.length) {
+              groups.push({
+                title: `課本課次・${l.label}`,
+                items: l.items.map(it => ({ key: chiKey('lesson', it.a), word: it.a, label: it.a }))
+              });
+            }
           });
         }
         if (sel.idiom.length) {
+          if (g === 'p6' && P6 && P6.chi && Array.isArray(P6.chi.idiomsP6)) {
+            P6.chi.idiomsP6.filter(t => sel.idiom.includes(t.id)).forEach(t => {
+              if (t.items.length) {
+                groups.push({
+                  title: `六上成語・${t.label.split('（')[0]}`,
+                  items: t.items.map(it => ({ key: chiKey('idiom', it.a), word: it.a, label: it.a }))
+                });
+              }
+            });
+          }
           yuesiAll.filter(t => sel.idiom.includes(t.id)).forEach(t => {
-            const words = t.items.map(it => it.a);
-            if (words.length) groups.push({ title: `躍思成語・${t.label.split('（')[0]}`, words });
+            if (t.items.length) {
+              groups.push({
+                title: `躍思成語・${t.label.split('（')[0]}`,
+                items: t.items.map(it => ({
+                  key: chiKey('idiom', it.a),
+                  word: it.a,
+                  label: it.extType ? `${it.a} (反)` : it.a
+                }))
+              });
+            }
+          });
+        }
+        if (g === 'p3' && P3 && P3.chi && Array.isArray(P3.chi.pinyinBank) && sel.workbook.some(id => id.startsWith('pinyin_'))) {
+          groups.push({
+            title: '漢語拼音專項（20詞）',
+            items: P3.chi.pinyinBank.map(p => ({ key: chiKey('pinyin', p.word), word: p.word, label: p.word }))
+          });
+        }
+        if (g === 'p6' && P6 && P6.chi && Array.isArray(P6.chi.pinyinSentences) && sel.workbook.includes('p6_pinyin_sent')) {
+          groups.push({
+            title: '六上漢語拼音譯寫句子（5句）',
+            items: P6.chi.pinyinSentences.map((p, i) => ({
+              key: chiKey('pinyin', p.id),
+              word: p.ans,
+              matchText: `${p.ans} ${p.pinyin}`,
+              label: `句${i + 1}：${p.ans.slice(0, 8)}…`
+            }))
           });
         }
         return groups;
@@ -16215,64 +16411,89 @@ ${blocks}
         const groups = getSelectedChiWordGroups();
         let total = 0, kept = 0;
         const html = groups.map(grp => {
-          const btns = grp.words.map(w => {
+          const btns = grp.items.map(it => {
             total++;
-            const isExcl = appState.chiExcludedWords.has(w);
+            const isExcl = appState.chiExcludedWords.has(it.key);
             if (!isExcl) kept++;
-            const safeW = w.replace(/'/g, "\\'");
-            return `<button type="button" onclick="window.toggleChiWordExclude('${safeW}')" class="px-2 py-0.5 rounded-md text-[11px] font-bold border transition ${
+            const safeK = it.key.replace(/'/g, "\\'");
+            return `<button type="button" onclick="window.toggleChiWordExclude('${safeK}')" class="px-2 py-0.5 rounded-md text-[11px] font-bold border transition ${
               isExcl
                 ? 'bg-slate-100 text-slate-400 border-slate-200 line-through'
                 : 'bg-indigo-50 text-indigo-700 border-indigo-300 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300'
-            }" title="${isExcl ? '點擊恢復此詞' : '點擊剔除此詞'}">${w}</button>`;
+            }" title="${isExcl ? '點擊恢復此項' : '點擊剔除此項'}">${it.label}</button>`;
           }).join('');
           return `<div><div class="text-[10px] font-bold text-slate-500 mb-1">${grp.title}</div><div class="flex flex-wrap gap-1">${btns}</div></div>`;
         }).join('');
-        chipsBox.innerHTML = html || '<div class="text-[11px] text-slate-400">請先於上方勾選識字加油站、課本課次或躍思成語範圍。</div>';
-        if (badge) badge.textContent = `保留 ${kept} / ${total} 詞`;
+        chipsBox.innerHTML = html || '<div class="text-[11px] text-slate-400">請先於上方勾選識字加油站、課本課次、成語或拼音範圍，或點擊「一鍵期考全真範圍」。</div>';
+        if (badge) badge.textContent = `保留 ${kept} / ${total} 項`;
       };
 
-      window.toggleChiWordExclude = function(word) {
-        if (appState.chiExcludedWords.has(word)) {
-          appState.chiExcludedWords.delete(word);
+      window.toggleChiWordExclude = function(key) {
+        if (appState.chiExcludedWords.has(key)) {
+          appState.chiExcludedWords.delete(key);
         } else {
-          appState.chiExcludedWords.add(word);
+          appState.chiExcludedWords.add(key);
         }
         window.renderChiFineTunePanel();
+      };
+
+      window.selectAllChiFineTune = function() {
+        const groups = getSelectedChiWordGroups();
+        groups.forEach(g => g.items.forEach(it => appState.chiExcludedWords.delete(it.key)));
+        window.renderChiFineTunePanel();
+        showToast('已全選目前範圍內的所有項目！', '☑️');
+      };
+
+      window.clearAllChiFineTune = function() {
+        const groups = getSelectedChiWordGroups();
+        groups.forEach(g => g.items.forEach(it => appState.chiExcludedWords.add(it.key)));
+        window.renderChiFineTunePanel();
+        showToast('已全清目前範圍內的所有項目！', '⬜');
+      };
+
+      window.invertChiFineTune = function() {
+        const groups = getSelectedChiWordGroups();
+        groups.forEach(g => g.items.forEach(it => {
+          if (appState.chiExcludedWords.has(it.key)) appState.chiExcludedWords.delete(it.key);
+          else appState.chiExcludedWords.add(it.key);
+        }));
+        window.renderChiFineTunePanel();
+        showToast('已完成反選！', '🔁');
       };
 
       window.applyChiPasteFilter = function() {
         const input = document.getElementById('chiPasteFilterInput');
         const raw = (input ? input.value : '').trim();
         if (!raw) {
-          showToast('請先在輸入框貼上包含必考詞語或成語的文字！', '⚠️');
+          showToast('請先在輸入框貼上包含必考詞語、成語或拼音的文字！', '⚠️');
           return;
         }
         const groups = getSelectedChiWordGroups();
-        const allWords = Array.from(new Set(groups.flatMap(g => g.words)));
+        const allItems = groups.flatMap(g => g.items);
         let hitCount = 0;
         let exclCount = 0;
-        allWords.forEach(w => {
-          if (raw.includes(w)) {
-            appState.chiExcludedWords.delete(w);
+        allItems.forEach(it => {
+          const hit = raw.includes(it.word) || (it.matchText && raw.split(/[\s,，、；;。\n]+/).some(tok => tok.length >= 2 && it.matchText.includes(tok)));
+          if (hit) {
+            appState.chiExcludedWords.delete(it.key);
             hitCount++;
           } else {
-            appState.chiExcludedWords.add(w);
+            appState.chiExcludedWords.add(it.key);
             exclCount++;
           }
         });
         window.renderChiFineTunePanel();
         if (hitCount === 0) {
-          showToast('貼上文字未命中任何已選範圍內的詞語，請確認已勾選對應單元／法寶！', '⚠️');
+          showToast('貼上文字未命中任何已選範圍內的項目，請確認已勾選對應單元／法寶！', '⚠️');
         } else {
-          showToast(`已自動保留 ${hitCount} 個命中詞語，剔除 ${exclCount} 個不考詞語！`, '🎯');
+          showToast(`反向保留完成：僅保留 ${hitCount} 個命中項目，自動取消 ${exclCount} 個未命中項目！`, '🎯');
         }
       };
 
       window.resetChiExcludedWords = function() {
         appState.chiExcludedWords.clear();
         window.renderChiFineTunePanel();
-        showToast('已恢復全選所有詞語與成語！', '🔄');
+        showToast('已恢復全選所有詞語、成語與拼音！', '🔄');
       };
 
       window.generateRemainingChiWords = function() {
@@ -16282,7 +16503,157 @@ ${blocks}
         appState.paperCount++;
         generateMockPaper();
         renderPaper();
-        showToast('已按微調清單出齊所有剩餘已選詞語與成語！', '⚡');
+        showToast('已按微調清單出齊所有剩餘已選項目！', '⚡');
+      };
+
+      // LocalStorage Custom Presets (P3 / P6 共用)
+      function getStoredChiPresets() {
+        try {
+          const raw = localStorage.getItem(CHI_CUSTOM_PRESETS_KEY);
+          const arr = JSON.parse(raw || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+      }
+
+      function saveStoredChiPresets(arr) {
+        try { localStorage.setItem(CHI_CUSTOM_PRESETS_KEY, JSON.stringify(arr)); } catch (_) {}
+      }
+
+      window.renderChiSavedPresetsSelect = function() {
+        const selEl = document.getElementById('chiSavedPresetsSelect');
+        if (!selEl) return;
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const list = getStoredChiPresets().filter(p => p.grade === g);
+        if (!list.length) {
+          selEl.innerHTML = '<option value="">📂 本機自訂預設組合（暫無）</option>';
+          return;
+        }
+        selEl.innerHTML = `<option value="">📂 選擇本機自訂預設（${list.length}個）</option>` +
+          list.map(p => `<option value="${p.id}">⭐ ${p.name}</option>`).join('');
+      };
+
+      window.saveChiCustomPreset = function() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const nameInput = document.getElementById('chiCustomPresetNameInput');
+        const customName = (nameInput ? nameInput.value : '').trim() || `${g.toUpperCase()} 中文精選預設 (${new Date().toLocaleDateString('zh-HK')})`;
+        const sel = ensureScopeState(g, 'chi');
+        const all = getStoredChiPresets();
+        const item = {
+          id: 'cp_' + Date.now(),
+          grade: g,
+          name: customName,
+          presetActive: Boolean(appState.chiExamPresetActive),
+          presetParts: { ...appState.chiPresetParts },
+          scope: {
+            textbook: [...(sel.textbook || [])],
+            workbook: [...(sel.workbook || [])],
+            idiom: [...(sel.idiom || [])],
+            lessons: [...(sel.lessons || [])]
+          },
+          excluded: Array.from(appState.chiExcludedWords || []),
+          fullCoverage: Boolean(appState.chiFullCoverage)
+        };
+        all.unshift(item);
+        saveStoredChiPresets(all.slice(0, 30));
+        if (nameInput) nameInput.value = '';
+        window.renderChiSavedPresetsSelect();
+        const selEl = document.getElementById('chiSavedPresetsSelect');
+        if (selEl) selEl.value = item.id;
+        showToast(`已將「${customName}」儲存至本機自訂預設組合！`, '💾');
+      };
+
+      window.loadChiCustomPreset = function() {
+        const selEl = document.getElementById('chiSavedPresetsSelect');
+        const pid = selEl ? selEl.value : '';
+        if (!pid) { showToast('請先選擇一個已儲存的自訂預設組合！', '⚠️'); return; }
+        const found = getStoredChiPresets().find(p => p.id === pid);
+        if (!found) { showToast('找不到該預設組合。', '⚠️'); return; }
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        scopeSelections[getScopeStateKey(g, 'chi')] = {
+          textbook: [...(found.scope?.textbook || [])],
+          workbook: [...(found.scope?.workbook || [])],
+          idiom: [...(found.scope?.idiom || [])],
+          lessons: [...(found.scope?.lessons || [])]
+        };
+        appState.chiExamPresetActive = Boolean(found.presetActive);
+        if (found.presetParts) appState.chiPresetParts = { ...found.presetParts };
+        appState.chiExcludedWords = new Set(found.excluded || []);
+        appState.chiFullCoverage = Boolean(found.fullCoverage);
+        window.renderScopeSelectors();
+        appState.paperCount++;
+        generateMockPaper();
+        renderPaper();
+        showToast(`已載入自訂預設【${found.name}】並重新組卷！`, '📂');
+      };
+
+      window.deleteChiCustomPreset = function() {
+        const selEl = document.getElementById('chiSavedPresetsSelect');
+        const pid = selEl ? selEl.value : '';
+        if (!pid) { showToast('請先選擇要刪除的自訂預設！', '⚠️'); return; }
+        const next = getStoredChiPresets().filter(p => p.id !== pid);
+        saveStoredChiPresets(next);
+        window.renderChiSavedPresetsSelect();
+        showToast('已刪除該自訂預設組合！', '🗑️');
+      };
+
+      // Term Exam One-Click Preset Controls (P3 / P6)
+      window.onChiPresetPartChange = function() {
+        const v = document.getElementById('presetPartVocab');
+        const i = document.getElementById('presetPartIdiom');
+        const p = document.getElementById('presetPartPinyin');
+        const t = document.getElementById('presetP3PinyinType');
+        appState.chiPresetParts = {
+          vocab: v ? v.checked : true,
+          idiom: i ? i.checked : true,
+          pinyin: p ? p.checked : true,
+          p3PinyinMode: t ? t.value : 'mc'
+        };
+        if (appState.chiExamPresetActive) {
+          window.renderChiFineTunePanel();
+          appState.paperCount++;
+          generateMockPaper();
+          renderPaper();
+        }
+      };
+
+      window.applyTermExamPreset = function() {
+        const v = document.getElementById('presetPartVocab');
+        const i = document.getElementById('presetPartIdiom');
+        const p = document.getElementById('presetPartPinyin');
+        const t = document.getElementById('presetP3PinyinType');
+        appState.chiPresetParts = {
+          vocab: v ? v.checked : true,
+          idiom: i ? i.checked : true,
+          pinyin: p ? p.checked : true,
+          p3PinyinMode: t ? t.value : 'mc'
+        };
+        if (!appState.chiPresetParts.vocab && !appState.chiPresetParts.idiom && !appState.chiPresetParts.pinyin) {
+          appState.chiPresetParts.vocab = true;
+          if (v) v.checked = true;
+        }
+        appState.examGenMode = 'scope';
+        appState.wizardSubject = 'chi';
+        appState.chiExamPresetActive = true;
+        appState.chiFullCoverage = true;
+        appState.chiExcludedWords.clear();
+        window.syncWizardUI();
+        window.renderScopeSelectors();
+        appState.paperCount++;
+        generateMockPaper();
+        renderPaper();
+        const isP3 = appState.wizardGrade === 'p3';
+        showToast(isP3
+          ? '已一鍵載入【三上中文期考全真範圍（甲20詞＋乙30成語＋丙20拼音）】！'
+          : '已一鍵載入【六上中文期考全真範圍（20詞＋30成語＋5句拼音）】！', '🎯');
+      };
+
+      window.clearTermExamPreset = function() {
+        appState.chiExamPresetActive = false;
+        window.renderScopeSelectors();
+        appState.paperCount++;
+        generateMockPaper();
+        renderPaper();
+        showToast('已退出期考全真預設，返回自由勾選組卷模式！', '🔄');
       };
 
       function filterByDifficulty(items, diff, count) {
@@ -16304,7 +16675,10 @@ ${blocks}
             return {
               dims: P3.chi.dimensions,
               textbook: P3.chi.vocabUnits.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked })),
-              workbook: P3.chi.workbook.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked })),
+              workbook: [
+                ...P3.chi.workbook.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked })),
+                ...(P3.chi.pinyinModes || []).map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked }))
+              ],
               idiom: yuesi.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked })),
               lessons: P3.chi.textbook.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked }))
             };
@@ -16358,7 +16732,8 @@ ${blocks}
           };
         }
         if (s === 'chi') {
-          const p6ChiUnits = (P6 && P6.chi && P6.chi.vocabUnits) || [
+          const p6Chi = P6 && P6.chi;
+          const p6ChiUnits = (p6Chi && p6Chi.vocabUnits) || [
             { id: 'u1', label: '單元一（10詞・第1、3課）', defaultChecked: true },
             { id: 'u2', label: '單元二（10詞・第5、6課）', defaultChecked: true },
             { id: 'u3', label: '單元三（10詞・第7、8課）', defaultChecked: true },
@@ -16366,21 +16741,36 @@ ${blocks}
             { id: 'u5', label: '單元五（10詞・第9、10課）', defaultChecked: false },
             { id: 'p6_sentences', label: '✨ 附：背默金句填充', defaultChecked: true }
           ];
+          const p6Wb = (p6Chi && Array.isArray(p6Chi.workbook))
+            ? [
+                ...p6Chi.workbook.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked })),
+                { id: 'p6_pinyin_sent', label: '🗣️ 漢語拼音譯寫句子（5句・附普通話朗讀）', defaultChecked: false },
+                { id: 'p6_challenges', label: '高階近義與語境辨析', defaultChecked: false }
+              ]
+            : [
+                { id: 'sentence_order', label: '排句成段', defaultChecked: true },
+                { id: 'rhetoric', label: '修辭手法辨析', defaultChecked: true },
+                { id: 'expository', label: '說明方法與標點', defaultChecked: false },
+                { id: 'p6_challenges', label: '高階近義與語境辨析', defaultChecked: true }
+              ];
+          const p6Idioms = [
+            ...((p6Chi && Array.isArray(p6Chi.idiomsP6)) ? p6Chi.idiomsP6.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked })) : []),
+            ...yuesi.map(x => ({ id: x.id, label: x.label, defaultChecked: false }))
+          ];
+          const p6Lessons = (p6Chi && Array.isArray(p6Chi.textbook))
+            ? p6Chi.textbook.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked }))
+            : [];
           return {
-            dims: [
+            dims: (p6Chi && p6Chi.dimensions) || [
               { key: 'textbook', title: '識字加油站（單元1–5・共50詞＋背默金句・不供詞）', icon: '🏮' },
-              { key: 'workbook', title: '語文知識與高階辨析', icon: '📝' },
-              { key: 'idiom', title: '躍思《100個小學生必學成語》（8大法寶・不供詞）', icon: '✨' }
+              { key: 'workbook', title: '六上語文知識與漢語拼音譯寫', icon: '📝' },
+              { key: 'idiom', title: '成語庫（六上單元3–4必考30詞＋躍思8法寶・不供詞）', icon: '✨' },
+              { key: 'lessons', title: '課本課次母庫（六上第1–16課・單課自由跳選）', icon: '📖' }
             ],
             textbook: p6ChiUnits,
-            workbook: [
-              { id: 'sentence_order', label: '排句成段', defaultChecked: true },
-              { id: 'rhetoric', label: '修辭手法辨析', defaultChecked: true },
-              { id: 'expository', label: '說明方法與標點', defaultChecked: false },
-              { id: 'p6_challenges', label: '高階近義與語境辨析', defaultChecked: true }
-            ],
-            idiom: yuesi.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked })),
-            lessons: []
+            workbook: p6Wb,
+            idiom: p6Idioms,
+            lessons: p6Lessons
           };
         }
         if (s === 'eng') {
@@ -16456,6 +16846,30 @@ ${blocks}
         const schema = getScopeSchema(g, s);
         const sel = ensureScopeState(g, s);
 
+        // Sync Chinese Term Exam One-Click Preset Bar
+        const presetBar = document.getElementById('chiExamPresetBar');
+        if (presetBar) {
+          presetBar.classList.toggle('hidden', s !== 'chi');
+          if (s === 'chi') {
+            const isP3 = g === 'p3';
+            const lbl = document.getElementById('chiTermExamPresetLabel');
+            if (lbl) lbl.textContent = isP3
+              ? '🎯 三上中文期考全真範圍（甲20詞＋乙30成語＋丙20拼音）'
+              : '🎯 六上中文期考全真範圍（20詞＋30成語＋5句拼音）';
+            const vLbl = document.getElementById('presetPartVocabLbl');
+            const iLbl = document.getElementById('presetPartIdiomLbl');
+            const pLbl = document.getElementById('presetPartPinyinLbl');
+            const p3Sel = document.getElementById('presetP3PinyinType');
+            if (vLbl) vLbl.textContent = isP3 ? '甲・20詞' : '一・20詞';
+            if (iLbl) iLbl.textContent = isP3 ? '乙・30成語' : '二・30成語';
+            if (pLbl) pLbl.textContent = isP3 ? '丙・20拼音' : '三・5句拼音';
+            if (p3Sel) p3Sel.classList.toggle('hidden', !isP3);
+            const activeBanner = document.getElementById('chiPresetActiveBanner');
+            if (activeBanner) activeBanner.classList.toggle('hidden', !appState.chiExamPresetActive);
+            window.renderChiSavedPresetsSelect();
+          }
+        }
+
         const groups = [
           { key: 'textbook', wrapId: 'scopeGroupTextbook', iconId: 'scopeIconTextbook', titleId: 'scopeTitleTextbook', listId: 'scopeTextbookList', countId: 'scopeTextbookCount' },
           { key: 'workbook', wrapId: 'scopeGroupWorkbook', iconId: 'scopeIconWorkbook', titleId: 'scopeTitleWorkbook', listId: 'scopeWorkbookList', countId: 'scopeWorkbookCount' },
@@ -16506,6 +16920,7 @@ ${blocks}
       window.toggleScopeChip = function(groupKey, itemId, isChecked) {
         const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
         const s = ['chi', 'eng', 'math', 'hum', 'sci'].includes(appState.wizardSubject) ? appState.wizardSubject : 'chi';
+        if (s === 'chi') appState.chiExamPresetActive = false;
         const sel = ensureScopeState(g, s);
         const arr = sel[groupKey] || [];
         if (isChecked) {
@@ -16519,6 +16934,7 @@ ${blocks}
       window.toggleScopeGroupAll = function(groupKey, selectAll) {
         const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
         const s = ['chi', 'eng', 'math', 'hum', 'sci'].includes(appState.wizardSubject) ? appState.wizardSubject : 'chi';
+        if (s === 'chi') appState.chiExamPresetActive = false;
         const schema = getScopeSchema(g, s);
         const sel = ensureScopeState(g, s);
         sel[groupKey] = selectAll ? (schema[groupKey] || []).map(x => x.id) : [];
@@ -16646,6 +17062,262 @@ ${blocks}
       };
 
       // =======================================================================
+      // PINYIN QUESTION BUILDERS (防洩漏紅線：看詞選／填拼音題面絕不顯示標準拼音)
+      // =======================================================================
+      function buildP3PinyinQuestion(item, mode, qNo, partIdx) {
+        const letters = ['A', 'B', 'C', 'D'];
+        if (mode === 'pinyin_mc') {
+          const opts = {};
+          (item.mc || []).slice(0, 4).forEach((optText, i) => { opts[letters[i]] = optText; });
+          const ansLetter = letters[item.ansIdx] || 'A';
+          return {
+            no: qNo,
+            part: partIdx,
+            marks: 2,
+            type: 'mc',
+            catTag: '看詞選拼音',
+            prompt: `選出詞語「<strong>${item.word}</strong>」的正確漢語拼音：`,
+            options: opts,
+            ans: ansLetter,
+            explain: `「${item.word}」的正確拼音為 <strong>${item.pinyin}</strong>（答案：${ansLetter}）。${item.tip || ''}`
+          };
+        }
+        if (mode === 'pinyin_fill') {
+          return {
+            no: qNo,
+            part: partIdx,
+            marks: 2,
+            type: 'single',
+            clozeHandwrite: true,
+            catTag: '看詞填拼音',
+            prompt: `寫出詞語「<strong>${item.word}</strong>」的漢語拼音（兼容聲調符號或數字標調，例：<code>mā ma</code> 或 <code>ma1 ma</code>）：[[0]]`,
+            ans: item.pinyin,
+            acceptAlts: [item.pinyin.replace(/\s+/g, ''), ...(item.numAlts || [])],
+            explain: `「${item.word}」的標準拼音為 <strong>${item.pinyin}</strong>（數字標調：${(item.numAlts && item.numAlts[0]) || item.pinyin}）。${item.tip || ''}`
+          };
+        }
+        // pinyin_write: 看拼音寫詞語（附普通話朗讀）
+        const safeWord = String(item.word || '').replace(/'/g, "\\'");
+        const ttsBtn = `<button type="button" onclick="window.speakMandarinWord('${safeWord}')" class="no-print inline-flex items-center gap-1 mr-2 px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold align-middle">🔊 朗讀</button>`;
+        return {
+          no: qNo,
+          part: partIdx,
+          marks: 2,
+          type: 'single',
+          clozeHandwrite: true,
+          catTag: '看拼音寫詞語',
+          prompt: `${ttsBtn}看拼音寫出正確詞語：<span class="font-mono font-bold text-indigo-700 text-base tracking-wide">${item.pinyin}</span> → [[0]]`,
+          ans: item.word,
+          explain: `${item.pinyin} → <strong>${item.word}</strong>（${item.tip || ''}）`
+        };
+      }
+
+      function buildP6PinyinSentenceQuestion(item, qNo, partIdx) {
+        const safeAns = String(item.ans || '').replace(/'/g, "\\'");
+        const ttsBtn = `<button type="button" onclick="window.speakMandarinWord('${safeAns}')" class="no-print inline-flex items-center gap-1 mr-2 px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold align-middle">🔊 普通話朗讀</button>`;
+        return {
+          no: qNo,
+          part: partIdx,
+          marks: 4,
+          type: 'single',
+          wideInput: true,
+          clozeHandwrite: true,
+          catTag: '拼音譯寫句子',
+          prompt: `${ttsBtn}請把以下漢語拼音譯寫成完整的繁體中文句子：<div class="mt-1.5 mb-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 font-mono text-sm sm:text-base text-indigo-800 tracking-wide">${item.pinyin}</div>譯寫句子：`,
+          ans: item.ans,
+          acceptAlts: item.acceptAlts || [],
+          explain: `標準譯寫：<strong>${item.ans}</strong><br/>逐詞對照：${item.exp || ''}`
+        };
+      }
+
+      function generateTermExamPresetPaper(g) {
+        const P3 = window.CURRICULUM_P3;
+        const P6 = window.CURRICULUM_P6;
+        const yuesiAll = getYuesiIdioms();
+        const exclSet = appState.chiExcludedWords || new Set();
+        const parts = appState.chiPresetParts || { vocab: true, idiom: true, pinyin: true, p3PinyinMode: 'mc' };
+        const questions = [];
+        const customSectionMeta = {};
+        let partIdx = 0;
+
+        if (g === 'p3' && P3 && P3.chi && P3.chi.termExamPreset) {
+          const preset = P3.chi.termExamPreset;
+
+          // 甲、不供詞填充（20詞）
+          if (parts.vocab) {
+            const vocabList = preset.vocab20.filter(v => !exclSet.has(chiKey('preset_vocab', v.word)));
+            if (vocabList.length) {
+              partIdx++;
+              customSectionMeta[partIdx] = {
+                title: `（甲）不供詞填充：三上期考必考詞語（共 ${vocabList.length} 詞・不設詞語選項框）（${vocabList.length * 2}% @2%）`,
+                gridCols: 'grid-cols-1 gap-y-3'
+              };
+              vocabList.forEach((v, idx) => {
+                questions.push({
+                  no: `甲-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
+                  catKey: 'vocab_cloze', sectionHeaderHtml: null,
+                  prompt: window.pickClozeSentence ? window.pickClozeSentence(v.word, v.q, '[[0]]') : v.q,
+                  ans: [v.word],
+                  explain: `出處：單元${v.unit}・${v.lesson}｜正確詞語：<strong>${v.word}</strong>（${v.exp}）`
+                });
+              });
+            }
+          }
+
+          // 乙、成語單元三、四（30個，含6個延伸反義詞）
+          if (parts.idiom) {
+            const idiomMap = new Map();
+            yuesiAll.forEach(grp => (grp.items || []).forEach(it => {
+              if (!idiomMap.has(it.a)) idiomMap.set(it.a, { ...it, themeLabel: grp.label });
+            }));
+            const idiomList = preset.idioms30
+              .filter(w => !exclSet.has(chiKey('idiom', w)) && idiomMap.has(w))
+              .map(w => idiomMap.get(w));
+            if (idiomList.length) {
+              partIdx++;
+              customSectionMeta[partIdx] = {
+                title: `（乙）成語填充：單元三、四（共 ${idiomList.length} 詞・含延伸反義詞・不設選項框）（${idiomList.length * 2}% @2%）`,
+                gridCols: 'grid-cols-1 gap-y-3'
+              };
+              idiomList.forEach((it, idx) => {
+                questions.push({
+                  no: `乙-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
+                  catKey: 'idiom_cloze', sectionHeaderHtml: null,
+                  catTag: it.extType ? '延伸反義詞' : null,
+                  prompt: window.pickClozeSentence ? window.pickClozeSentence(it.a, it.q, '[[0]]') : it.q,
+                  ans: [it.a],
+                  explain: `章節：${it.themeLabel}${it.extType ? '【' + it.extType + '】' : ''}｜${it.exp}`
+                });
+              });
+            }
+          }
+
+          // 丙、漢語拼音（20詞）
+          if (parts.pinyin && Array.isArray(P3.chi.pinyinBank)) {
+            const pyList = P3.chi.pinyinBank.filter(p => !exclSet.has(chiKey('pinyin', p.word)));
+            if (pyList.length) {
+              partIdx++;
+              const pyMode = parts.p3PinyinMode || 'mc';
+              const modeLabelMap = {
+                mc: '看詞選拼音（4選1）',
+                fill: '看詞填拼音（兼容數字標調）',
+                write: '看拼音寫詞語（附普通話朗讀）',
+                mix: '混合三種拼音題型'
+              };
+              customSectionMeta[partIdx] = {
+                title: `（丙）漢語拼音專項：${modeLabelMap[pyMode] || '看詞選拼音'}（共 ${pyList.length} 詞）（${pyList.length * 2}% @2%）`,
+                gridCols: 'grid-cols-1 gap-y-3'
+              };
+              const mixModes = ['pinyin_mc', 'pinyin_fill', 'pinyin_write'];
+              pyList.forEach((item, idx) => {
+                const effMode = pyMode === 'mix' ? mixModes[idx % 3] : `pinyin_${pyMode}`;
+                questions.push(buildP3PinyinQuestion(item, effMode, `丙-${idx + 1}`, partIdx));
+              });
+            }
+          }
+
+          const totalMarks = questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0) || 100;
+          appState.currentPaper = {
+            grade: 'chi_p3',
+            customTitle: '小學三年級中文科・上學期期考全真範圍模擬卷',
+            customSubtitle: `三上中文期考全真範圍（共 ${questions.length} 題・滿分 ${totalMarks} 分・嚴格不供詞・拼音防洩漏）`,
+            maxMarks: totalMarks,
+            durationMinutes: Math.max(30, Math.min(60, Math.round(questions.length * 0.8))),
+            seedId: `#P3CHI-EXAM-${String(appState.paperCount).padStart(2, '0')}`,
+            customSectionMeta,
+            questions
+          };
+          return;
+        }
+
+        if (g === 'p6' && P6 && P6.chi && P6.chi.termExamPreset) {
+          const preset = P6.chi.termExamPreset;
+
+          // 一、不供詞填充（20詞）
+          if (parts.vocab) {
+            const lessonMap = new Map();
+            (P6.chi.textbook || []).forEach(l => (l.items || []).forEach(it => {
+              if (!lessonMap.has(it.a)) lessonMap.set(it.a, { ...it, lessonLabel: l.label });
+            }));
+            const vocabList = preset.vocab20
+              .filter(w => !exclSet.has(chiKey('preset_vocab', w)) && lessonMap.has(w))
+              .map(w => lessonMap.get(w));
+            if (vocabList.length) {
+              partIdx++;
+              customSectionMeta[partIdx] = {
+                title: `（一）不供詞填充：六上期考必考詞語（一冊第8課、二冊第9,10,13,14課・共 ${vocabList.length} 詞）（${vocabList.length * 2}% @2%）`,
+                gridCols: 'grid-cols-1 gap-y-3'
+              };
+              vocabList.forEach((v, idx) => {
+                questions.push({
+                  no: `一-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
+                  catKey: 'vocab_cloze', sectionHeaderHtml: null,
+                  prompt: window.pickClozeSentence ? window.pickClozeSentence(v.a, v.q, '[[0]]') : v.q,
+                  ans: [v.a],
+                  explain: `出處：${v.lessonLabel}｜正確詞語：<strong>${v.a}</strong>（${v.exp}）`
+                });
+              });
+            }
+          }
+
+          // 二、成語（單元三至四，共 30 個）
+          if (parts.idiom) {
+            const idiomMap = new Map();
+            (P6.chi.idiomsP6 || []).forEach(grp => (grp.items || []).forEach(it => {
+              if (!idiomMap.has(it.a)) idiomMap.set(it.a, { ...it, themeLabel: grp.label });
+            }));
+            const idiomList = preset.idioms30
+              .filter(w => !exclSet.has(chiKey('idiom', w)) && idiomMap.has(w))
+              .map(w => idiomMap.get(w));
+            if (idiomList.length) {
+              partIdx++;
+              customSectionMeta[partIdx] = {
+                title: `（二）成語填充：單元三至四（共 ${idiomList.length} 詞・不設詞語選項框）（${idiomList.length * 2}% @2%）`,
+                gridCols: 'grid-cols-1 gap-y-3'
+              };
+              idiomList.forEach((it, idx) => {
+                questions.push({
+                  no: `二-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
+                  catKey: 'idiom_cloze', sectionHeaderHtml: null,
+                  prompt: window.pickClozeSentence ? window.pickClozeSentence(it.a, it.q, '[[0]]') : it.q,
+                  ans: [it.a],
+                  explain: `章節：${it.themeLabel}｜${it.exp}`
+                });
+              });
+            }
+          }
+
+          // 三、漢語拼音譯寫句子（5題）
+          if (parts.pinyin && Array.isArray(preset.pinyin5)) {
+            const pyList = preset.pinyin5.filter(p => !exclSet.has(chiKey('pinyin', p.id)));
+            if (pyList.length) {
+              partIdx++;
+              customSectionMeta[partIdx] = {
+                title: `（三）漢語拼音譯寫句子（共 ${pyList.length} 題・支援普通話語音朗讀）（${pyList.length * 4}% @4%）`,
+                gridCols: 'grid-cols-1 gap-y-4'
+              };
+              pyList.forEach((item, idx) => {
+                questions.push(buildP6PinyinSentenceQuestion(item, `三-${idx + 1}`, partIdx));
+              });
+            }
+          }
+
+          const totalMarks = questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0) || 120;
+          appState.currentPaper = {
+            grade: 'chi_p6',
+            customTitle: '小學六年級中文科・上學期期考全真範圍模擬卷',
+            customSubtitle: `六上中文期考全真範圍（共 ${questions.length} 題・滿分 ${totalMarks} 分・嚴格不供詞・附普通話朗讀）`,
+            maxMarks: totalMarks,
+            durationMinutes: Math.max(35, Math.min(60, Math.round(questions.length * 0.9))),
+            seedId: `#P6CHI-EXAM-${String(appState.paperCount).padStart(2, '0')}`,
+            customSectionMeta,
+            questions
+          };
+          return;
+        }
+      }
+
+      // =======================================================================
       // MODE A: MULTI-DIMENSIONAL CROSS-SCOPE PAPER GENERATOR
       // =======================================================================
       window.generateScopedPaper = function() {
@@ -16659,6 +17331,11 @@ ${blocks}
         const exclSet = appState.chiExcludedWords || new Set();
         const cnNums = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
 
+        if (s === 'chi' && appState.chiExamPresetActive) {
+          generateTermExamPresetPaper(g);
+          return;
+        }
+
         if ((sel.textbook.length + sel.workbook.length + sel.idiom.length + (sel.lessons || []).length) === 0 && schema.textbook[0]) {
           sel.textbook = [schema.textbook[0].id];
           window.renderScopeSelectors();
@@ -16668,16 +17345,16 @@ ${blocks}
         const P6 = window.CURRICULUM_P6;
         const yuesiAll = getYuesiIdioms();
 
-        // ----- P3 中文科（識字加油站 58 詞 + 躍思 100 成語 8 法寶 + 三上第 1–16 課補充 + 微調剔除） -----
+        // ----- P3 中文科（識字加油站 58 詞 + 躍思成語 8 法寶含延伸反義詞 + 三上第 1–16 課 + 漢語拼音專項） -----
         if (g === 'p3' && s === 'chi' && P3) {
           const questions = [];
           const customSectionMeta = {};
           let partIdx = 0;
 
-          // 1. 識字加油站（單元 1–5，自動過濾家長剔除詞語）
+          // 1. 識字加油站（單元 1–5，與課本課次嚴格隔離）
           const unitNums = sel.textbook.map(id => Number(String(id).replace('u', ''))).filter(n => !isNaN(n) && n > 0);
           if (unitNums.length) {
-            const filteredVocab = P3_CHI_VOCAB_BANK.filter(v => unitNums.includes(v.unit) && !exclSet.has(v.word));
+            const filteredVocab = P3_CHI_VOCAB_BANK.filter(v => unitNums.includes(v.unit) && !exclSet.has(chiKey('vocab', v.word)));
             const targetN = fullChi
               ? filteredVocab.length
               : (cntCfg.kind === 'per_unit' ? Math.min(filteredVocab.length, unitNums.length * cntCfg.value) : Math.min(filteredVocab.length, Math.max(4, Math.round(cntCfg.value * 0.45))));
@@ -16701,12 +17378,12 @@ ${blocks}
             }
           }
 
-          // 2. 課本課次補充（三上第 1–16 課單課自由跳選，自動過濾剔除詞語）
+          // 2. 課本課次補充（三上第 1–16 課單課自由跳選，與識字加油站嚴格隔離）
           const chosenLessons = P3.chi.textbook.filter(l => (sel.lessons || []).includes(l.id));
           if (chosenLessons.length) {
             const lessonItems = [];
             chosenLessons.forEach(l => l.items.forEach(it => {
-              if (!exclSet.has(it.a)) lessonItems.push({ ...it, lessonLabel: l.label });
+              if (!exclSet.has(chiKey('lesson', it.a))) lessonItems.push({ ...it, lessonLabel: l.label });
             }));
             const targetN = fullChi
               ? lessonItems.length
@@ -16731,12 +17408,12 @@ ${blocks}
             }
           }
 
-          // 3. 躍思《100個小學生必學成語》（8大法寶，嚴格無選項詞庫，自動過濾剔除成語）
+          // 3. 躍思《100個小學生必學成語》（8大法寶＋延伸反義詞，嚴格無選項詞庫）
           const chosenIdioms = yuesiAll.filter(t => sel.idiom.includes(t.id));
           if (chosenIdioms.length) {
             const idiomItems = [];
             chosenIdioms.forEach(t => t.items.forEach(it => {
-              if (!exclSet.has(it.a)) idiomItems.push({ ...it, themeLabel: t.label });
+              if (!exclSet.has(chiKey('idiom', it.a))) idiomItems.push({ ...it, themeLabel: t.label });
             }));
             const targetN = fullChi
               ? idiomItems.length
@@ -16753,15 +17430,43 @@ ${blocks}
                 questions.push({
                   no: `${cn}-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
                   catKey: 'idiom_cloze', sectionHeaderHtml: null,
+                  catTag: it.extType ? '延伸反義詞' : null,
                   prompt: window.pickClozeSentence ? window.pickClozeSentence(it.a, it.q, '[[0]]') : it.q,
                   ans: [it.a],
-                  explain: `章節：${it.themeLabel}｜${it.exp}`
+                  explain: `章節：${it.themeLabel}${it.extType ? '【' + it.extType + '】' : ''}｜${it.exp}`
                 });
               });
             }
           }
 
-          // 4. 作業語文知識與難度分層題
+          // 4. 漢語拼音專項（看詞選拼音 / 看詞填拼音 / 看拼音寫詞語）
+          const selectedPinyinModes = ['pinyin_mc', 'pinyin_fill', 'pinyin_write'].filter(m => sel.workbook.includes(m));
+          if (selectedPinyinModes.length && Array.isArray(P3.chi.pinyinBank)) {
+            const filteredPy = P3.chi.pinyinBank.filter(p => !exclSet.has(chiKey('pinyin', p.word)));
+            selectedPinyinModes.forEach(pm => {
+              const targetN = fullChi
+                ? filteredPy.length
+                : (cntCfg.kind === 'per_unit' ? Math.min(filteredPy.length, cntCfg.value) : Math.min(filteredPy.length, Math.max(4, Math.round(cntCfg.value * 0.35))));
+              const picked = fullChi ? shuffle(filteredPy) : shuffle(filteredPy).slice(0, targetN);
+              if (!picked.length) return;
+              partIdx++;
+              const cn = cnNums[partIdx - 1] || String(partIdx);
+              const pmTitles = {
+                pinyin_mc: '漢語拼音專項：看詞選拼音（4選1・防洩漏）',
+                pinyin_fill: '漢語拼音專項：看詞填拼音（兼容聲調與數字標調）',
+                pinyin_write: '漢語拼音專項：看拼音寫詞語（附普通話朗讀）'
+              };
+              customSectionMeta[partIdx] = {
+                title: `（${cn}）${pmTitles[pm]}（共 ${picked.length} 題）（${picked.length * 2}% @2%）`,
+                gridCols: 'grid-cols-1 gap-y-3'
+              };
+              picked.forEach((item, idx) => {
+                questions.push(buildP3PinyinQuestion(item, pm, `${cn}-${idx + 1}`, partIdx));
+              });
+            });
+          }
+
+          // 5. 作業語文知識與難度分層題
           const chosenWb = P3.chi.workbook.filter(w => sel.workbook.includes(w.id));
           const wbPerCat = cntCfg.kind === 'per_unit' ? cntCfg.value : 2;
           chosenWb.forEach(wb => {
@@ -16783,7 +17488,7 @@ ${blocks}
           appState.currentPaper = {
             grade: 'chi_p3',
             customTitle: '小學三年級中文科・教學範圍模擬評估卷',
-            customSubtitle: `三年級中文科（識字加油站 ${unitNums.length} 單元・躍思成語 ${chosenIdioms.length} 法寶・課本補充 ${chosenLessons.length} 課・共 ${questions.length} 題${fullChi ? '・全範圍出齊' : ''}）`,
+            customSubtitle: `三年級中文科（識字加油站 ${unitNums.length} 單元・躍思成語 ${chosenIdioms.length} 法寶・課本補充 ${chosenLessons.length} 課${selectedPinyinModes.length ? '・漢語拼音專項' : ''}・共 ${questions.length} 題${fullChi ? '・全範圍出齊' : ''}）`,
             maxMarks: totalMarks,
             durationMinutes: Math.max(30, Math.min(60, Math.round(questions.length * 1.5))),
             seedId: `#P3CHI-${diff.slice(0, 3).toUpperCase()}-${String(appState.paperCount).padStart(2, '0')}`,
@@ -17035,16 +17740,18 @@ ${blocks}
           return;
         }
 
-        // ----- P6 中文科（識字加油站 50 詞＋背默金句 + 躍思 100 成語 8 法寶 + 微調剔除） -----
+        // ----- P6 中文科（識字加油站 50 詞＋課本第1–16課＋六上成語單元3–4＋躍思成語＋5大語文知識＋5句拼音譯寫） -----
         if (g === 'p6' && s === 'chi') {
           const questions = [];
           const customSectionMeta = {};
           let partIdx = 0;
+          const p6Chi = P6 && P6.chi;
 
+          // 1. 識字加油站（與課本課次嚴格隔離）
           const unitNums = sel.textbook.map(id => Number(String(id).replace('u', ''))).filter(n => !isNaN(n) && n > 0);
           const includeSentences = sel.textbook.includes('p6_sentences');
           if (unitNums.length > 0) {
-            const filtered = P6_CHI_VOCAB_BANK.filter(v => unitNums.includes(v.unit) && !exclSet.has(v.word));
+            const filtered = P6_CHI_VOCAB_BANK.filter(v => unitNums.includes(v.unit) && !exclSet.has(chiKey('vocab', v.word)));
             const targetN = fullChi
               ? filtered.length
               : (cntCfg.kind === 'per_unit' ? Math.min(filtered.length, unitNums.length * cntCfg.value) : Math.min(filtered.length, Math.max(5, Math.round(cntCfg.value * 0.45))));
@@ -17078,12 +17785,46 @@ ${blocks}
             }
           }
 
-          // 躍思《100個小學生必學成語》（8大法寶，嚴格無選項詞庫，自動過濾剔除成語）
-          const chosenIdioms = yuesiAll.filter(t => sel.idiom.includes(t.id));
+          // 2. 六上課本課次母庫（第 1–16 課單課自由跳選，與識字加油站嚴格隔離）
+          const chosenLessons = (p6Chi && Array.isArray(p6Chi.textbook))
+            ? p6Chi.textbook.filter(l => (sel.lessons || []).includes(l.id))
+            : [];
+          if (chosenLessons.length) {
+            const lessonItems = [];
+            chosenLessons.forEach(l => l.items.forEach(it => {
+              if (!exclSet.has(chiKey('lesson', it.a))) lessonItems.push({ ...it, lessonLabel: l.label });
+            }));
+            const targetN = fullChi
+              ? lessonItems.length
+              : (cntCfg.kind === 'per_unit' ? Math.min(lessonItems.length, chosenLessons.length * cntCfg.value) : Math.min(lessonItems.length, Math.max(4, Math.round(cntCfg.value * 0.35))));
+            const picked = fullChi ? shuffle(lessonItems) : shuffle(lessonItems).slice(0, targetN);
+            if (picked.length) {
+              partIdx++;
+              const cn = cnNums[partIdx - 1] || String(partIdx);
+              customSectionMeta[partIdx] = {
+                title: `（${cn}）不供詞填充：六上課本課次詞語（共 ${picked.length} 題）（${picked.length * 2}% @2%）`,
+                gridCols: 'grid-cols-1 gap-y-3'
+              };
+              picked.forEach((v, idx) => questions.push({
+                no: `${cn}-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
+                catKey: 'vocab_cloze', sectionHeaderHtml: null,
+                prompt: window.pickClozeSentence ? window.pickClozeSentence(v.a, v.q, '[[0]]') : v.q,
+                ans: [v.a],
+                explain: `出處：${v.lessonLabel}｜正確詞語：<strong>${v.a}</strong>（${v.exp}）`
+              }));
+            }
+          }
+
+          // 3. 成語填充（六上成語單元 3–4 ＋ 躍思 8 法寶，嚴格無選項詞庫）
+          const allIdiomGroups = [
+            ...((p6Chi && Array.isArray(p6Chi.idiomsP6)) ? p6Chi.idiomsP6 : []),
+            ...yuesiAll
+          ];
+          const chosenIdioms = allIdiomGroups.filter(t => sel.idiom.includes(t.id));
           if (chosenIdioms.length) {
             const idiomItems = [];
             chosenIdioms.forEach(t => t.items.forEach(it => {
-              if (!exclSet.has(it.a)) idiomItems.push({ ...it, themeLabel: t.label });
+              if (!exclSet.has(chiKey('idiom', it.a))) idiomItems.push({ ...it, themeLabel: t.label });
             }));
             const targetN = fullChi
               ? idiomItems.length
@@ -17092,14 +17833,47 @@ ${blocks}
             if (picked.length) {
               partIdx++;
               const cn = cnNums[partIdx - 1];
-              customSectionMeta[partIdx] = { title: `（${cn}）成語填充：躍思《100個小學生必學成語》（不供詞・共 ${picked.length} 題）（${picked.length * 2}% @2%）`, gridCols: 'grid-cols-1 gap-y-3' };
+              customSectionMeta[partIdx] = { title: `（${cn}）成語填充（不供詞・共 ${picked.length} 題）（${picked.length * 2}% @2%）`, gridCols: 'grid-cols-1 gap-y-3' };
               picked.forEach((it, idx) => questions.push({
                 no: `${cn}-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
                 catKey: 'idiom_cloze', sectionHeaderHtml: null,
+                catTag: it.extType ? '延伸反義詞' : null,
                 prompt: window.pickClozeSentence(it.a, it.q, '[[0]]'), ans: [it.a],
-                explain: `章節：${it.themeLabel}｜${it.exp}`
+                explain: `章節：${it.themeLabel}${it.extType ? '【' + it.extType + '】' : ''}｜${it.exp}`
               }));
             }
+          }
+
+          // 4. 六上漢語拼音譯寫句子（5題，支援普通話語音朗讀）
+          if (sel.workbook.includes('p6_pinyin_sent') && p6Chi && Array.isArray(p6Chi.pinyinSentences)) {
+            const pyList = p6Chi.pinyinSentences.filter(p => !exclSet.has(chiKey('pinyin', p.id)));
+            const pickedPy = fullChi ? pyList : pyList.slice(0, Math.min(pyList.length, cntCfg.kind === 'per_unit' ? cntCfg.value : 5));
+            if (pickedPy.length) {
+              partIdx++;
+              const cn = cnNums[partIdx - 1] || String(partIdx);
+              customSectionMeta[partIdx] = { title: `（${cn}）漢語拼音譯寫句子（共 ${pickedPy.length} 題・支援普通話語音朗讀）（${pickedPy.length * 4}% @4%）`, gridCols: 'grid-cols-1 gap-y-4' };
+              pickedPy.forEach((item, idx) => {
+                questions.push(buildP6PinyinSentenceQuestion(item, `${cn}-${idx + 1}`, partIdx));
+              });
+            }
+          }
+
+          // 5. 六上語文基礎知識點母庫（副詞辨識、破折號與引號、七大修辭、雙重否定與關聯句式、排句成段與重組句子）
+          if (p6Chi && Array.isArray(p6Chi.workbook)) {
+            const chosenP6Wb = p6Chi.workbook.filter(w => sel.workbook.includes(w.id));
+            const wbPerCat = cntCfg.kind === 'per_unit' ? cntCfg.value : 2;
+            chosenP6Wb.forEach(wb => {
+              const picked = filterByDifficulty(wb.items, diff, wbPerCat);
+              if (!picked.length) return;
+              partIdx++;
+              const cn = cnNums[partIdx - 1] || String(partIdx);
+              const m = wb.marks || 3;
+              customSectionMeta[partIdx] = {
+                title: `（${cn}）語文知識：${wb.label}（${picked.length * m}% @${m}%）`,
+                gridCols: 'grid-cols-1 gap-y-3'
+              };
+              picked.forEach((it, idx) => questions.push({ ...it, no: `${cn}-${idx + 1}`, part: partIdx, marks: m }));
+            });
           }
 
           if (sel.workbook.includes('p6_challenges') && typeof P6_CHI_CHALLENGES !== 'undefined') {
@@ -17112,21 +17886,10 @@ ${blocks}
             }
           }
 
-          ['sentence_order', 'rhetoric', 'expository'].forEach(catId => {
-            if (!sel.workbook.includes(catId) || !window.pickChiDeepItems) return;
-            const items = window.pickChiDeepItems(catId, 'P6', diff, cntCfg.kind === 'per_unit' ? Math.min(4, Math.max(2, Math.ceil(cntCfg.value / 2))) : 2);
-            if (!items.length) return;
-            partIdx++;
-            const cn = cnNums[partIdx - 1];
-            const titles = { sentence_order: '排句成段', rhetoric: '修辭手法辨析', expository: '說明方法與標點' };
-            customSectionMeta[partIdx] = { title: `（${cn}）${titles[catId]}（${items.length * 3}% @3%）`, gridCols: 'grid-cols-1 gap-y-3' };
-            items.forEach((item, idx) => questions.push(window.formatChiDeepQuestion(item, catId, `${cn}-${idx + 1}`, partIdx, 3)));
-          });
-
           appState.currentPaper = {
             grade: 'chi_p6',
             customTitle: '小學六年級中文科・教學範圍模擬評估卷',
-            customSubtitle: `六年級中文科（識字加油站單元 ${unitNums.join('、') || '綜合'}・躍思成語 ${chosenIdioms.length} 法寶・共 ${questions.length} 題${fullChi ? '・全範圍出齊' : ''}）`,
+            customSubtitle: `六年級中文科（識字加油站 ${unitNums.length} 單元・課本 ${chosenLessons.length} 課・成語 ${chosenIdioms.length} 組・共 ${questions.length} 題${fullChi ? '・全範圍出齊' : ''}）`,
             maxMarks: questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0) || 100,
             durationMinutes: Math.max(30, Math.min(60, Math.round(questions.length * 1.5))),
             seedId: `#P6CHI-${diff.slice(0, 3).toUpperCase()}-${String(appState.paperCount).padStart(2, '0')}`,
@@ -17227,6 +17990,7 @@ ${blocks}
         appState.wizardGrade = cleanPid;
         appState.customTitleEdited = false;
         appState.selectedTemplateId = null;
+        appState.chiExamPresetActive = false;
 
         if (window.switchStudentProfile) {
           window.switchStudentProfile(cleanPid, true);
@@ -17250,6 +18014,7 @@ ${blocks}
         window._activeSubjectTab = subj;
         appState.customTitleEdited = false;
         appState.selectedTemplateId = null;
+        appState.chiExamPresetActive = false;
         if (appState.examGenMode === 'voice') {
           if (subj === 'eng') appState.voiceDictLang = 'eng';
           else if (subj === 'chi') appState.voiceDictLang = 'chi';
