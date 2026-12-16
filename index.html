@@ -16365,24 +16365,25 @@ ${blocks}
             P6.chi.idiomsP6.filter(t => sel.idiom.includes(t.id)).forEach(t => {
               if (t.items.length) {
                 groups.push({
-                  title: `六上成語・${t.label.split('（')[0]}`,
+                  title: `六年級成語・${t.label.split('（')[0]}`,
                   items: t.items.map(it => ({ key: chiKey('idiom', it.a), word: it.a, label: it.a }))
                 });
               }
             });
+          } else if (g === 'p3') {
+            yuesiAll.filter(t => sel.idiom.includes(t.id)).forEach(t => {
+              if (t.items.length) {
+                groups.push({
+                  title: `三年級成語・${t.label.split('（')[0]}`,
+                  items: t.items.map(it => ({
+                    key: chiKey('idiom', it.a),
+                    word: it.a,
+                    label: it.extType ? `${it.a} (反)` : it.a
+                  }))
+                });
+              }
+            });
           }
-          yuesiAll.filter(t => sel.idiom.includes(t.id)).forEach(t => {
-            if (t.items.length) {
-              groups.push({
-                title: `躍思成語・${t.label.split('（')[0]}`,
-                items: t.items.map(it => ({
-                  key: chiKey('idiom', it.a),
-                  word: it.a,
-                  label: it.extType ? `${it.a} (反)` : it.a
-                }))
-              });
-            }
-          });
         }
         if (g === 'p3' && P3 && P3.chi && Array.isArray(P3.chi.pinyinBank) && sel.workbook.some(id => id.startsWith('pinyin_'))) {
           groups.push({
@@ -16753,10 +16754,9 @@ ${blocks}
                 { id: 'expository', label: '說明方法與標點', defaultChecked: false },
                 { id: 'p6_challenges', label: '高階近義與語境辨析', defaultChecked: true }
               ];
-          const p6Idioms = [
-            ...((p6Chi && Array.isArray(p6Chi.idiomsP6)) ? p6Chi.idiomsP6.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked })) : []),
-            ...yuesi.map(x => ({ id: x.id, label: x.label, defaultChecked: false }))
-          ];
+          const p6Idioms = (p6Chi && Array.isArray(p6Chi.idiomsP6))
+            ? p6Chi.idiomsP6.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked }))
+            : [];
           const p6Lessons = (p6Chi && Array.isArray(p6Chi.textbook))
             ? p6Chi.textbook.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked }))
             : [];
@@ -16764,7 +16764,7 @@ ${blocks}
             dims: (p6Chi && p6Chi.dimensions) || [
               { key: 'textbook', title: '識字加油站（單元1–5・共50詞＋背默金句・不供詞）', icon: '🏮' },
               { key: 'workbook', title: '六上語文知識與漢語拼音譯寫', icon: '📝' },
-              { key: 'idiom', title: '成語庫（六上單元3–4必考30詞＋躍思8法寶・不供詞）', icon: '✨' },
+              { key: 'idiom', title: '六年級躍思成語《法寶 1–8》（共118詞・供詞選填）', icon: '✨' },
               { key: 'lessons', title: '課本課次母庫（六上第1–16課・單課自由跳選）', icon: '📖' }
             ],
             textbook: p6ChiUnits,
@@ -17333,7 +17333,7 @@ ${blocks}
               partIdx++;
               const idiomBankHtml = buildIdiomWordBankHtml(idiomList.map(x => x.a), partIdx);
               customSectionMeta[partIdx] = {
-                title: `（二）成語填充：單元三至四（共 ${idiomList.length} 詞・供詞選填）（${idiomList.length * 2}% @2%）`,
+                title: `（二）成語填充：法寶3 感受蠟筆 ＋ 法寶4 態度凝固劑（共 ${idiomList.length} 詞・供詞選填）（${idiomList.length * 2}% @2%）`,
                 gridCols: 'grid-cols-1 gap-y-3'
               };
               idiomList.forEach((it, idx) => {
@@ -17877,11 +17877,8 @@ ${blocks}
             }
           }
 
-          // 3. 成語填充（六上成語單元 3–4 ＋ 躍思 8 法寶，大題上方提供成語選項框）
-          const allIdiomGroups = [
-            ...((p6Chi && Array.isArray(p6Chi.idiomsP6)) ? p6Chi.idiomsP6 : []),
-            ...yuesiAll
-          ];
+          // 3. 成語填充（六年級專用躍思成語法寶 1–8，嚴格與 P3 隔離；大題上方提供成語選項框）
+          const allIdiomGroups = (p6Chi && Array.isArray(p6Chi.idiomsP6)) ? p6Chi.idiomsP6 : [];
           const chosenIdioms = allIdiomGroups.filter(t => sel.idiom.includes(t.id));
           if (chosenIdioms.length) {
             const idiomItems = [];
