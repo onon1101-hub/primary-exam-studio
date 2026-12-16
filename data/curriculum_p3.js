@@ -2085,7 +2085,7 @@
       dimensions: [
         { key: 'textbook', title: '識字加油站（單元1–5・共58詞・不供詞）', icon: '🀄' },
         { key: 'workbook', title: '作業語文知識與漢語拼音專項', icon: '📝' },
-        { key: 'idiom', title: '躍思《100個小學生必學成語》（8大法寶＋延伸反義詞・不供詞）', icon: '🏮' },
+        { key: 'idiom', title: '躍思《100個小學生必學成語》（8大法寶＋延伸反義詞・供詞選填）', icon: '🏮' },
         { key: 'lessons', title: '課本課次補充（三上第1–16課・單課自由跳選）', icon: '📖' }
       ],
       vocabUnits: [

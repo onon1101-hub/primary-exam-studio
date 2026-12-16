@@ -700,7 +700,7 @@
           <!-- MODE A: Multi-Dimensional Scope Dropdowns / Tag Checklists -->
           <div id="modeAScopePanel" class="space-y-2.5">
             <p class="text-[11px] text-slate-500 leading-relaxed">
-              自由勾選以下多維度範圍，系統會自動混合抽取對應題目（成語與不供詞填充嚴格不設詞語選項框）：
+              自由勾選以下多維度範圍，系統會自動混合抽取對應題目（不供詞填充嚴格不設詞語選項框；成語填充大題上方提供成語選項框供詞選填）：
             </p>
 
             <!-- Chinese Term Exam One-Click Preset & Local Custom Presets Bar -->
@@ -17130,6 +17130,65 @@ ${blocks}
         };
       }
 
+      // =======================================================================
+      // IDIOM WORD BANK BUILDER (成語大題上方「成語選項框」：互動點擊填入＋列印顯示)
+      // 注意：只用於成語填充題；不供詞填充（課文／識字加油站）嚴禁使用！
+      // =======================================================================
+      window._lastFocusedPaperInput = null;
+      document.addEventListener('focusin', function(e) {
+        if (e.target && e.target.classList && e.target.classList.contains('blank-input')) {
+          window._lastFocusedPaperInput = e.target;
+        }
+      });
+
+      window.fillIdiomFromBank = function(btnEl, word, partIdx) {
+        const paper = appState.currentPaper;
+        if (!paper || !Array.isArray(paper.questions)) return;
+        const partQnos = paper.questions.filter(q => q.part === partIdx).map(q => String(q.no));
+        const partInputs = partQnos
+          .map(no => document.querySelector(`input.blank-input[data-qno="${no}"][data-sub="0"]`))
+          .filter(Boolean);
+        if (!partInputs.length) return;
+
+        let targetInput = null;
+        if (window._lastFocusedPaperInput && partInputs.includes(window._lastFocusedPaperInput)) {
+          targetInput = window._lastFocusedPaperInput;
+        } else {
+          targetInput = partInputs.find(inp => !inp.value.trim()) || partInputs[0];
+        }
+        targetInput.value = word;
+        targetInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+        if (btnEl) {
+          btnEl.classList.remove('bg-white', 'text-slate-800', 'border-amber-300');
+          btnEl.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-400', 'line-through', 'opacity-75');
+        }
+        const nextEmpty = partInputs.find(inp => !inp.value.trim());
+        if (nextEmpty) {
+          nextEmpty.focus();
+          window._lastFocusedPaperInput = nextEmpty;
+        } else {
+          window._lastFocusedPaperInput = null;
+        }
+      };
+
+      function buildIdiomWordBankHtml(words, partIdx) {
+        if (!Array.isArray(words) || !words.length) return null;
+        const shuffledWords = shuffle([...words]);
+        const chips = shuffledWords.map(w => {
+          const safeW = String(w).replace(/'/g, "\\'");
+          return `<button type="button" data-idiom-chip="${safeW}" onclick="window.fillIdiomFromBank(this, '${safeW}', ${partIdx})" class="idiom-bank-chip px-2.5 py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-slate-800 text-sm font-bold transition shadow-2xs cursor-pointer">${w}</button>`;
+        }).join('');
+        return `
+          <div class="idiom-word-bank-box my-2.5 p-3.5 rounded-xl border-2 border-amber-300 bg-amber-50/70 space-y-2 avoid-break" data-idiom-bank-part="${partIdx}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs sm:text-sm font-extrabold text-amber-900">🏮 成語選項框（供詞選填・共 ${shuffledWords.length} 個，請選出最適當的成語填在橫線上）：</div>
+              <span class="no-print text-[11px] font-bold text-amber-700">💡 點擊成語可快速填入橫線，亦可直接輸入</span>
+            </div>
+            <div class="flex flex-wrap gap-2 leading-relaxed">${chips}</div>
+          </div>`;
+      }
+
       function generateTermExamPresetPaper(g) {
         const P3 = window.CURRICULUM_P3;
         const P6 = window.CURRICULUM_P6;
@@ -17143,7 +17202,7 @@ ${blocks}
         if (g === 'p3' && P3 && P3.chi && P3.chi.termExamPreset) {
           const preset = P3.chi.termExamPreset;
 
-          // 甲、不供詞填充（20詞）
+          // 甲、不供詞填充（20詞，嚴禁顯示選項框）
           if (parts.vocab) {
             const vocabList = preset.vocab20.filter(v => !exclSet.has(chiKey('preset_vocab', v.word)));
             if (vocabList.length) {
@@ -17164,7 +17223,7 @@ ${blocks}
             }
           }
 
-          // 乙、成語單元三、四（30個，含6個延伸反義詞）
+          // 乙、成語單元三、四（30個，大題上方提供成語選項框，含6個延伸反義詞）
           if (parts.idiom) {
             const idiomMap = new Map();
             yuesiAll.forEach(grp => (grp.items || []).forEach(it => {
@@ -17175,14 +17234,15 @@ ${blocks}
               .map(w => idiomMap.get(w));
             if (idiomList.length) {
               partIdx++;
+              const idiomBankHtml = buildIdiomWordBankHtml(idiomList.map(x => x.a), partIdx);
               customSectionMeta[partIdx] = {
-                title: `（乙）成語填充：單元三、四（共 ${idiomList.length} 詞・含延伸反義詞・不設選項框）（${idiomList.length * 2}% @2%）`,
+                title: `（乙）成語填充：單元三、四（共 ${idiomList.length} 詞・含延伸反義詞・供詞選填）（${idiomList.length * 2}% @2%）`,
                 gridCols: 'grid-cols-1 gap-y-3'
               };
               idiomList.forEach((it, idx) => {
                 questions.push({
                   no: `乙-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
-                  catKey: 'idiom_cloze', sectionHeaderHtml: null,
+                  catKey: 'idiom_cloze', sectionHeaderHtml: idx === 0 ? idiomBankHtml : null,
                   catTag: it.extType ? '延伸反義詞' : null,
                   prompt: window.pickClozeSentence ? window.pickClozeSentence(it.a, it.q, '[[0]]') : it.q,
                   ans: [it.a],
@@ -17220,7 +17280,7 @@ ${blocks}
           appState.currentPaper = {
             grade: 'chi_p3',
             customTitle: '小學三年級中文科・上學期期考全真範圍模擬卷',
-            customSubtitle: `三上中文期考全真範圍（共 ${questions.length} 題・滿分 ${totalMarks} 分・嚴格不供詞・拼音防洩漏）`,
+            customSubtitle: `三上中文期考全真範圍（共 ${questions.length} 題・滿分 ${totalMarks} 分・甲不供詞／乙供詞選填／丙拼音防洩漏）`,
             maxMarks: totalMarks,
             durationMinutes: Math.max(30, Math.min(60, Math.round(questions.length * 0.8))),
             seedId: `#P3CHI-EXAM-${String(appState.paperCount).padStart(2, '0')}`,
@@ -17233,7 +17293,7 @@ ${blocks}
         if (g === 'p6' && P6 && P6.chi && P6.chi.termExamPreset) {
           const preset = P6.chi.termExamPreset;
 
-          // 一、不供詞填充（20詞）
+          // 一、不供詞填充（20詞，嚴禁顯示選項框）
           if (parts.vocab) {
             const lessonMap = new Map();
             (P6.chi.textbook || []).forEach(l => (l.items || []).forEach(it => {
@@ -17245,7 +17305,7 @@ ${blocks}
             if (vocabList.length) {
               partIdx++;
               customSectionMeta[partIdx] = {
-                title: `（一）不供詞填充：六上期考必考詞語（一冊第8課、二冊第9,10,13,14課・共 ${vocabList.length} 詞）（${vocabList.length * 2}% @2%）`,
+                title: `（一）不供詞填充：六上期考必考詞語（一冊第8課、二冊第9,10,13,14課・共 ${vocabList.length} 詞・不設選項框）（${vocabList.length * 2}% @2%）`,
                 gridCols: 'grid-cols-1 gap-y-3'
               };
               vocabList.forEach((v, idx) => {
@@ -17260,7 +17320,7 @@ ${blocks}
             }
           }
 
-          // 二、成語（單元三至四，共 30 個）
+          // 二、成語（單元三至四，共 30 個，必須提供成語選項框）
           if (parts.idiom) {
             const idiomMap = new Map();
             (P6.chi.idiomsP6 || []).forEach(grp => (grp.items || []).forEach(it => {
@@ -17271,14 +17331,15 @@ ${blocks}
               .map(w => idiomMap.get(w));
             if (idiomList.length) {
               partIdx++;
+              const idiomBankHtml = buildIdiomWordBankHtml(idiomList.map(x => x.a), partIdx);
               customSectionMeta[partIdx] = {
-                title: `（二）成語填充：單元三至四（共 ${idiomList.length} 詞・不設詞語選項框）（${idiomList.length * 2}% @2%）`,
+                title: `（二）成語填充：單元三至四（共 ${idiomList.length} 詞・供詞選填）（${idiomList.length * 2}% @2%）`,
                 gridCols: 'grid-cols-1 gap-y-3'
               };
               idiomList.forEach((it, idx) => {
                 questions.push({
                   no: `二-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
-                  catKey: 'idiom_cloze', sectionHeaderHtml: null,
+                  catKey: 'idiom_cloze', sectionHeaderHtml: idx === 0 ? idiomBankHtml : null,
                   prompt: window.pickClozeSentence ? window.pickClozeSentence(it.a, it.q, '[[0]]') : it.q,
                   ans: [it.a],
                   explain: `章節：${it.themeLabel}｜${it.exp}`
@@ -17306,7 +17367,7 @@ ${blocks}
           appState.currentPaper = {
             grade: 'chi_p6',
             customTitle: '小學六年級中文科・上學期期考全真範圍模擬卷',
-            customSubtitle: `六上中文期考全真範圍（共 ${questions.length} 題・滿分 ${totalMarks} 分・嚴格不供詞・附普通話朗讀）`,
+            customSubtitle: `六上中文期考全真範圍（共 ${questions.length} 題・滿分 ${totalMarks} 分・一不供詞／二供詞選填／三拼音譯寫）`,
             maxMarks: totalMarks,
             durationMinutes: Math.max(35, Math.min(60, Math.round(questions.length * 0.9))),
             seedId: `#P6CHI-EXAM-${String(appState.paperCount).padStart(2, '0')}`,
@@ -17351,7 +17412,7 @@ ${blocks}
           const customSectionMeta = {};
           let partIdx = 0;
 
-          // 1. 識字加油站（單元 1–5，與課本課次嚴格隔離）
+          // 1. 識字加油站（單元 1–5，與課本課次嚴格隔離，嚴禁選項框）
           const unitNums = sel.textbook.map(id => Number(String(id).replace('u', ''))).filter(n => !isNaN(n) && n > 0);
           if (unitNums.length) {
             const filteredVocab = P3_CHI_VOCAB_BANK.filter(v => unitNums.includes(v.unit) && !exclSet.has(chiKey('vocab', v.word)));
@@ -17378,7 +17439,7 @@ ${blocks}
             }
           }
 
-          // 2. 課本課次補充（三上第 1–16 課單課自由跳選，與識字加油站嚴格隔離）
+          // 2. 課本課次補充（三上第 1–16 課單課自由跳選，與識字加油站嚴格隔離，嚴禁選項框）
           const chosenLessons = P3.chi.textbook.filter(l => (sel.lessons || []).includes(l.id));
           if (chosenLessons.length) {
             const lessonItems = [];
@@ -17408,7 +17469,7 @@ ${blocks}
             }
           }
 
-          // 3. 躍思《100個小學生必學成語》（8大法寶＋延伸反義詞，嚴格無選項詞庫）
+          // 3. 躍思《100個小學生必學成語》（8大法寶＋延伸反義詞，大題上方提供成語選項框）
           const chosenIdioms = yuesiAll.filter(t => sel.idiom.includes(t.id));
           if (chosenIdioms.length) {
             const idiomItems = [];
@@ -17422,14 +17483,15 @@ ${blocks}
             if (picked.length) {
               partIdx++;
               const cn = cnNums[partIdx - 1] || String(partIdx);
+              const idiomBankHtml = buildIdiomWordBankHtml(picked.map(x => x.a), partIdx);
               customSectionMeta[partIdx] = {
-                title: `（${cn}）成語填充：躍思《100個小學生必學成語》（不供詞・共 ${picked.length} 題）（${picked.length * 2}% @2%）`,
+                title: `（${cn}）成語填充：躍思《100個小學生必學成語》（供詞選填・共 ${picked.length} 題）（${picked.length * 2}% @2%）`,
                 gridCols: 'grid-cols-1 gap-y-3'
               };
               picked.forEach((it, idx) => {
                 questions.push({
                   no: `${cn}-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
-                  catKey: 'idiom_cloze', sectionHeaderHtml: null,
+                  catKey: 'idiom_cloze', sectionHeaderHtml: idx === 0 ? idiomBankHtml : null,
                   catTag: it.extType ? '延伸反義詞' : null,
                   prompt: window.pickClozeSentence ? window.pickClozeSentence(it.a, it.q, '[[0]]') : it.q,
                   ans: [it.a],
@@ -17815,7 +17877,7 @@ ${blocks}
             }
           }
 
-          // 3. 成語填充（六上成語單元 3–4 ＋ 躍思 8 法寶，嚴格無選項詞庫）
+          // 3. 成語填充（六上成語單元 3–4 ＋ 躍思 8 法寶，大題上方提供成語選項框）
           const allIdiomGroups = [
             ...((p6Chi && Array.isArray(p6Chi.idiomsP6)) ? p6Chi.idiomsP6 : []),
             ...yuesiAll
@@ -17833,10 +17895,11 @@ ${blocks}
             if (picked.length) {
               partIdx++;
               const cn = cnNums[partIdx - 1];
-              customSectionMeta[partIdx] = { title: `（${cn}）成語填充（不供詞・共 ${picked.length} 題）（${picked.length * 2}% @2%）`, gridCols: 'grid-cols-1 gap-y-3' };
+              const idiomBankHtml = buildIdiomWordBankHtml(picked.map(x => x.a), partIdx);
+              customSectionMeta[partIdx] = { title: `（${cn}）成語填充（供詞選填・共 ${picked.length} 題）（${picked.length * 2}% @2%）`, gridCols: 'grid-cols-1 gap-y-3' };
               picked.forEach((it, idx) => questions.push({
                 no: `${cn}-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
-                catKey: 'idiom_cloze', sectionHeaderHtml: null,
+                catKey: 'idiom_cloze', sectionHeaderHtml: idx === 0 ? idiomBankHtml : null,
                 catTag: it.extType ? '延伸反義詞' : null,
                 prompt: window.pickClozeSentence(it.a, it.q, '[[0]]'), ans: [it.a],
                 explain: `章節：${it.themeLabel}${it.extType ? '【' + it.extType + '】' : ''}｜${it.exp}`
