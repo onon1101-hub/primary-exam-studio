@@ -27,19 +27,29 @@
       font-family: 'Noto Serif TC', 'Noto Sans TC', serif;
     }
     .blank-input {
+      display: inline-block;
+      vertical-align: baseline;
+      height: 1.4em;
+      line-height: 1.4;
+      padding: 0 6px;
+      margin: 0 4px;
       border: none;
       border-bottom: 2px solid #1e293b;
       background: #f8fafc;
-      padding: 2px 8px;
       text-align: center;
       font-weight: 700;
       color: #1d4ed8;
+      box-sizing: border-box;
       transition: all 0.15s ease;
     }
     .blank-input:focus {
       outline: none;
       border-bottom-color: #2563eb;
       background: #eff6ff;
+    }
+    .blank-nowrap {
+      display: inline;
+      white-space: nowrap;
     }
     /* Print rules are consolidated at the end of <style> */
 
@@ -399,11 +409,16 @@
     }
     #examPaperView #examSectionsContainer .blank-input {
       font-size: inherit !important;
-      min-width: 7.5em;
+      display: inline-block;
+      vertical-align: baseline;
+      height: 1.4em;
+      line-height: 1.4;
       padding: 0 6px;
+      margin: 0 4px;
+      min-width: 3em;
     }
     #examPaperView #examSectionsContainer .blank-input.cloze-handwrite {
-      min-width: 8.5em;
+      min-width: 4em;
     }
     #examPaperView .paper-meta-grid {
       font-size: 12.5pt;
@@ -473,6 +488,9 @@
       .print-only {
         display: block !important;
       }
+      .print-only-inline {
+        display: inline !important;
+      }
       .page-break-before,
       #printableAnswerSection {
         page-break-before: always !important;
@@ -492,15 +510,16 @@
         break-inside: avoid !important;
       }
       .blank-input {
+        display: inline-block !important;
+        vertical-align: baseline !important;
         background: transparent !important;
         color: transparent !important;
         border: none !important;
         border-bottom: 1.5pt solid #0f172a !important;
-        min-width: 8em !important;
         height: 1.4em !important;
-      }
-      .blank-input.cloze-handwrite {
-        min-width: 9.5em !important;
+        line-height: 1.4 !important;
+        padding: 0 6px !important;
+        margin: 0 4px !important;
       }
       .blank-input::placeholder,
       .blank-input::-webkit-input-placeholder {
@@ -665,13 +684,16 @@
             </h2>
           </div>
 
-          <!-- Mode A / Mode B Segmented Toggle -->
-          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-zinc-900/60 border border-slate-200/80">
-            <button type="button" id="examModeScopeBtn" onclick="window.setExamGenMode('scope')" class="py-2 px-2 rounded-lg text-xs font-bold transition bg-blue-600 text-white shadow-sm">
-              🎯 按教學範圍組卷
+          <!-- Mode A / Mode B / Mode C (Voice Dictation) Segmented Toggle -->
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-zinc-900/60 border border-slate-200/80">
+            <button type="button" id="examModeScopeBtn" onclick="window.setExamGenMode('scope')" class="py-2 px-1.5 rounded-lg text-[11px] font-bold transition bg-blue-600 text-white shadow-sm">
+              🎯 範圍組卷
             </button>
-            <button type="button" id="examModeTemplateBtn" onclick="window.setExamGenMode('template')" class="py-2 px-2 rounded-lg text-xs font-bold transition bg-transparent text-slate-600 hover:text-slate-900">
-              📄 按舊試卷範本仿寫
+            <button type="button" id="examModeTemplateBtn" onclick="window.setExamGenMode('template')" class="py-2 px-1.5 rounded-lg text-[11px] font-bold transition bg-transparent text-slate-600 hover:text-slate-900">
+              📄 舊卷範本
+            </button>
+            <button type="button" id="examModeVoiceBtn" onclick="window.setExamGenMode('voice')" class="py-2 px-1.5 rounded-lg text-[11px] font-bold transition bg-transparent text-slate-600 hover:text-slate-900">
+              🎙️ 語音默書
             </button>
           </div>
 
@@ -681,10 +703,10 @@
               自由勾選以下多維度範圍，系統會自動混合抽取對應題目（成語與不供詞填充嚴格不設詞語選項框）：
             </p>
 
-            <!-- Dimension 1: 課本課次 / 單元 -->
+            <!-- Dimension 1: 識字加油站 / 課本單元 -->
             <details id="scopeGroupTextbook" class="scope-accordion" open>
               <summary class="px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700">
-                <span class="flex items-center gap-1.5"><span id="scopeIconTextbook">📖</span><span id="scopeTitleTextbook">課本課次</span></span>
+                <span class="flex items-center gap-1.5"><span id="scopeIconTextbook">🀄</span><span id="scopeTitleTextbook">識字加油站</span></span>
                 <span class="flex items-center gap-1.5">
                   <span id="scopeTextbookCount" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 font-bold">已選 0</span>
                   <span class="text-[10px] text-slate-400">▼</span>
@@ -734,11 +756,54 @@
                 <div id="scopeIdiomList" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1"></div>
               </div>
             </details>
+
+            <!-- Dimension 4: Optional Textbook Lesson Supplement (e.g. P3 Chinese Lessons 1-16) -->
+            <details id="scopeGroupLessons" class="scope-accordion hidden">
+              <summary class="px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700">
+                <span class="flex items-center gap-1.5"><span id="scopeIconLessons">📖</span><span id="scopeTitleLessons">課本課次補充</span></span>
+                <span class="flex items-center gap-1.5">
+                  <span id="scopeLessonsCount" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 font-bold">已選 0</span>
+                  <span class="text-[10px] text-slate-400">▼</span>
+                </span>
+              </summary>
+              <div class="px-3 pb-3 pt-1 border-t border-slate-200/50 space-y-2">
+                <div class="flex justify-end gap-1.5">
+                  <button type="button" onclick="window.toggleScopeGroupAll('lessons', true)" class="text-[10px] px-2 py-0.5 rounded bg-slate-200/70 hover:bg-slate-300/70 text-slate-700 font-bold">全選</button>
+                  <button type="button" onclick="window.toggleScopeGroupAll('lessons', false)" class="text-[10px] px-2 py-0.5 rounded bg-slate-200/50 hover:bg-slate-300/60 text-slate-500 font-bold">清除</button>
+                </div>
+                <div id="scopeLessonsList" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1"></div>
+              </div>
+            </details>
+
+            <!-- Question Count Control & Chinese Full-Coverage Switch -->
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/50 border border-slate-200/80 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="scopeCountModeSelect" class="text-xs font-bold text-slate-700">📊 出題數量</label>
+                <select id="scopeCountModeSelect" onchange="window.onScopeCountModeChange(this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="per_unit_3">每單元 3 題</option>
+                  <option value="per_unit_5" selected>每單元 5 題（推薦）</option>
+                  <option value="per_unit_10">每單元 10 題</option>
+                  <option value="total_10">全卷總共 10 題</option>
+                  <option value="total_15">全卷總共 15 題</option>
+                  <option value="total_20">全卷總共 20 題</option>
+                  <option value="total_30">全卷總共 30 題</option>
+                </select>
+              </div>
+              <div id="chiFullCoverageWrap" class="pt-2 border-t border-slate-200/70">
+                <label class="flex items-start gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="chiFullCoverageChk" onchange="window.onChiFullCoverageChange(this.checked)" class="mt-0.5 w-4 h-4 rounded accent-indigo-600">
+                  <span class="text-[11px] font-bold text-indigo-700 leading-snug">
+                    出齊所選範圍全部詞語／成語（全範圍覆蓋模式）
+                    <span class="block font-normal text-slate-500 text-[10px]">勾選後按所選識字加油站、課本詞語及躍思成語數量全部出齊，絕不遺漏</span>
+                  </span>
+                </label>
+              </div>
+            </div>
           </div>
 
           <!-- MODE B: Past Paper Template Dropdown -->
           <div id="modeBTemplatePanel" class="hidden space-y-2.5">
-            <label for="moduleSelectMenu" class="block text-xs font-bold text-slate-600">選擇已匯入的歷屆舊試卷藍本：</label>
+            <label for="moduleSelectMenu" class="block text-xs font-bold text-slate-600">選擇已匯入的歷屆舊試卷藍本與專項訓練：</label>
             <select id="moduleSelectMenu" onchange="window.onTemplateSelectChange(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-blue-300 bg-blue-50/40 text-slate-800 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
             </select>
             <div id="moduleDescHint" class="text-[11px] text-slate-500 px-1 leading-relaxed"></div>
@@ -746,7 +811,7 @@
             <!-- Reading Comprehension Sub-controls (Only when reading_hub template is chosen) -->
             <div id="readingHubPanel" class="hidden p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-emerald-900">📖 閱讀理解篇章</span>
+                <span class="text-xs font-bold text-emerald-900">📖 閱讀理解篇章（12篇原創輪播）</span>
                 <span id="readingProgressBadge" class="text-[11px] bg-white border border-emerald-300 text-emerald-800 px-2 py-0.5 rounded-full font-bold">第 1 / 3 篇</span>
               </div>
               <div class="grid grid-cols-2 gap-1.5">
@@ -769,18 +834,36 @@
             </div>
           </div>
 
-          <!-- Compact Collapsible Extra Options (Difficulty + Custom Assessment Title) -->
+          <!-- MODE C: Voice Dictation & Read-Aloud Hub (Mandarin Chinese + English Web Speech API) -->
+          <div id="modeCVoicePanel" class="hidden space-y-2.5 p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+            <div class="text-xs font-bold text-indigo-900">🎙️ 語音默書與普通話／英語朗讀練習室</div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              支援瀏覽器內置 Web Speech API 朗讀發音，學生可自主聽寫中文詞語、背默金句及英語 Unseen Dictation：
+            </p>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="voiceLangChiBtn" onclick="window.openVoiceDictationMode('chi')" class="py-2 px-2.5 rounded-xl border text-xs font-bold transition bg-indigo-600 text-white border-indigo-600 shadow-sm">
+                🀄 普通話讀默／背默
+              </button>
+              <button type="button" id="voiceLangEngBtn" onclick="window.openVoiceDictationMode('eng')" class="py-2 px-2.5 rounded-xl border text-xs font-bold transition bg-white text-indigo-700 border-indigo-300 hover:bg-indigo-50">
+                🔤 英語語音默書
+              </button>
+            </div>
+          </div>
+
+          <!-- Difficulty Level Switcher (Always visible for immediate selection) -->
+          <div class="pt-1">
+            <label class="block text-[11px] font-bold text-slate-500 mb-1.5">🎯 出題難度分級</label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-diff="standard" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">🟢 鞏固基礎</button>
+              <button type="button" data-diff="advanced" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-blue-600 bg-blue-50 text-blue-700 ring-2 ring-blue-500/20">🔥 進階挑戰</button>
+              <button type="button" data-diff="olympiad" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">🏆 尖子星級</button>
+            </div>
+          </div>
+
+          <!-- Compact Collapsible Extra Options (Custom Assessment Title & Names) -->
           <details class="pt-1">
-            <summary class="cursor-pointer text-xs font-bold text-slate-500 hover:text-indigo-400 select-none">⚙️ 難度與自訂評估標題（選填）</summary>
+            <summary class="cursor-pointer text-xs font-bold text-slate-500 hover:text-indigo-400 select-none">⚙️ 自訂評估標題與主角名字（選填）</summary>
             <div class="mt-2.5 space-y-3">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">出題難度</label>
-                <div class="grid grid-cols-3 gap-1.5">
-                  <button type="button" data-diff="standard" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">🟢 原卷同步</button>
-                  <button type="button" data-diff="advanced" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-blue-600 bg-blue-50 text-blue-700 ring-2 ring-blue-500/20">🔥 進階挑戰</button>
-                  <button type="button" data-diff="olympiad" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">🏆 尖子星級</button>
-                </div>
-              </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-500 mb-1">自訂評估標題（不顯示學校名稱）</label>
                 <input type="text" id="schoolTitleInput" value="小學六年級中文科・模擬評估卷" placeholder="例：上學期期中溫習卷" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-blue-600 font-medium">
@@ -994,7 +1077,7 @@
             <div>姓名：______________</div>
             <div class="text-center">班別：__________</div>
             <div class="text-right">日期：____________</div>
-            <div>成績：<span id="paperHeaderScore" class="font-bold text-blue-700">________</span> / <span id="paperMaxMarksHeader">100</span></div>
+            <div>成績：<span id="paperHeaderScore" class="font-bold text-blue-700 no-print">________</span><span class="hidden print-only-inline font-normal">________</span> / <span id="paperMaxMarksHeader">100</span></div>
             <div class="text-center">時間：<span id="paperTimeHeader">50 分鐘</span></div>
             <div class="text-right">家長簽署：________</div>
           </div>
@@ -11879,6 +11962,13 @@ function generateChiUpperEvalPaper() {
     function generateMockPaper() {
       if (appState.grade === 'mistake_drill') {
         if (window.generateMistakeDrillPaper) window.generateMistakeDrillPaper();
+      } else if (appState.examGenMode === 'voice') {
+        if (appState.voiceDictLang === 'eng' && window.generateEngVoiceDictPaper) {
+          window.generateEngVoiceDictPaper();
+        } else {
+          appState.grade = 'chi_mandarin_dict';
+          generateChiMandarinDictPaper();
+        }
       } else if (appState.examGenMode === 'scope' && window.generateScopedPaper) {
         window.generateScopedPaper();
       } else if (appState.examGenMode === 'template' && window.generateSelectedCurriculumTemplate && window.generateSelectedCurriculumTemplate()) {
@@ -12273,6 +12363,47 @@ function generateChiUpperEvalPaper() {
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    function calcBlankWidthEm(ansText, isWide, isCloze) {
+      if (isWide) return null;
+      const raw = String(ansText == null ? '' : ansText).trim();
+      if (!raw) return isCloze ? 5.5 : 5;
+      const cjkCount = (raw.match(/[\u4E00-\u9FFF\u3400-\u4DBF]/g) || []).length;
+      if (cjkCount > 0) {
+        const len = raw.length;
+        if (len <= 1) return 3.2;
+        if (len === 2) return 4.5;
+        if (len === 3) return 6.0;
+        if (len === 4) return 7.5;
+        if (len <= 6) return 9.5;
+        return Math.min(14, len * 1.55);
+      }
+      // English / numeric / time answer
+      const len = raw.length;
+      return Math.max(4.5, Math.min(13, Math.round((len * 0.72 + 1.8) * 10) / 10));
+    }
+
+    function wrapInlineBlankWithPunct(htmlStr, placeholderRegex, inputHtml) {
+      const re = new RegExp(`(?:${placeholderRegex.source})([，。、；：！？）」』》.,;:!?)]*)`, placeholderRegex.flags.replace('g', ''));
+      return htmlStr.replace(re, (_, trailingPunct) => {
+        if (trailingPunct) {
+          return `<span class="blank-nowrap">${inputHtml}${trailingPunct}</span>`;
+        }
+        return `<span class="blank-nowrap">${inputHtml}</span>`;
+      });
+    }
+
+    function promptAlreadyHasUnit(promptHtml, unitStr) {
+      if (!unitStr) return false;
+      const plain = String(promptHtml || '').replace(/<[^>]+>/g, '').trim();
+      const u = String(unitStr).trim();
+      if (!u) return false;
+      // Check if unit appears right after [[0]] or ____ or at the end of prompt
+      const escapedU = u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const afterBlankRe = new RegExp(`(?:\\[\\[0\\]\\]|_{4,})\\s*${escapedU}`);
+      const endRe = new RegExp(`${escapedU}\\s*[。．.?？]?$`);
+      return afterBlankRe.test(plain) || endRe.test(plain);
+    }
+
     function renderQuestionItemHtml(q) {
       let bodyHtml = '';
       const qNoStr = String(q.no);
@@ -12281,18 +12412,21 @@ function generateChiUpperEvalPaper() {
       const isOrderQ = isSentenceOrderQuestion(q);
       const isOpenQ = isOpenEndedReadingQuestion(q);
       const isClozeHandwrite = Boolean(q.clozeHandwrite || q.catKey === 'vocab_cloze' || q.catKey === 'idiom_cloze');
-      const clozeCls = isClozeHandwrite ? 'cloze-handwrite w-36 sm:w-44' : '';
+      const clozeCls = isClozeHandwrite ? 'cloze-handwrite' : '';
 
       if (q.type === 'single') {
-        const widthClass = isOrderQ ? 'w-full max-w-md mt-1.5 font-mono tracking-wider font-bold' : (q.wideInput ? 'w-full max-w-xl mt-1' : (isClozeHandwrite ? 'cloze-handwrite w-36 sm:w-44' : 'w-32'));
+        const dynEm = (!isOrderQ && !q.wideInput) ? calcBlankWidthEm(q.ans, false, isClozeHandwrite) : null;
+        const dynStyle = dynEm ? ` style="width:${dynEm}em;"` : '';
+        const widthClass = isOrderQ ? 'w-full max-w-md mt-1.5 font-mono tracking-wider font-bold' : (q.wideInput ? 'w-full max-w-xl mt-1' : clozeCls);
         const placeholderAttr = isOrderQ
           ? ' placeholder="點按下方字母排序，或自由輸入如 CEABD / C→E→A→B→D"'
           : (isOpenQ ? ' placeholder="請用自己文筆完整作答（支援同義詞分點給分＋家長／AI 語意批改）"' : '');
         const onInputAttr = isOrderQ ? ' oninput="window.syncOrderPillsFromInput(this)"' : '';
-        const inputHtml = `<input type="text" data-qno="${qNoAttr}" data-sub="0"${placeholderAttr}${onInputAttr} class="blank-input ${widthClass} mx-1">`;
-        const inlineInputHtml = `<input type="text" data-qno="${qNoAttr}" data-sub="0"${placeholderAttr}${onInputAttr} class="blank-input ${q.wideInput ? 'w-64' : (isClozeHandwrite ? 'cloze-handwrite w-36 sm:w-44' : 'w-32')} mx-1">`;
+        const inputHtml = `<input type="text" data-qno="${qNoAttr}" data-sub="0"${placeholderAttr}${onInputAttr}${dynStyle} class="blank-input ${widthClass}">`;
+        const inlineInputHtml = `<input type="text" data-qno="${qNoAttr}" data-sub="0"${placeholderAttr}${onInputAttr}${q.wideInput ? '' : dynStyle} class="blank-input ${q.wideInput ? 'w-64' : clozeCls}">`;
         const blankMatches = q.prompt.match(/_{4,}/g) || [];
         const isMcText = /\bA\.[ \u3000]?/.test(q.prompt) && /\bB\.[ \u3000]?/.test(q.prompt);
+        const renderUnit = (q.unit && !promptAlreadyHasUnit(q.prompt, q.unit)) ? `<span>${q.unit}</span>` : '';
         let orderPillsHtml = '';
         if (isOrderQ) {
           const letters = Array.from(new Set(String(q.ans || 'ABCDE').toUpperCase().replace(/[^A-F]/g, '').split(''))).sort();
@@ -12309,18 +12443,23 @@ function generateChiUpperEvalPaper() {
             </div>`;
         }
         if (q.prompt.includes('[[0]]')) {
-          bodyHtml = `<span>${q.prompt.replace(/\[\[0\]\]/g, inlineInputHtml)}</span><span>${q.unit || ''}</span>${orderPillsHtml}`;
+          const replaced = wrapInlineBlankWithPunct(q.prompt, /\[\[0\]\]/, inlineInputHtml);
+          bodyHtml = `<span>${replaced}</span>${renderUnit}${orderPillsHtml}`;
         } else if (blankMatches.length === 1 && !isMcText) {
-          bodyHtml = `<span>${q.prompt.replace(/_{4,}/, inlineInputHtml)}</span><span>${q.unit || ''}</span>${orderPillsHtml}`;
+          const replaced = wrapInlineBlankWithPunct(q.prompt, /_{4,}/, inlineInputHtml);
+          bodyHtml = `<span>${replaced}</span>${renderUnit}${orderPillsHtml}`;
         } else {
-          bodyHtml = `<span>${q.prompt}</span>${inputHtml}<span>${q.unit || ''}</span>${orderPillsHtml}`;
+          bodyHtml = `<span>${q.prompt}</span><span class="blank-nowrap">${inputHtml}${renderUnit}</span>${orderPillsHtml}`;
         }
       } else if (q.type === 'multi') {
         let formatted = q.prompt;
-        q.ans.forEach((_, idx) => {
+        q.ans.forEach((ansItem, idx) => {
           const isWide = (q.wideSubs && q.wideSubs.includes(idx)) || (q.wideInput && q.ans.length <= 2);
-          const wCls = isWide ? (idx === 0 && q.wideSubs ? 'w-44' : 'w-full max-w-xl mt-1') : (clozeCls || 'w-32');
-          formatted = formatted.replace(`[[${idx}]]`, `<input type="text" data-qno="${qNoAttr}" data-sub="${idx}" class="blank-input ${wCls} mx-1">`);
+          const dynEm = isWide ? null : calcBlankWidthEm(ansItem, false, isClozeHandwrite);
+          const dynStyle = dynEm ? ` style="width:${dynEm}em;"` : '';
+          const wCls = isWide ? (idx === 0 && q.wideSubs ? 'w-44' : 'w-full max-w-xl mt-1') : clozeCls;
+          const inp = `<input type="text" data-qno="${qNoAttr}" data-sub="${idx}"${dynStyle} class="blank-input ${wCls}">`;
+          formatted = wrapInlineBlankWithPunct(formatted, new RegExp(`\\[\\[${idx}\\]\\]`), inp);
         });
         bodyHtml = `<span>${formatted}</span>`;
       } else if (q.type === 'mc') {
@@ -12547,6 +12686,53 @@ function generateChiUpperEvalPaper() {
       }
       if (tone > 0 && !/[1-4]$/.test(converted)) converted += String(tone);
       return converted.toUpperCase();
+    }
+
+    function normalizeTimeAns(raw) {
+      let s = String(raw || '').trim();
+      if (!s) return null;
+      s = s.replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+      s = s.toLowerCase();
+      // Remove Chinese/English AM/PM markers and spaces
+      s = s.replace(/^(上午|下午|早上|晚上|凌晨|中午|傍晚|翌日|am|pm|a\.m\.|p\.m\.)+/gi, '');
+      s = s.replace(/(上午|下午|早上|晚上|凌晨|中午|傍晚|am|pm|a\.m\.|p\.m\.|\s)+$/gi, '');
+      s = s.replace(/\s+/g, '');
+      // Match 12時15分 / 12點15分 / 12:15 / 12.15
+      let m = s.match(/^(\d{1,2})[時点點:：.](\d{1,2})分?$/);
+      if (!m) {
+        // Match 12時整 / 12時正 / 12點
+        m = s.match(/^(\d{1,2})[時点點](整|正)?$/);
+        if (m) return `${parseInt(m[1], 10)}:00`;
+        return null;
+      }
+      const hh = parseInt(m[1], 10);
+      const mm = parseInt(m[2], 10);
+      if (isNaN(hh) || isNaN(mm) || hh > 24 || mm > 59) return null;
+      return `${hh}:${String(mm).padStart(2, '0')}`;
+    }
+
+    function isSmartAnswerMatch(rawUser, expected, unit) {
+      const uNorm = normalizeAnsStr(rawUser);
+      const eNorm = normalizeAnsStr(expected);
+      if (!uNorm) return false;
+      if (uNorm === eNorm) return true;
+      // 1. Time format forgiving comparison (12:15, 12:15 am, 12時15分, 09:05 vs 9:05)
+      const expTime = normalizeTimeAns(expected);
+      if (expTime) {
+        const usrTime = normalizeTimeAns(rawUser);
+        if (usrTime && usrTime === expTime) return true;
+      }
+      // 2. Unit-tolerant comparison (e.g. user typed "145分鐘" when ans="145" and unit="分鐘")
+      if (unit) {
+        const stripped = String(rawUser || '').trim().replace(new RegExp(`${String(unit).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i'), '').trim();
+        if (stripped && normalizeAnsStr(stripped) === eNorm) return true;
+      }
+      // 3. Numeric equivalence (e.g. "6.0" vs "6")
+      const uNum = Number(uNorm), eNum = Number(eNorm);
+      if (!isNaN(uNum) && !isNaN(eNum) && /^[-+]?\d+(\.\d+)?$/.test(uNorm) && /^[-+]?\d+(\.\d+)?$/.test(eNorm)) {
+        if (Math.abs(uNum - eNum) < 1e-6) return true;
+      }
+      return false;
     }
 
     // Ultra-forgiving sentence-order normalizer: ignores ANY separator/arrow/bracket/punctuation
@@ -12897,7 +13083,7 @@ function generateChiUpperEvalPaper() {
       const maxM = paper.maxMarks ? paper.maxMarks : ((appState.grade === 'eng_p3u3' || appState.grade === 'eng_p6u3') ? 50 : 100);
       const headerScore = document.getElementById('paperHeaderScore');
       const totalNum = document.getElementById('totalScoreNum');
-      if (headerScore) headerScore.textContent = `${earned} / ${maxM}`;
+      if (headerScore) headerScore.textContent = String(earned);
       if (totalNum) totalNum.textContent = String(earned);
       return { earned, maxM };
     }
@@ -13220,9 +13406,8 @@ ${blocks}
             isCorrect = resultObj.isCorrect;
             if (resultObj.status === 'needs_review') needsReviewCount++;
           } else {
-            const userNorm = normalizeAnsStr(rawVal);
-            const accepted = [q.ans, ...(q.acceptAlts || [])].map(normalizeAnsStr);
-            isCorrect = Boolean(userNorm && accepted.includes(userNorm));
+            const acceptedRaw = [q.ans, ...(q.acceptAlts || [])];
+            isCorrect = acceptedRaw.some(exp => isSmartAnswerMatch(rawVal, exp, q.unit));
             if (isCorrect) earnedQ = q.marks;
           }
         } else if (q.type === 'multi') {
@@ -13230,7 +13415,7 @@ ${blocks}
             let correctCount = 0;
             q.ans.forEach((expected, idx) => {
               const inputEl = findPaperInput(q.no, idx);
-              if (normalizeAnsStr(inputEl ? inputEl.value : '') === normalizeAnsStr(expected)) correctCount++;
+              if (isSmartAnswerMatch(inputEl ? inputEl.value : '', expected, q.unit)) correctCount++;
             });
             const rawScore = correctCount * (q.perBlankMarks || 1);
             earnedQ = q.maxCapMarks ? Math.min(q.maxCapMarks, rawScore) : rawScore;
@@ -13238,7 +13423,7 @@ ${blocks}
           } else {
             isCorrect = q.ans.every((expected, idx) => {
               const inputEl = findPaperInput(q.no, idx);
-              return normalizeAnsStr(inputEl ? inputEl.value : '') === normalizeAnsStr(expected);
+              return isSmartAnswerMatch(inputEl ? inputEl.value : '', expected, q.unit);
             });
             if (isCorrect) earnedQ = q.marks;
           }
@@ -13270,7 +13455,7 @@ ${blocks}
       appState.showAnswers = true;
       document.getElementById('printableAnswerSection').classList.remove('hidden');
       const maxM = appState.currentPaper && appState.currentPaper.maxMarks ? appState.currentPaper.maxMarks : ((appState.grade === 'eng_p3u3' || appState.grade === 'eng_p6u3') ? 50 : 100);
-      document.getElementById('paperHeaderScore').textContent = `${earned} / ${maxM}`;
+      document.getElementById('paperHeaderScore').textContent = String(earned);
       document.getElementById('totalScoreNum').textContent = String(earned);
 
       // Show or hide Open-Ended Reading Comprehension Semantic Grading Bar
@@ -13919,6 +14104,10 @@ ${blocks}
         el.classList.remove('hidden');
         el.style.display = 'block';
       });
+      clone.querySelectorAll('.print-only-inline').forEach(el => {
+        el.classList.remove('hidden');
+        el.style.display = 'inline';
+      });
 
       // Lock SVG dimensions so html2canvas renders geometry diagrams accurately on iOS WebKit
       const cloneSvgs = Array.from(clone.querySelectorAll('svg'));
@@ -13933,18 +14122,14 @@ ${blocks}
         }
       });
 
-      // Replace blank text inputs with crisp, generous underline spans so kids have plenty of handwriting room
+      // Replace blank text inputs with crisp baseline-aligned underline spans preserving dynamic width
       clone.querySelectorAll('input.blank-input').forEach(inp => {
         const span = document.createElement('span');
         const cls = inp.className || '';
-        let widthStyle = '120px';
+        let widthStyle = inp.style && inp.style.width ? inp.style.width : '6em';
         if (/\bw-full\b/.test(cls)) widthStyle = '92%';
-        else if (/\bw-64\b/.test(cls)) widthStyle = '240px';
-        else if (/\bcloze-handwrite\b/.test(cls) || /\bw-44\b/.test(cls) || /\bw-36\b/.test(cls)) widthStyle = '165px';
-        else if (/\bw-32\b/.test(cls)) widthStyle = '130px';
-        else if (/\bw-28\b/.test(cls)) widthStyle = '115px';
-        else if (/\bw-24\b/.test(cls)) widthStyle = '100px';
-        span.style.cssText = `display:inline-block;width:${widthStyle};min-width:100px;height:1.35em;border-bottom:1.5pt solid #0f172a;vertical-align:bottom;margin:0 5px;`;
+        else if (/\bw-64\b/.test(cls)) widthStyle = '15em';
+        span.style.cssText = `display:inline-block;width:${widthStyle};height:1.4em;line-height:1.4;border-bottom:1.5pt solid #0f172a;vertical-align:baseline;padding:0 6px;margin:0 4px;box-sizing:border-box;`;
         span.innerHTML = '&nbsp;';
         inp.replaceWith(span);
       });
@@ -15920,6 +16105,9 @@ ${blocks}
       appState.wizardGrade = 'p3';          // 'p3' | 'p6'
       appState.wizardSubject = 'chi';       // 'chi' | 'eng' | 'math' | 'hum' | 'sci'
       appState.selectedTemplateId = null;   // Mode B template id (curriculum or legacy)
+      appState.scopeCountMode = 'per_unit_5'; // per_unit_3 | per_unit_5 | per_unit_10 | total_10 | total_15 | total_20 | total_30
+      appState.chiFullCoverage = false;     // 中文詞語／成語全範圍出齊開關
+      appState.voiceDictLang = 'chi';       // 'chi' | 'eng'
       appState.printFontSize = (function() {
         try {
           const saved = localStorage.getItem('exam_studio_print_font_size');
@@ -15928,29 +16116,59 @@ ${blocks}
         return '16pt';
       })();
 
-      const P6_FALLBACK_IDIOMS = [
-        { q: '面對別人無稽的嘲笑，陳先生並不放在心上，只是 [[0]]，繼續專心做好自己的事。', a: '一笑置之', exp: '一笑置之：笑一笑就算了，表示不當作一回事。' },
-        { q: '弟弟把哥哥熬夜拼好的模型船摔得粉碎，氣得哥哥頓時 [[0]]，大發雷霆。', a: '七竅生煙', exp: '七竅生煙：形容氣憤到了極點。' },
-        { q: '聽到故事中那棟荒廢古宅傳來的詭異哭聲，膽小的他不禁 [[0]]，全身發抖。', a: '不寒而慄', exp: '不寒而慄：不冷而發抖，形容非常恐懼。' },
-        { q: '他忘記帶功課回校，上課時一直擔心被老師點名檢查，急得 [[0]]，坐立不安。', a: '如坐針氈', exp: '如坐針氈：形容心神不定、坐立不安。' },
-        { q: '聽完老師耐心分析這道數學題的關鍵步驟後，我頓時 [[0]]，原來解法這麼簡單！', a: '恍然大悟', exp: '恍然大悟：突然完全明白過來。' },
-        { q: '一次測驗失利並不可怕，我們應該檢討錯處，千萬不要因此 [[0]]，放棄努力。', a: '自暴自棄', exp: '自暴自棄：自己甘於落後，不求上進。' },
-        { q: '學校圖書館在暑假完成翻新工程後，空間更寬敞明亮，整座圖書館看起來 [[0]]。', a: '煥然一新', exp: '煥然一新：形容出現嶄新的面貌或氣象。' },
-        { q: '包青天向來 [[0]]，對任何欺壓百姓的惡霸都絕不輕饒。', a: '疾惡如仇', exp: '疾惡如仇：痛恨壞人壞事就像對待仇敵一樣。' }
-      ];
+      function parseScopeCountConfig() {
+        const mode = appState.scopeCountMode || 'per_unit_5';
+        if (mode.startsWith('per_unit_')) {
+          return { kind: 'per_unit', value: parseInt(mode.replace('per_unit_', ''), 10) || 5 };
+        }
+        if (mode.startsWith('total_')) {
+          return { kind: 'total', value: parseInt(mode.replace('total_', ''), 10) || 15 };
+        }
+        return { kind: 'per_unit', value: 5 };
+      }
 
-      // Build dynamic 3-dimension scope metadata from CURRICULUM_P3 / CURRICULUM_P6
+      window.onScopeCountModeChange = function(val) {
+        appState.scopeCountMode = val || 'per_unit_5';
+        appState.paperCount++;
+        generateMockPaper();
+        renderPaper();
+        showToast('已更新出題數量設定並重新組卷！', '📊');
+      };
+
+      window.onChiFullCoverageChange = function(checked) {
+        appState.chiFullCoverage = Boolean(checked);
+        appState.paperCount++;
+        generateMockPaper();
+        renderPaper();
+        showToast(appState.chiFullCoverage ? '已開啟「出齊所選範圍全部詞語／成語」模式！' : '已切換回依題量設定抽題', '✅');
+      };
+
+      function getYuesiIdioms() {
+        return Array.isArray(window.YUESI_100_IDIOMS) ? window.YUESI_100_IDIOMS : ((window.CURRICULUM_P3 && window.CURRICULUM_P3.chi && window.CURRICULUM_P3.chi.idiom) || []);
+      }
+
+      function filterByDifficulty(items, diff, count) {
+        if (!Array.isArray(items) || !items.length) return [];
+        const exact = items.filter(it => it.diff === diff);
+        const others = items.filter(it => it.diff !== diff);
+        const ordered = [...shuffle(exact), ...shuffle(others)];
+        return ordered.slice(0, Math.min(count, ordered.length));
+      }
+
+      // Build dynamic multi-dimension scope metadata from CURRICULUM_P3 / CURRICULUM_P6 + main vocab banks
       function getScopeSchema(g, s) {
         const P3 = window.CURRICULUM_P3;
         const P6 = window.CURRICULUM_P6;
+        const yuesi = getYuesiIdioms();
 
         if (g === 'p3' && P3) {
           if (s === 'chi') {
             return {
               dims: P3.chi.dimensions,
-              textbook: P3.chi.textbook.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked })),
+              textbook: P3.chi.vocabUnits.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked })),
               workbook: P3.chi.workbook.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked })),
-              idiom: P3.chi.idiom.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked }))
+              idiom: yuesi.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked })),
+              lessons: P3.chi.textbook.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked }))
             };
           }
           if (s === 'eng') {
@@ -15958,7 +16176,8 @@ ${blocks}
               dims: P3.eng.dimensions,
               textbook: P3.eng.textbook,
               workbook: P3.eng.workbook,
-              idiom: P3.eng.idiom
+              idiom: P3.eng.idiom,
+              lessons: []
             };
           }
           if (s === 'math') {
@@ -15966,7 +16185,8 @@ ${blocks}
               dims: P3.math.dimensions,
               textbook: P3.math.units.slice(0, 4).map(u => ({ id: u.id, label: u.label, defaultChecked: u.defaultChecked })),
               workbook: P3.math.units.slice(4).map(u => ({ id: u.id, label: u.label, defaultChecked: u.defaultChecked })),
-              idiom: [{ id: 'p3_math_roundup', label: '除法進一法與綜合思維', defaultChecked: true }]
+              idiom: [{ id: 'p3_math_roundup', label: '除法進一法與綜合思維', defaultChecked: true }],
+              lessons: []
             };
           }
           if (s === 'hum') {
@@ -15977,7 +16197,8 @@ ${blocks}
                 { id: 'hum_calc', label: '營養標籤數據計算', defaultChecked: true },
                 { id: 'hum_mc', label: '概念選擇與判斷', defaultChecked: true }
               ],
-              idiom: [{ id: 'hum_open', label: '生活情景短答題', defaultChecked: true }]
+              idiom: [{ id: 'hum_open', label: '生活情景短答題', defaultChecked: true }],
+              lessons: []
             };
           }
           if (s === 'sci') {
@@ -15988,44 +16209,46 @@ ${blocks}
                 { id: 'sci_exp', label: '科學實驗觀察與推理', defaultChecked: true },
                 { id: 'sci_cloze', label: '科學概念填充（不供詞）', defaultChecked: true }
               ],
-              idiom: [{ id: 'sci_open', label: '實驗應用短答', defaultChecked: true }]
+              idiom: [{ id: 'sci_open', label: '實驗應用短答', defaultChecked: true }],
+              lessons: []
             };
           }
         }
 
-        // P6 (First batch重點單元實裝 + 既有題庫平滑銜接)
+        // P6
         if (s === 'math' && P6 && P6.math) {
           return {
             dims: P6.math.dimensions,
             textbook: P6.math.units.filter(u => u.group === 'textbook').map(u => ({ id: u.id, label: u.label, defaultChecked: u.defaultChecked })),
             workbook: P6.math.units.filter(u => u.group === 'workbook').map(u => ({ id: u.id, label: u.label, defaultChecked: u.defaultChecked })),
-            idiom: P6.math.units.filter(u => u.group === 'idiom').map(u => ({ id: u.id, label: u.label, defaultChecked: u.defaultChecked }))
+            idiom: P6.math.units.filter(u => u.group === 'idiom').map(u => ({ id: u.id, label: u.label, defaultChecked: u.defaultChecked })),
+            lessons: []
           };
         }
         if (s === 'chi') {
+          const p6ChiUnits = (P6 && P6.chi && P6.chi.vocabUnits) || [
+            { id: 'u1', label: '單元一（10詞・第1、3課）', defaultChecked: true },
+            { id: 'u2', label: '單元二（10詞・第5、6課）', defaultChecked: true },
+            { id: 'u3', label: '單元三（10詞・第7、8課）', defaultChecked: true },
+            { id: 'u4', label: '單元四（10詞・第13、14課）', defaultChecked: false },
+            { id: 'u5', label: '單元五（10詞・第9、10課）', defaultChecked: false },
+            { id: 'p6_sentences', label: '✨ 附：背默金句填充', defaultChecked: true }
+          ];
           return {
             dims: [
-              { key: 'textbook', title: '課本課次（六上單元一至五・不供詞）', icon: '📖' },
-              { key: 'workbook', title: '作業語文知識單元', icon: '📝' },
-              { key: 'idiom', title: '成語／補充範圍（不供詞）', icon: '🏮' }
+              { key: 'textbook', title: '識字加油站（單元1–5・共50詞＋背默金句・不供詞）', icon: '🏮' },
+              { key: 'workbook', title: '語文知識與高階辨析', icon: '📝' },
+              { key: 'idiom', title: '躍思《100個小學生必學成語》（8大法寶・不供詞）', icon: '✨' }
             ],
-            textbook: [
-              { id: 'u1', label: '單元一（第1、3課）', defaultChecked: true },
-              { id: 'u2', label: '單元二（第5、6課）', defaultChecked: true },
-              { id: 'u3', label: '單元三（第7、8課）', defaultChecked: true },
-              { id: 'u4', label: '單元四（第13、14課）', defaultChecked: false },
-              { id: 'u5', label: '單元五（第9、10課）', defaultChecked: false }
-            ],
+            textbook: p6ChiUnits,
             workbook: [
               { id: 'sentence_order', label: '排句成段', defaultChecked: true },
               { id: 'rhetoric', label: '修辭手法辨析', defaultChecked: true },
               { id: 'expository', label: '說明方法與標點', defaultChecked: false },
-              { id: 'reading_deep', label: '閱讀理解篇章', defaultChecked: true }
+              { id: 'p6_challenges', label: '高階近義與語境辨析', defaultChecked: true }
             ],
-            idiom: [
-              { id: 'idiom_u3', label: '高小成語填充（不供詞）', defaultChecked: true },
-              { id: 'vocab_nobank', label: '不供詞詞語補充', defaultChecked: true }
-            ]
+            idiom: yuesi.map(x => ({ id: x.id, label: x.label, defaultChecked: x.defaultChecked })),
+            lessons: []
           };
         }
         if (s === 'eng') {
@@ -16043,7 +16266,8 @@ ${blocks}
               { id: 'proofreading', label: 'Proofreading 改錯', defaultChecked: true },
               { id: 'sentence_wb', label: 'Sentence Making 造句', defaultChecked: true }
             ],
-            idiom: [{ id: 'reading_eng', label: 'Reading Comprehension', defaultChecked: true }]
+            idiom: [{ id: 'reading_eng', label: 'Reading Comprehension', defaultChecked: true }],
+            lessons: []
           };
         }
         if (s === 'hum') {
@@ -16058,7 +16282,8 @@ ${blocks}
               { id: 'p6_trade', label: '世界貿易與貧富差距', defaultChecked: true }
             ],
             workbook: [{ id: 'p6_hum_data', label: '圖表與新聞分析', defaultChecked: true }],
-            idiom: [{ id: 'p6_hum_dev', label: '國家發展與全球議題', defaultChecked: false }]
+            idiom: [{ id: 'p6_hum_dev', label: '國家發展與全球議題', defaultChecked: false }],
+            lessons: []
           };
         }
         return {
@@ -16072,7 +16297,8 @@ ${blocks}
             { id: 'p6_inertia', label: 'Inertia & Gears / Pulleys', defaultChecked: true }
           ],
           workbook: [{ id: 'p6_sci_exp', label: 'Inclined Plane Experiment', defaultChecked: true }],
-          idiom: [{ id: 'p6_sci_app', label: 'Daily Physics Application', defaultChecked: false }]
+          idiom: [{ id: 'p6_sci_app', label: 'Daily Physics Application', defaultChecked: false }],
+          lessons: []
         };
       }
 
@@ -16085,7 +16311,8 @@ ${blocks}
           scopeSelections[key] = {
             textbook: (schema.textbook || []).filter(x => x.defaultChecked).map(x => x.id),
             workbook: (schema.workbook || []).filter(x => x.defaultChecked).map(x => x.id),
-            idiom: (schema.idiom || []).filter(x => x.defaultChecked).map(x => x.id)
+            idiom: (schema.idiom || []).filter(x => x.defaultChecked).map(x => x.id),
+            lessons: (schema.lessons || []).filter(x => x.defaultChecked).map(x => x.id)
           };
         }
         return scopeSelections[key];
@@ -16100,7 +16327,8 @@ ${blocks}
         const groups = [
           { key: 'textbook', wrapId: 'scopeGroupTextbook', iconId: 'scopeIconTextbook', titleId: 'scopeTitleTextbook', listId: 'scopeTextbookList', countId: 'scopeTextbookCount' },
           { key: 'workbook', wrapId: 'scopeGroupWorkbook', iconId: 'scopeIconWorkbook', titleId: 'scopeTitleWorkbook', listId: 'scopeWorkbookList', countId: 'scopeWorkbookCount' },
-          { key: 'idiom', wrapId: 'scopeGroupIdiom', iconId: 'scopeIconIdiom', titleId: 'scopeTitleIdiom', listId: 'scopeIdiomList', countId: 'scopeIdiomCount' }
+          { key: 'idiom', wrapId: 'scopeGroupIdiom', iconId: 'scopeIconIdiom', titleId: 'scopeTitleIdiom', listId: 'scopeIdiomList', countId: 'scopeIdiomCount' },
+          { key: 'lessons', wrapId: 'scopeGroupLessons', iconId: 'scopeIconLessons', titleId: 'scopeTitleLessons', listId: 'scopeLessonsList', countId: 'scopeLessonsCount' }
         ];
 
         groups.forEach((grp, idx) => {
@@ -16129,6 +16357,13 @@ ${blocks}
             }).join('');
           }
         });
+
+        const chiFullWrap = document.getElementById('chiFullCoverageWrap');
+        if (chiFullWrap) chiFullWrap.classList.toggle('hidden', s !== 'chi');
+        const chiFullChk = document.getElementById('chiFullCoverageChk');
+        if (chiFullChk) chiFullChk.checked = Boolean(appState.chiFullCoverage);
+        const cntSel = document.getElementById('scopeCountModeSelect');
+        if (cntSel && cntSel.value !== appState.scopeCountMode) cntSel.value = appState.scopeCountMode;
       };
 
       window.toggleScopeChip = function(groupKey, itemId, isChecked) {
@@ -16154,6 +16389,126 @@ ${blocks}
       };
 
       // =======================================================================
+      // MODE C: ENGLISH VOICE DICTATION STUDIO (Web Speech API en-GB)
+      // =======================================================================
+      window.playEngDictSentence = function(idx, slow) {
+        if (!('speechSynthesis' in window)) {
+          showToast('此瀏覽器不支援語音朗讀功能。', '🔇');
+          return;
+        }
+        const list = window._engVoiceDictItems || [];
+        const item = list[idx];
+        if (!item) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(item.speak);
+        utter.lang = 'en-GB';
+        utter.rate = slow ? 0.72 : 0.92;
+        window.speechSynthesis.speak(utter);
+        showToast(`🔊 正在${slow ? '慢速' : '正常'}朗讀第 ${idx + 1} 題…`, '🎧');
+      };
+
+      window.playAllEngDict = function(slow) {
+        if (!('speechSynthesis' in window)) {
+          showToast('此瀏覽器不支援語音朗讀功能。', '🔇');
+          return;
+        }
+        const list = window._engVoiceDictItems || [];
+        if (!list.length) return;
+        window.speechSynthesis.cancel();
+        list.forEach((item, i) => {
+          const u = new SpeechSynthesisUtterance(`Number ${i + 1}. ${item.speak}`);
+          u.lang = 'en-GB';
+          u.rate = slow ? 0.72 : 0.9;
+          window.speechSynthesis.speak(u);
+        });
+        showToast(`🔊 開始連續${slow ? '慢速' : '正常'}朗讀全部 ${list.length} 題英語默書…`, '🎧');
+      };
+
+      window.stopEngDictSpeech = function() {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        showToast('已停止英語朗讀', '⏹️');
+      };
+
+      window.generateEngVoiceDictPaper = function() {
+        const isP3 = appState.wizardGrade === 'p3';
+        const items = isP3
+          ? [
+              { speak: 'The farmer feeds the hungry sheep on the grass every morning.', prompt: '聽寫填空：The farmer feeds the hungry [[0]] on the grass every morning.', ans: 'sheep', exp: 'sheep（綿羊，單複數同形）' },
+              { speak: 'Remember to bring a sandwich and a bottle of water for the school picnic.', prompt: '聽寫填空：Remember to bring a [[0]] and a bottle of water for the school picnic.', ans: 'sandwich', exp: 'sandwich（三文治）' },
+              { speak: 'My pet turtle walks very slowly and likes eating lettuce.', prompt: '聽寫填空：My pet [[0]] walks very slowly and likes eating lettuce.', ans: 'turtle', exp: 'turtle（烏龜）' },
+              { speak: 'Please put plastic bottles into the recycling bin.', prompt: '聽寫填空：Please put plastic bottles into the [[0]] bin.', ans: 'recycling', exp: 'recycling（循環再造／回收）' },
+              { speak: 'At Mid-Autumn Festival, children carry colourful lanterns in the park.', prompt: '聽寫填空：At Mid-Autumn Festival, children carry colourful [[0]] in the park.', ans: 'lanterns', exp: 'lanterns（燈籠）' },
+              { speak: 'Tim always feeds his dog before going to school.', prompt: '聽寫填空：Tim [[0]] feeds his dog before going to school.', ans: 'always', exp: 'always（總是）' }
+            ]
+          : [
+              { speak: 'Have you ever been on safari? It is an exciting adventure to see wild animals in nature.', prompt: 'Unseen Dictation：Have you ever been on [[0]]? It is an [[1]] adventure to see wild animals in nature.', type: 'multi', ans: ['safari', 'exciting'], exp: 'safari / exciting' },
+              { speak: 'Last weekend, our class visited an underground cave with a brave guide.', prompt: 'Unseen Dictation：Last weekend, our class visited an [[0]] cave with a brave [[1]].', type: 'multi', ans: ['underground', 'guide'], exp: 'underground / guide' },
+              { speak: 'Everyone wore a safety helmet and a tight harness before climbing.', prompt: 'Unseen Dictation：Everyone wore a safety [[0]] and a tight [[1]] before climbing.', type: 'multi', ans: ['helmet', 'harness'], exp: 'helmet / harness' },
+              { speak: 'Although the challenge was unusual, it was a successful trip that we will never forget.', prompt: 'Unseen Dictation：Although the challenge was [[0]], it was a [[1]] trip that we will never forget.', type: 'multi', ans: ['unusual', 'successful'], exp: 'unusual / successful' },
+              { speak: 'Protecting endangered animals is an important responsibility for everyone.', prompt: 'Unseen Dictation：Protecting [[0]] animals is an important [[1]] for everyone.', type: 'multi', ans: ['endangered', 'responsibility'], exp: 'endangered / responsibility' }
+            ];
+
+        window._engVoiceDictItems = items;
+        const audioConsole = `
+          <div class="my-2 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2.5 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-indigo-900">🎧 ${isP3 ? 'P.3 Lighthouse Book 5' : 'P.6 Unit 3 Unseen Dictation'} 英語語音默書控制台（Web Speech API ` + '`en-GB`' + `）：</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="window.playAllEngDict(false)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">▶️ 連續正常朗讀</button>
+                <button type="button" onclick="window.playAllEngDict(true)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-300 text-xs font-bold transition">🐢 連續慢速朗讀</button>
+                <button type="button" onclick="window.stopEngDictSpeech()" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition">⏹️ 停止</button>
+              </div>
+            </div>
+            <div class="text-[11px] text-indigo-700">💡 學生可按每題前方的「🔊／🐢」獨立重聽發音，填寫橫線後按「✅ 批改並計分」即時核對拼字！</div>
+          </div>`;
+
+        const questions = items.map((it, idx) => {
+          const btnBar = `<span class="no-print inline-flex items-center gap-1 mr-2 align-middle">
+            <button type="button" onclick="window.playEngDictSentence(${idx}, false)" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">🔊 朗讀</button>
+            <button type="button" onclick="window.playEngDictSentence(${idx}, true)" class="px-2 py-0.5 rounded bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300 text-[11px] font-bold">🐢 慢速</button>
+          </span>`;
+          return {
+            no: `D-${idx + 1}`,
+            part: 1,
+            marks: it.type === 'multi' ? 4 : 2,
+            type: it.type || 'single',
+            clozeHandwrite: true,
+            sectionHeaderHtml: idx === 0 ? audioConsole : null,
+            prompt: `${btnBar}${it.prompt}`,
+            ans: it.ans,
+            perBlankMarks: it.type === 'multi' ? 2 : undefined,
+            explain: `完整句：${it.speak}（重點詞：${it.exp}）`
+          };
+        });
+
+        const totalMarks = questions.reduce((s, q) => s + q.marks, 0);
+        appState.grade = isP3 ? 'eng_p3u3' : 'eng_p6u3';
+        appState.currentPaper = {
+          grade: appState.grade,
+          customTitle: isP3 ? 'Primary 3 English — Voice Dictation Studio' : 'Primary 6 English — Unseen Dictation Voice Studio',
+          customSubtitle: `${isP3 ? 'P.3 英語語音默書練習' : 'P.6 英語 Unseen Dictation 語音默書'}（滿分 ${totalMarks} 分・點擊朗讀即場聽寫）`,
+          maxMarks: totalMarks,
+          durationMinutes: 15,
+          seedId: `#${isP3 ? 'P3' : 'P6'}ENG-DICT-${String(appState.paperCount).padStart(2, '0')}`,
+          customSectionMeta: {
+            1: { title: `Part A. Voice Dictation Listening & Spelling (${totalMarks} marks)`, gridCols: 'grid-cols-1 gap-y-4' }
+          },
+          questions
+        };
+      };
+
+      window.openVoiceDictationMode = function(lang) {
+        appState.examGenMode = 'voice';
+        appState.voiceDictLang = lang === 'eng' ? 'eng' : 'chi';
+        appState.customTitleEdited = false;
+        window.syncWizardUI();
+        appState.paperCount++;
+        generateMockPaper();
+        renderPaper();
+        showToast(lang === 'eng' ? '已開啟【英語語音默書練習室】！' : '已開啟【普通話讀默／背默練習室】！', '🎙️');
+      };
+
+      // =======================================================================
       // MODE A: MULTI-DIMENSIONAL CROSS-SCOPE PAPER GENERATOR
       // =======================================================================
       window.generateScopedPaper = function() {
@@ -16162,74 +16517,113 @@ ${blocks}
         const sel = ensureScopeState(g, s);
         const schema = getScopeSchema(g, s);
         const diff = appState.difficulty || 'advanced';
-        const gLabel = g === 'p3' ? '三年級' : '六年級';
-        const gCode = g.toUpperCase();
-        const cnNums = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+        const cntCfg = parseScopeCountConfig();
+        const fullChi = Boolean(appState.chiFullCoverage && s === 'chi');
+        const cnNums = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
 
-        if (sel.textbook.length + sel.workbook.length + sel.idiom.length === 0 && schema.textbook[0]) {
+        if ((sel.textbook.length + sel.workbook.length + sel.idiom.length + (sel.lessons || []).length) === 0 && schema.textbook[0]) {
           sel.textbook = [schema.textbook[0].id];
           window.renderScopeSelectors();
         }
 
         const P3 = window.CURRICULUM_P3;
         const P6 = window.CURRICULUM_P6;
+        const yuesiAll = getYuesiIdioms();
 
-        // ----- P3 中文科（三上第1–16課不供詞 + 作業語文知識 + 躍思100成語無選項框） -----
+        // ----- P3 中文科（識字加油站 58 詞 + 躍思 100 成語 8 法寶 + 三上第 1–16 課補充 + 作業語文知識） -----
         if (g === 'p3' && s === 'chi' && P3) {
           const questions = [];
           const customSectionMeta = {};
           let partIdx = 0;
 
-          // 1. 課本課次（不供詞填充，嚴格無詞語選項框）
-          const chosenLessons = P3.chi.textbook.filter(l => sel.textbook.includes(l.id));
-          if (chosenLessons.length) {
-            const vocabItems = [];
-            chosenLessons.forEach(l => l.items.forEach(it => vocabItems.push({ ...it, lessonLabel: l.label })));
-            const picked = shuffle(vocabItems).slice(0, Math.min(10, vocabItems.length));
-            partIdx++;
-            const cn = cnNums[partIdx - 1] || String(partIdx);
-            customSectionMeta[partIdx] = {
-              title: `（${cn}）不供詞填充：三上課本詞語運用（${picked.length * 2}% @2%）`,
-              gridCols: 'grid-cols-1 gap-y-3'
-            };
-            picked.forEach((v, idx) => {
-              questions.push({
-                no: `${cn}-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
-                catKey: 'vocab_cloze', sectionHeaderHtml: null,
-                prompt: window.pickClozeSentence ? window.pickClozeSentence(v.a, v.q, '[[0]]') : v.q,
-                ans: [v.a],
-                explain: `出處：${v.lessonLabel}｜正確詞語：<strong>${v.a}</strong>（${v.exp}）`
+          // 1. 識字加油站（單元 1–5 自由勾選，共 58 詞，嚴格不供詞）
+          const unitNums = sel.textbook.map(id => Number(String(id).replace('u', ''))).filter(n => !isNaN(n) && n > 0);
+          if (unitNums.length) {
+            const filteredVocab = P3_CHI_VOCAB_BANK.filter(v => unitNums.includes(v.unit));
+            const targetN = fullChi
+              ? filteredVocab.length
+              : (cntCfg.kind === 'per_unit' ? Math.min(filteredVocab.length, unitNums.length * cntCfg.value) : Math.min(filteredVocab.length, Math.max(4, Math.round(cntCfg.value * 0.45))));
+            const picked = fullChi ? shuffle(filteredVocab) : shuffle(filteredVocab).slice(0, targetN);
+            if (picked.length) {
+              partIdx++;
+              const cn = cnNums[partIdx - 1] || String(partIdx);
+              customSectionMeta[partIdx] = {
+                title: `（${cn}）不供詞填充：小三識字加油站（單元 ${unitNums.join('、')}・共 ${picked.length} 詞）（${picked.length * 2}% @2%）`,
+                gridCols: 'grid-cols-1 gap-y-3'
+              };
+              picked.forEach((v, idx) => {
+                questions.push({
+                  no: `${cn}-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
+                  catKey: 'vocab_cloze', sectionHeaderHtml: null,
+                  prompt: window.pickClozeSentence ? window.pickClozeSentence(v.word, v.q, '[[0]]') : v.q,
+                  ans: [v.word],
+                  explain: `出處：識字加油站 單元${v.unit}・${v.lesson}｜正確詞語：<strong>${v.word}</strong>（${v.hint}）`
+                });
               });
-            });
+            }
           }
 
-          // 2. 躍思100成語（嚴格不設詞語選項框，句中保留足夠手寫橫線）
-          const chosenIdioms = P3.chi.idiom.filter(t => sel.idiom.includes(t.id));
+          // 2. 課本課次補充（三上第 1–16 課單課自由跳選，已校準真實詞語）
+          const chosenLessons = P3.chi.textbook.filter(l => (sel.lessons || []).includes(l.id));
+          if (chosenLessons.length) {
+            const lessonItems = [];
+            chosenLessons.forEach(l => l.items.forEach(it => lessonItems.push({ ...it, lessonLabel: l.label })));
+            const targetN = fullChi
+              ? lessonItems.length
+              : (cntCfg.kind === 'per_unit' ? Math.min(lessonItems.length, chosenLessons.length * cntCfg.value) : Math.min(lessonItems.length, Math.max(4, Math.round(cntCfg.value * 0.35))));
+            const picked = fullChi ? shuffle(lessonItems) : shuffle(lessonItems).slice(0, targetN);
+            if (picked.length) {
+              partIdx++;
+              const cn = cnNums[partIdx - 1] || String(partIdx);
+              customSectionMeta[partIdx] = {
+                title: `（${cn}）不供詞填充：三上課本課次詞語補充（共 ${picked.length} 題）（${picked.length * 2}% @2%）`,
+                gridCols: 'grid-cols-1 gap-y-3'
+              };
+              picked.forEach((v, idx) => {
+                questions.push({
+                  no: `${cn}-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
+                  catKey: 'vocab_cloze', sectionHeaderHtml: null,
+                  prompt: window.pickClozeSentence ? window.pickClozeSentence(v.a, v.q, '[[0]]') : v.q,
+                  ans: [v.a],
+                  explain: `出處：${v.lessonLabel}｜正確詞語：<strong>${v.a}</strong>（${v.exp}）`
+                });
+              });
+            }
+          }
+
+          // 3. 躍思《100個小學生必學成語》（8大法寶，嚴格無選項詞庫）
+          const chosenIdioms = yuesiAll.filter(t => sel.idiom.includes(t.id));
           if (chosenIdioms.length) {
             const idiomItems = [];
             chosenIdioms.forEach(t => t.items.forEach(it => idiomItems.push({ ...it, themeLabel: t.label })));
-            const picked = shuffle(idiomItems).slice(0, Math.min(8, idiomItems.length));
-            partIdx++;
-            const cn = cnNums[partIdx - 1] || String(partIdx);
-            customSectionMeta[partIdx] = {
-              title: `（${cn}）成語填充：躍思100成語（不供詞，請在橫線上填寫四字成語）（${picked.length * 2}% @2%）`,
-              gridCols: 'grid-cols-1 gap-y-3'
-            };
-            picked.forEach((it, idx) => {
-              questions.push({
-                no: `${cn}-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
-                catKey: 'idiom_cloze', sectionHeaderHtml: null,
-                prompt: window.pickClozeSentence ? window.pickClozeSentence(it.a, it.q, '[[0]]') : it.q,
-                ans: [it.a],
-                explain: `範圍：${it.themeLabel}｜${it.exp}`
+            const targetN = fullChi
+              ? idiomItems.length
+              : (cntCfg.kind === 'per_unit' ? Math.min(idiomItems.length, chosenIdioms.length * cntCfg.value) : Math.min(idiomItems.length, Math.max(4, Math.round(cntCfg.value * 0.35))));
+            const picked = fullChi ? shuffle(idiomItems) : shuffle(idiomItems).slice(0, targetN);
+            if (picked.length) {
+              partIdx++;
+              const cn = cnNums[partIdx - 1] || String(partIdx);
+              customSectionMeta[partIdx] = {
+                title: `（${cn}）成語填充：躍思《100個小學生必學成語》（不供詞・共 ${picked.length} 題）（${picked.length * 2}% @2%）`,
+                gridCols: 'grid-cols-1 gap-y-3'
+              };
+              picked.forEach((it, idx) => {
+                questions.push({
+                  no: `${cn}-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
+                  catKey: 'idiom_cloze', sectionHeaderHtml: null,
+                  prompt: window.pickClozeSentence ? window.pickClozeSentence(it.a, it.q, '[[0]]') : it.q,
+                  ans: [it.a],
+                  explain: `章節：${it.themeLabel}｜${it.exp}`
+                });
               });
-            });
+            }
           }
 
-          // 3. 作業語文知識單元（6 大分類）
+          // 4. 作業語文知識與難度分層題（standard / advanced / olympiad）
           const chosenWb = P3.chi.workbook.filter(w => sel.workbook.includes(w.id));
+          const wbPerCat = cntCfg.kind === 'per_unit' ? Math.min(4, Math.max(2, Math.ceil(cntCfg.value / 2))) : 2;
           chosenWb.forEach(wb => {
-            const picked = shuffle(wb.items).slice(0, Math.min(2, wb.items.length));
+            const picked = filterByDifficulty(wb.items, diff, wbPerCat);
             if (!picked.length) return;
             partIdx++;
             const cn = cnNums[partIdx - 1] || String(partIdx);
@@ -16246,18 +16640,18 @@ ${blocks}
           const totalMarks = questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0) || 100;
           appState.currentPaper = {
             grade: 'chi_p3',
-            customTitle: '小學三年級中文科・多維度範圍模擬評估卷',
-            customSubtitle: `三年級中文科（課本 ${chosenLessons.length} 課・作業 ${chosenWb.length} 項・躍思成語 ${chosenIdioms.length} 組）`,
+            customTitle: '小學三年級中文科・教學範圍模擬評估卷',
+            customSubtitle: `三年級中文科（識字加油站 ${unitNums.length} 單元・躍思成語 ${chosenIdioms.length} 法寶・課本補充 ${chosenLessons.length} 課・共 ${questions.length} 題${fullChi ? '・全範圍出齊' : ''}）`,
             maxMarks: totalMarks,
-            durationMinutes: 45,
-            seedId: `#P3CHI-SCP-${String(appState.paperCount).padStart(2, '0')}`,
+            durationMinutes: Math.max(30, Math.min(60, Math.round(questions.length * 1.5))),
+            seedId: `#P3CHI-${diff.slice(0, 3).toUpperCase()}-${String(appState.paperCount).padStart(2, '0')}`,
             customSectionMeta,
             questions
           };
           return;
         }
 
-        // ----- P3 英文科（Lighthouse Book 5: Unit 1–5 + 5 大題型） -----
+        // ----- P3 英文科（Lighthouse Book 5 + 難度分級 + 尖子混合時態綜合短文） -----
         if (g === 'p3' && s === 'eng' && P3) {
           const questions = [];
           const customSectionMeta = {};
@@ -16267,11 +16661,12 @@ ${blocks}
 
           const activeUnits = sel.textbook.length ? sel.textbook : ['u1', 'u2', 'u3'];
           const allSelectedTypes = [...sel.workbook, ...sel.idiom];
+          const perTypeN = cntCfg.kind === 'per_unit' ? cntCfg.value : Math.max(3, Math.ceil(cntCfg.value / Math.max(1, allSelectedTypes.length)));
 
           if (allSelectedTypes.includes('unit_vocab')) {
             const vPool = [];
             activeUnits.forEach(u => { if (pools.unit_vocab[u]) vPool.push(...pools.unit_vocab[u]); });
-            const picked = shuffle(vPool).slice(0, Math.min(6, vPool.length));
+            const picked = filterByDifficulty(vPool, diff, Math.min(vPool.length, perTypeN));
             if (picked.length) {
               partIdx++;
               const pt = partLetters[partIdx - 1];
@@ -16282,23 +16677,35 @@ ${blocks}
           if (allSelectedTypes.includes('freq_timetable')) {
             partIdx++;
             const pt = partLetters[partIdx - 1];
-            const picked = shuffle(pools.freq_timetable);
+            const picked = filterByDifficulty(pools.freq_timetable, diff, Math.min(pools.freq_timetable.length, perTypeN));
             customSectionMeta[partIdx] = { title: `Part ${pt}. Adverbs of Frequency Timetable (${picked.length * 2} marks @2m)`, gridCols: 'grid-cols-1 gap-y-3' };
             picked.forEach((it, i) => questions.push({ no: `${pt}-${i + 1}`, part: partIdx, marks: 2, type: 'single', clozeHandwrite: true, prompt: it.prompt, ans: it.ans, explain: it.explain }));
           }
           if (allSelectedTypes.includes('num_unit_spell')) {
             partIdx++;
             const pt = partLetters[partIdx - 1];
-            const picked = shuffle(pools.num_unit_spell);
+            const picked = filterByDifficulty(pools.num_unit_spell, diff, Math.min(pools.num_unit_spell.length, perTypeN));
             customSectionMeta[partIdx] = { title: `Part ${pt}. Numbers & Units Spelling (${picked.length * 2} marks @2m)`, gridCols: 'grid-cols-1 gap-y-3' };
             picked.forEach((it, i) => questions.push({ no: `${pt}-${i + 1}`, part: partIdx, marks: 2, type: 'single', clozeHandwrite: true, prompt: it.prompt, ans: it.ans, explain: it.explain }));
           }
           if (allSelectedTypes.includes('mixed_tenses')) {
             partIdx++;
             const pt = partLetters[partIdx - 1];
-            const picked = shuffle(pools.mixed_tenses);
-            customSectionMeta[partIdx] = { title: `Part ${pt}. Mixed Tenses (${picked.length * 2} marks @2m)`, gridCols: 'grid-cols-1 gap-y-3' };
-            picked.forEach((it, i) => questions.push({ no: `${pt}-${i + 1}`, part: partIdx, marks: 2, type: 'single', clozeHandwrite: true, prompt: it.prompt, ans: it.ans, explain: it.explain }));
+            const picked = filterByDifficulty(pools.mixed_tenses, diff, Math.min(pools.mixed_tenses.length, perTypeN));
+            const secQs = [];
+            picked.forEach((it, i) => {
+              if (it.type === 'multi') {
+                secQs.push({ no: `${pt}-${i + 1}`, part: partIdx, marks: 4, type: 'multi', clozeHandwrite: true, prompt: it.promptMulti || it.prompt, ans: it.ans, perBlankMarks: 2, explain: it.explain });
+              } else {
+                secQs.push({ no: `${pt}-${i + 1}`, part: partIdx, marks: 2, type: 'single', clozeHandwrite: true, prompt: it.prompt, ans: it.ans, acceptAlts: it.acceptAlts, explain: it.explain });
+              }
+            });
+            if (diff === 'olympiad' && pools.olympiad_tense_passage) {
+              secQs.push({ ...pools.olympiad_tense_passage, no: `${pt}-${secQs.length + 1}`, part: partIdx, clozeHandwrite: true });
+            }
+            const secMarks = secQs.reduce((acc, q) => acc + q.marks, 0);
+            customSectionMeta[partIdx] = { title: `Part ${pt}. Mixed Tenses${diff === 'olympiad' ? ' (incl. Star Passage)' : ''} (${secMarks} marks)`, gridCols: 'grid-cols-1 gap-y-3' };
+            questions.push(...secQs);
           }
           if (allSelectedTypes.includes('reading_comp')) {
             partIdx++;
@@ -16313,17 +16720,17 @@ ${blocks}
           appState.currentPaper = {
             grade: 'eng_p3u3',
             customTitle: 'Primary 3 English — Lighthouse Book 5 Scoped Assessment',
-            customSubtitle: `P.3 English (${activeUnits.map(u => u.toUpperCase()).join(', ')}・${allSelectedTypes.length} Question Types)`,
+            customSubtitle: `P.3 English (${activeUnits.map(u => u.toUpperCase()).join(', ')}・${allSelectedTypes.length} Question Types・${diff.toUpperCase()})`,
             maxMarks: totalMarks,
             durationMinutes: 40,
-            seedId: `#P3ENG-SCP-${String(appState.paperCount).padStart(2, '0')}`,
+            seedId: `#P3ENG-${diff.slice(0, 3).toUpperCase()}-${String(appState.paperCount).padStart(2, '0')}`,
             customSectionMeta,
             questions
           };
           return;
         }
 
-        // ----- P3 數學科（三上 8 大單元動態出卷） -----
+        // ----- P3 數學科（三上 8 大單元參數化動態出卷＋難度引擎＋題量控制） -----
         if (g === 'p3' && s === 'math' && P3) {
           const pickedUnitIds = new Set([...sel.textbook, ...sel.workbook]);
           if (sel.idiom.includes('p3_math_roundup')) pickedUnitIds.add('u5_div');
@@ -16332,25 +16739,33 @@ ${blocks}
 
           const questions = [];
           const customSectionMeta = {};
+          const perUnitN = cntCfg.kind === 'per_unit'
+            ? cntCfg.value
+            : Math.max(1, Math.floor(cntCfg.value / list.length));
+          let remainder = cntCfg.kind === 'total' ? (cntCfg.value - perUnitN * list.length) : 0;
+
           list.forEach((unit, idx) => {
             const p = idx + 1;
             const cn = cnNums[idx] || String(p);
-            const genQs = unit.generate();
+            const want = perUnitN + (remainder > 0 ? 1 : 0);
+            if (remainder > 0) remainder--;
+            const genQs = unit.generate(want, diff);
             const secMarks = genQs.reduce((acc, q) => acc + (Number(q.marks) || 2), 0);
             customSectionMeta[p] = {
-              title: `（${cn}）${unit.label}（${secMarks}%）`,
+              title: `（${cn}）${unit.label}（${genQs.length} 題・${secMarks}%）`,
               gridCols: 'grid-cols-1 gap-y-4'
             };
             genQs.forEach((q, qi) => questions.push({ ...q, no: `${cn}-${qi + 1}`, part: p }));
           });
           const totalMarks = questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0) || 100;
+          const diffNames = { standard: '鞏固基礎', advanced: '進階挑戰', olympiad: '尖子星級' };
           appState.currentPaper = {
             grade: 'p3',
             customTitle: '小學三年級數學科・三上單元模擬評估卷',
-            customSubtitle: `三年級數學科（已選 ${list.length} 個單元・共 ${questions.length} 題）`,
+            customSubtitle: `三年級數學科（${diffNames[diff] || '進階挑戰'}・已選 ${list.length} 個單元・共 ${questions.length} 題）`,
             maxMarks: totalMarks,
-            durationMinutes: 45,
-            seedId: `#P3MATH-SCP-${String(appState.paperCount).padStart(2, '0')}`,
+            durationMinutes: Math.max(25, Math.min(60, Math.round(questions.length * 2))),
+            seedId: `#P3MATH-${diff.slice(0, 3).toUpperCase()}-${String(appState.paperCount).padStart(2, '0')}`,
             customSectionMeta,
             questions
           };
@@ -16409,7 +16824,7 @@ ${blocks}
           return;
         }
 
-        // ----- P6 數學科（首批重點單元：6上B 單元5 百分數應用 + 容量與體積單位轉換） -----
+        // ----- P6 數學科（參數化動態出題＋難度引擎＋題量控制） -----
         if (g === 'p6' && s === 'math' && P6 && P6.math) {
           const pickedIds = new Set([...sel.textbook, ...sel.workbook, ...sel.idiom]);
           const chosenUnits = P6.math.units.filter(u => pickedIds.has(u.id));
@@ -16418,90 +16833,139 @@ ${blocks}
           const questions = [];
           const customSectionMeta = {};
           let partIdx = 0;
+          const perUnitN = cntCfg.kind === 'per_unit'
+            ? cntCfg.value
+            : Math.max(2, Math.floor(cntCfg.value / list.length));
+          let remainder = cntCfg.kind === 'total' ? (cntCfg.value - perUnitN * list.length) : 0;
 
           list.forEach(unit => {
+            const want = perUnitN + (remainder > 0 ? 1 : 0);
+            if (remainder > 0) remainder--;
             if (typeof unit.generate === 'function') {
               partIdx++;
               const cn = cnNums[partIdx - 1] || String(partIdx);
-              const genQs = unit.generate();
+              const genQs = unit.generate(want, diff);
               const secMarks = genQs.reduce((acc, q) => acc + (Number(q.marks) || 2), 0);
-              customSectionMeta[partIdx] = { title: `（${cn}）${unit.label}（${secMarks}%）`, gridCols: 'grid-cols-1 gap-y-4' };
+              customSectionMeta[partIdx] = { title: `（${cn}）${unit.label}（${genQs.length} 題・${secMarks}%）`, gridCols: 'grid-cols-1 gap-y-4' };
               genQs.forEach((q, qi) => questions.push({ ...q, no: `${cn}-${qi + 1}`, part: partIdx }));
             } else if (unit.legacyParts) {
               generateP6Paper();
               const base = appState.currentPaper;
-              const subset = base.questions.filter(q => unit.legacyParts.includes(q.part)).slice(0, 6);
+              const subset = base.questions.filter(q => unit.legacyParts.includes(q.part)).slice(0, want);
               if (subset.length) {
                 partIdx++;
                 const cn = cnNums[partIdx - 1] || String(partIdx);
                 const secMarks = subset.reduce((acc, q) => acc + (Number(q.marks) || 2), 0);
-                customSectionMeta[partIdx] = { title: `（${cn}）${unit.label}（${secMarks}%）`, gridCols: 'grid-cols-1 gap-y-4' };
+                customSectionMeta[partIdx] = { title: `（${cn}）${unit.label}（${subset.length} 題・${secMarks}%）`, gridCols: 'grid-cols-1 gap-y-4' };
                 subset.forEach((q, qi) => questions.push({ ...q, no: `${cn}-${qi + 1}`, part: partIdx }));
               }
             } else if (unit.legacyModule === 'p6b') {
               generateP6BPaper();
               const base = appState.currentPaper;
-              const subset = base.questions.slice(0, 6);
+              const subset = base.questions.slice(0, want);
               if (subset.length) {
                 partIdx++;
                 const cn = cnNums[partIdx - 1] || String(partIdx);
                 const secMarks = subset.reduce((acc, q) => acc + (Number(q.marks) || 2), 0);
-                customSectionMeta[partIdx] = { title: `（${cn}）${unit.label}（${secMarks}%）`, gridCols: 'grid-cols-1 gap-y-4' };
+                customSectionMeta[partIdx] = { title: `（${cn}）${unit.label}（${subset.length} 題・${secMarks}%）`, gridCols: 'grid-cols-1 gap-y-4' };
                 subset.forEach((q, qi) => questions.push({ ...q, no: `${cn}-${qi + 1}`, part: partIdx }));
               }
             }
           });
 
           const totalMarks = questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0) || 100;
+          const diffNames = { standard: '鞏固基礎', advanced: '進階挑戰', olympiad: '尖子星級' };
           appState.currentPaper = {
             grade: 'p6',
             customTitle: '小學六年級數學科・重點單元模擬評估卷',
-            customSubtitle: `六年級數學科（${list.map(u => u.label.split('（')[0]).join('・')}）`,
+            customSubtitle: `六年級數學科（${diffNames[diff] || '進階挑戰'}・共 ${questions.length} 題・${list.map(u => u.label.split('（')[0]).join('・')}）`,
             maxMarks: totalMarks,
-            durationMinutes: 45,
-            seedId: `#P6MATH-SCP-${String(appState.paperCount).padStart(2, '0')}`,
+            durationMinutes: Math.max(25, Math.min(60, Math.round(questions.length * 2.5))),
+            seedId: `#P6MATH-${diff.slice(0, 3).toUpperCase()}-${String(appState.paperCount).padStart(2, '0')}`,
             customSectionMeta,
             questions
           };
           return;
         }
 
-        // ----- P6 中文科（不供詞 + 成語無選項框 + 深層語文 + 閱讀） -----
+        // ----- P6 中文科（識字加油站 50 詞＋背默金句 + 躍思 100 成語 8 法寶 + 深層語文） -----
         if (g === 'p6' && s === 'chi') {
           const questions = [];
           const customSectionMeta = {};
           let partIdx = 0;
 
-          const unitNums = sel.textbook.map(id => Number(id.replace('u', ''))).filter(n => !isNaN(n));
-          if (unitNums.length > 0 || sel.idiom.includes('vocab_nobank')) {
-            const filtered = unitNums.length > 0 ? P6_CHI_VOCAB_BANK.filter(v => unitNums.includes(v.unit)) : P6_CHI_VOCAB_BANK;
-            const picked = shuffle(filtered).slice(0, Math.min(8, filtered.length));
+          const unitNums = sel.textbook.map(id => Number(String(id).replace('u', ''))).filter(n => !isNaN(n) && n > 0);
+          const includeSentences = sel.textbook.includes('p6_sentences');
+          if (unitNums.length > 0) {
+            const filtered = P6_CHI_VOCAB_BANK.filter(v => unitNums.includes(v.unit));
+            const targetN = fullChi
+              ? filtered.length
+              : (cntCfg.kind === 'per_unit' ? Math.min(filtered.length, unitNums.length * cntCfg.value) : Math.min(filtered.length, Math.max(5, Math.round(cntCfg.value * 0.45))));
+            const picked = fullChi ? shuffle(filtered) : shuffle(filtered).slice(0, targetN);
             if (picked.length) {
               partIdx++;
               const cn = cnNums[partIdx - 1];
-              customSectionMeta[partIdx] = { title: `（${cn}）不供詞填充：課本詞語運用（${picked.length * 2}% @2%）`, gridCols: 'grid-cols-1 gap-y-3' };
+              customSectionMeta[partIdx] = { title: `（${cn}）不供詞填充：小六識字加油站（單元 ${unitNums.join('、')}・共 ${picked.length} 詞）（${picked.length * 2}% @2%）`, gridCols: 'grid-cols-1 gap-y-3' };
               picked.forEach((v, idx) => questions.push({
                 no: `${cn}-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
                 catKey: 'vocab_cloze', sectionHeaderHtml: null,
                 prompt: window.pickClozeSentence(v.word, v.q, '[[0]]'), ans: [v.word],
-                explain: `出處：單元${v.unit}・${v.lesson}｜正確詞語：<strong>${v.word}</strong>（${v.hint}）。`
+                explain: `出處：識字加油站 單元${v.unit}・${v.lesson}｜正確詞語：<strong>${v.word}</strong>（${v.hint}）。`
               }));
             }
           }
-          if (sel.idiom.includes('idiom_u3')) {
-            const picked = shuffle(P6_FALLBACK_IDIOMS).slice(0, 6);
-            partIdx++;
-            const cn = cnNums[partIdx - 1];
-            customSectionMeta[partIdx] = { title: `（${cn}）成語填充（不供詞，請在橫線上填寫四字成語）（${picked.length * 2}% @2%）`, gridCols: 'grid-cols-1 gap-y-3' };
-            picked.forEach((it, idx) => questions.push({
-              no: `${cn}-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
-              catKey: 'idiom_cloze', sectionHeaderHtml: null,
-              prompt: window.pickClozeSentence(it.a, it.q, '[[0]]'), ans: [it.a], explain: it.exp
-            }));
+
+          if (includeSentences && typeof P6_CHI_SENTENCES_BANK !== 'undefined') {
+            const sUnits = unitNums.length ? unitNums : [1, 2, 3, 4, 5];
+            const filteredS = P6_CHI_SENTENCES_BANK.filter(x => sUnits.includes(x.unit));
+            const pickedS = fullChi ? shuffle(filteredS) : shuffle(filteredS).slice(0, Math.min(filteredS.length, cntCfg.kind === 'per_unit' ? Math.max(3, cntCfg.value) : 4));
+            if (pickedS.length) {
+              partIdx++;
+              const cn = cnNums[partIdx - 1];
+              customSectionMeta[partIdx] = { title: `（${cn}）識字加油站・課文及背默金句填充（不供詞・共 ${pickedS.length} 題）（${pickedS.length * 2}% @2%）`, gridCols: 'grid-cols-1 gap-y-3' };
+              pickedS.forEach((it, idx) => questions.push({
+                no: `${cn}-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
+                catKey: 'vocab_cloze', sectionHeaderHtml: null,
+                prompt: it.prompt, ans: [it.ans], explain: it.explain
+              }));
+            }
           }
+
+          // 躍思《100個小學生必學成語》（8大法寶，嚴格無選項詞庫）
+          const chosenIdioms = yuesiAll.filter(t => sel.idiom.includes(t.id));
+          if (chosenIdioms.length) {
+            const idiomItems = [];
+            chosenIdioms.forEach(t => t.items.forEach(it => idiomItems.push({ ...it, themeLabel: t.label })));
+            const targetN = fullChi
+              ? idiomItems.length
+              : (cntCfg.kind === 'per_unit' ? Math.min(idiomItems.length, chosenIdioms.length * cntCfg.value) : Math.min(idiomItems.length, Math.max(4, Math.round(cntCfg.value * 0.35))));
+            const picked = fullChi ? shuffle(idiomItems) : shuffle(idiomItems).slice(0, targetN);
+            if (picked.length) {
+              partIdx++;
+              const cn = cnNums[partIdx - 1];
+              customSectionMeta[partIdx] = { title: `（${cn}）成語填充：躍思《100個小學生必學成語》（不供詞・共 ${picked.length} 題）（${picked.length * 2}% @2%）`, gridCols: 'grid-cols-1 gap-y-3' };
+              picked.forEach((it, idx) => questions.push({
+                no: `${cn}-${idx + 1}`, part: partIdx, marks: 2, type: 'multi', clozeHandwrite: true,
+                catKey: 'idiom_cloze', sectionHeaderHtml: null,
+                prompt: window.pickClozeSentence(it.a, it.q, '[[0]]'), ans: [it.a],
+                explain: `章節：${it.themeLabel}｜${it.exp}`
+              }));
+            }
+          }
+
+          if (sel.workbook.includes('p6_challenges') && typeof P6_CHI_CHALLENGES !== 'undefined') {
+            const pickedC = shuffle(P6_CHI_CHALLENGES).slice(0, diff === 'olympiad' ? 4 : 2);
+            if (pickedC.length) {
+              partIdx++;
+              const cn = cnNums[partIdx - 1];
+              customSectionMeta[partIdx] = { title: `（${cn}）高階近義與語境辨析（${pickedC.length * 3}% @3%）`, gridCols: 'grid-cols-1 gap-y-3' };
+              pickedC.forEach((it, idx) => questions.push({ ...it, no: `${cn}-${idx + 1}`, part: partIdx, marks: 3 }));
+            }
+          }
+
           ['sentence_order', 'rhetoric', 'expository'].forEach(catId => {
             if (!sel.workbook.includes(catId) || !window.pickChiDeepItems) return;
-            const items = window.pickChiDeepItems(catId, 'P6', diff, 2);
+            const items = window.pickChiDeepItems(catId, 'P6', diff, cntCfg.kind === 'per_unit' ? Math.min(4, Math.max(2, Math.ceil(cntCfg.value / 2))) : 2);
             if (!items.length) return;
             partIdx++;
             const cn = cnNums[partIdx - 1];
@@ -16513,10 +16977,10 @@ ${blocks}
           appState.currentPaper = {
             grade: 'chi_p6',
             customTitle: '小學六年級中文科・教學範圍模擬評估卷',
-            customSubtitle: `六年級中文科（課本單元 ${unitNums.join('、') || '綜合'}・不供詞填充與語文運用）`,
+            customSubtitle: `六年級中文科（識字加油站單元 ${unitNums.join('、') || '綜合'}・躍思成語 ${chosenIdioms.length} 法寶・共 ${questions.length} 題${fullChi ? '・全範圍出齊' : ''}）`,
             maxMarks: questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0) || 100,
-            durationMinutes: 50,
-            seedId: `#P6CHI-SCP-${String(appState.paperCount).padStart(2, '0')}`,
+            durationMinutes: Math.max(30, Math.min(60, Math.round(questions.length * 1.5))),
+            seedId: `#P6CHI-${diff.slice(0, 3).toUpperCase()}-${String(appState.paperCount).padStart(2, '0')}`,
             customSectionMeta,
             questions
           };
@@ -16530,7 +16994,7 @@ ${blocks}
       };
 
       // =======================================================================
-      // MODE B: PAST PAPER & QUIZ TEMPLATE REGISTRY + GENERATOR
+      // MODE B: PAST PAPER & QUIZ TEMPLATE REGISTRY + GENERATOR (完整還原所有舊版範本與閱讀理解輪播)
       // =======================================================================
       function getAvailableTemplates(g, s) {
         const list = [];
@@ -16544,8 +17008,7 @@ ${blocks}
         const legacyFiltered = legacyRaw.filter(it =>
           it.grade !== 'chi_custom_drill' &&
           it.grade !== 'math_custom_drill' &&
-          it.grade !== 'chi_mandarin_dict' &&
-          !(g === 'p3' && s === 'eng' && it.grade === 'eng_p3u3') // avoid duplicate with P3 Eng U3 Quiz blueprint
+          !(g === 'p3' && s === 'eng' && it.grade === 'eng_p3u3')
         );
         legacyFiltered.forEach(it => {
           list.push({ value: it.grade, label: it.label, desc: it.desc, legacyGrade: it.grade });
@@ -16573,7 +17036,7 @@ ${blocks}
           return true;
         }
         if (typeof found.generate === 'function') {
-          const built = found.generate();
+          const built = found.generate(appState.difficulty || 'advanced');
           built.seedId = `#${tid.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10)}-${String(appState.paperCount).padStart(2, '0')}`;
           appState.grade = built.grade || appState.grade;
           appState.currentPaper = built;
@@ -16602,6 +17065,11 @@ ${blocks}
         sel.innerHTML = list.map(it => `<option value="${it.value}" ${it.value === targetVal ? 'selected' : ''}>${it.label}</option>`).join('');
         const matched = list.find(it => it.value === targetVal) || list[0];
         if (hint && matched) hint.textContent = matched.desc;
+
+        const readPanel = document.getElementById('readingHubPanel');
+        if (readPanel) {
+          readPanel.classList.toggle('hidden', !(appState.examGenMode === 'template' && targetVal === 'reading_hub'));
+        }
       };
 
       // Step 1: Grade Selection (P3 / P6)
@@ -16633,6 +17101,10 @@ ${blocks}
         window._activeSubjectTab = subj;
         appState.customTitleEdited = false;
         appState.selectedTemplateId = null;
+        if (appState.examGenMode === 'voice') {
+          if (subj === 'eng') appState.voiceDictLang = 'eng';
+          else if (subj === 'chi') appState.voiceDictLang = 'chi';
+        }
         window.syncWizardUI();
         window.renderScopeSelectors();
         window.syncTemplateDropdownForWizard();
@@ -16647,10 +17119,13 @@ ${blocks}
         showToast(`已切換至【${appState.wizardGrade === 'p3' ? 'P3' : 'P6'} ${sNames[subj] || subj}】！`, '📘');
       };
 
-      // Step 2: Mode Switch (Mode A: Scope vs Mode B: Template)
+      // Step 2: Mode Switch (Mode A: Scope vs Mode B: Template vs Mode C: Voice Dictation)
       window.setExamGenMode = function(mode) {
-        appState.examGenMode = mode === 'template' ? 'template' : 'scope';
+        appState.examGenMode = (mode === 'template' || mode === 'voice') ? mode : 'scope';
         appState.customTitleEdited = false;
+        if (appState.examGenMode === 'voice') {
+          appState.voiceDictLang = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        }
         window.syncWizardUI();
 
         if (appState.examGenMode === 'template') {
@@ -16662,8 +17137,13 @@ ${blocks}
             appState.paperCount++;
             generateMockPaper();
             renderPaper();
-            showToast('已切換為「模式 B：按舊試卷範本仿寫」', '📄');
+            showToast('已切換為「模式 B：舊試卷範本仿寫」', '📄');
           }
+        } else if (appState.examGenMode === 'voice') {
+          appState.paperCount++;
+          generateMockPaper();
+          renderPaper();
+          showToast(`已進入「語音默書練習室（${appState.voiceDictLang === 'eng' ? '英語' : '普通話'}）」`, '🎙️');
         } else {
           window.renderScopeSelectors();
           appState.paperCount++;
@@ -16677,6 +17157,11 @@ ${blocks}
         appState.examGenMode = 'template';
         appState.selectedTemplateId = val;
         appState.customTitleEdited = false;
+        if (val === 'reading_hub') {
+          const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+          const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+          appState.readingTrack = `${g}_${s}`;
+        }
         window.syncWizardUI();
         window.syncTemplateDropdownForWizard(val);
 
@@ -16721,18 +17206,29 @@ ${blocks}
           if (el) el.className = appState.wizardSubject === it.k ? sAct : sInact;
         });
 
-        const isScope = appState.examGenMode === 'scope';
+        const mode = appState.examGenMode || 'scope';
         const mScopeBtn = document.getElementById('examModeScopeBtn');
         const mTplBtn = document.getElementById('examModeTemplateBtn');
-        const mAct = 'py-2 px-2 rounded-lg text-xs font-bold transition bg-blue-600 text-white shadow-sm';
-        const mInact = 'py-2 px-2 rounded-lg text-xs font-bold transition bg-transparent text-slate-500 hover:text-indigo-400';
-        if (mScopeBtn) mScopeBtn.className = isScope ? mAct : mInact;
-        if (mTplBtn) mTplBtn.className = !isScope ? mAct : mInact;
+        const mVoiceBtn = document.getElementById('examModeVoiceBtn');
+        const mAct = 'py-2 px-1.5 rounded-lg text-[11px] font-bold transition bg-blue-600 text-white shadow-sm';
+        const mInact = 'py-2 px-1.5 rounded-lg text-[11px] font-bold transition bg-transparent text-slate-500 hover:text-indigo-400';
+        if (mScopeBtn) mScopeBtn.className = mode === 'scope' ? mAct : mInact;
+        if (mTplBtn) mTplBtn.className = mode === 'template' ? mAct : mInact;
+        if (mVoiceBtn) mVoiceBtn.className = mode === 'voice' ? mAct : mInact;
 
         const scopePanel = document.getElementById('modeAScopePanel');
         const tplPanel = document.getElementById('modeBTemplatePanel');
-        if (scopePanel) scopePanel.classList.toggle('hidden', !isScope);
-        if (tplPanel) tplPanel.classList.toggle('hidden', isScope);
+        const voicePanel = document.getElementById('modeCVoicePanel');
+        if (scopePanel) scopePanel.classList.toggle('hidden', mode !== 'scope');
+        if (tplPanel) tplPanel.classList.toggle('hidden', mode !== 'template');
+        if (voicePanel) voicePanel.classList.toggle('hidden', mode !== 'voice');
+
+        const vChi = document.getElementById('voiceLangChiBtn');
+        const vEng = document.getElementById('voiceLangEngBtn');
+        const vAct = 'py-2 px-2.5 rounded-xl border text-xs font-bold transition bg-indigo-600 text-white border-indigo-600 shadow-sm';
+        const vInact = 'py-2 px-2.5 rounded-xl border text-xs font-bold transition bg-white text-indigo-700 border-indigo-300 hover:bg-indigo-50';
+        if (vChi) vChi.className = appState.voiceDictLang !== 'eng' ? vAct : vInact;
+        if (vEng) vEng.className = appState.voiceDictLang === 'eng' ? vAct : vInact;
       };
 
       // Print Font Size Switcher (14pt / 16pt Default / 18pt)
