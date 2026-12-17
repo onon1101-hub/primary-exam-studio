@@ -526,6 +526,38 @@
         color: transparent !important;
       }
     }
+    /* Refactored Subject Control Panel & Readonly Preview Box */
+    .ux-readonly-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 11px;
+      line-height: 1.65;
+      color: #334155;
+    }
+    body.theme-money-dark .ux-readonly-box {
+      background: rgba(15, 23, 42, 0.55) !important;
+      border-color: rgba(148, 163, 184, 0.28) !important;
+      color: #e2e8f0 !important;
+    }
+    body.theme-money-dark .ux-readonly-box .text-slate-500,
+    body.theme-money-dark .ux-readonly-box .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    body.theme-money-dark .ux-subcard {
+      background: rgba(30, 41, 59, 0.5) !important;
+      border-color: rgba(148, 163, 184, 0.25) !important;
+    }
+    body.theme-money-dark .ux-subcard label,
+    body.theme-money-dark .ux-subcard .text-slate-700,
+    body.theme-money-dark .ux-subcard .text-slate-800 {
+      color: #e2e8f0 !important;
+    }
+    body.theme-money-dark .ux-tab-bar {
+      background: rgba(15, 23, 42, 0.72) !important;
+      border-color: rgba(148, 163, 184, 0.22) !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col theme-money-dark transition-colors duration-200">
@@ -675,269 +707,265 @@
 
         <div class="border-t border-slate-200/70"></div>
 
-        <!-- STEP 2: Mode Switch (Mode A: Scoped Mix vs Mode B: Past Paper Template) -->
+        <!-- STEP 2: Subject-Specific Mode & Scope Panel (Cleanly Isolated Per Subject) -->
         <section class="space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h2 class="font-bold text-slate-800 flex items-center gap-2 text-sm sm:text-base">
               <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-black">2</span>
-              <span>出卷模式切換</span>
+              <span id="step2SectionHeading">中文科模式與範圍</span>
             </h2>
           </div>
 
-          <!-- Mode A / Mode B / Mode C (Voice Dictation) Segmented Toggle -->
-          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-zinc-900/60 border border-slate-200/80">
-            <button type="button" id="examModeScopeBtn" onclick="window.setExamGenMode('scope')" class="py-2 px-1.5 rounded-lg text-[11px] font-bold transition bg-blue-600 text-white shadow-sm">
-              🎯 範圍組卷
-            </button>
-            <button type="button" id="examModeTemplateBtn" onclick="window.setExamGenMode('template')" class="py-2 px-1.5 rounded-lg text-[11px] font-bold transition bg-transparent text-slate-600 hover:text-slate-900">
-              📄 舊卷範本
-            </button>
-            <button type="button" id="examModeVoiceBtn" onclick="window.setExamGenMode('voice')" class="py-2 px-1.5 rounded-lg text-[11px] font-bold transition bg-transparent text-slate-600 hover:text-slate-900">
-              🎙️ 語音默書
-            </button>
-          </div>
-
-          <!-- MODE A: Multi-Dimensional Scope Dropdowns / Tag Checklists -->
-          <div id="modeAScopePanel" class="space-y-2.5">
-            <p class="text-[11px] text-slate-500 leading-relaxed">
-              自由勾選以下多維度範圍，系統會自動混合抽取對應題目（不供詞填充嚴格不設詞語選項框；成語填充大題上方提供成語選項框供詞選填）：
-            </p>
-
-            <!-- Chinese Term Exam One-Click Preset & Local Custom Presets Bar -->
-            <div id="chiExamPresetBar" class="p-2.5 rounded-xl bg-gradient-to-br from-indigo-50 to-blue-50/70 dark:from-indigo-950/40 dark:to-zinc-900/60 border border-indigo-200/90 space-y-2">
-              <button type="button" id="chiTermExamPresetBtn" onclick="window.applyTermExamPreset()" class="w-full py-2 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition text-left flex items-center justify-between gap-1.5">
-                <span id="chiTermExamPresetLabel">🎯 三上中文期考全真範圍（甲20詞＋乙30成語＋丙20拼音）</span>
-                <span class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-white/20">一鍵出卷</span>
+          <!-- =============================================================== -->
+          <!-- PANEL A: CHINESE & ENGLISH — 3 Independent Tabs: 默書 | 練習 | 模擬試 -->
+          <!-- =============================================================== -->
+          <div id="panelChiEng" class="space-y-3">
+            <!-- 3 Horizontal Mode Tabs -->
+            <div class="ux-tab-bar grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+              <button type="button" id="ceTabBtnDictation" onclick="window.setCeSubMode('dictation')" class="py-2 px-1.5 rounded-lg text-xs font-bold transition bg-transparent text-slate-600 hover:text-slate-900">
+                🎙️ 默書
               </button>
+              <button type="button" id="ceTabBtnPractice" onclick="window.setCeSubMode('practice')" class="py-2 px-1.5 rounded-lg text-xs font-bold transition bg-transparent text-slate-600 hover:text-slate-900">
+                ✍️ 練習
+              </button>
+              <button type="button" id="ceTabBtnMock" onclick="window.setCeSubMode('mock')" class="py-2 px-1.5 rounded-lg text-xs font-bold transition bg-blue-600 text-white shadow-sm">
+                📝 模擬試
+              </button>
+            </div>
 
-              <!-- Sub-part toggles for Term Exam Preset -->
-              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-bold text-indigo-900">
-                <label class="inline-flex items-center gap-1 cursor-pointer select-none">
-                  <input type="checkbox" id="presetPartVocab" checked onchange="window.onChiPresetPartChange()" class="accent-indigo-600">
-                  <span id="presetPartVocabLbl">甲・20詞</span>
-                </label>
-                <label class="inline-flex items-center gap-1 cursor-pointer select-none">
-                  <input type="checkbox" id="presetPartIdiom" checked onchange="window.onChiPresetPartChange()" class="accent-indigo-600">
-                  <span id="presetPartIdiomLbl">乙・30成語</span>
-                </label>
-                <label class="inline-flex items-center gap-1 cursor-pointer select-none">
-                  <input type="checkbox" id="presetPartPinyin" checked onchange="window.onChiPresetPartChange()" class="accent-indigo-600">
-                  <span id="presetPartPinyinLbl">丙・20拼音</span>
-                </label>
-                <select id="presetP3PinyinType" onchange="window.onChiPresetPartChange()" class="ml-auto px-1.5 py-0.5 rounded border border-indigo-300 bg-white text-indigo-800 text-[10px] font-bold">
-                  <option value="mc">看詞選拼音(4選1)</option>
+            <!-- TAB 1: 【默書】分頁 -->
+            <div id="cePaneDictation" class="hidden space-y-2.5">
+              <div>
+                <label for="ceDictScopeSelect" id="ceDictScopeLabel" class="block text-xs font-bold text-slate-600 mb-1">📚 選擇《識字加油站》課次／默書範圍</label>
+                <select id="ceDictScopeSelect" onchange="window.onCeDictScopeChange()" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-slate-800 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              </div>
+
+              <!-- Readonly Preview Window + One-Time Manual Extra Scope Input -->
+              <div class="ux-readonly-box space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-indigo-600">👁️ 範圍預覽（唯讀）</span>
+                  <span id="ceDictPreviewCount" class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 font-bold">0 項</span>
+                </div>
+                <div id="ceDictPreviewContent" class="max-h-36 overflow-y-auto pr-1 text-[11px] leading-relaxed whitespace-pre-wrap select-text"></div>
+
+                <div class="pt-2 border-t border-slate-300/60 space-y-1">
+                  <label for="ceDictExtraInput" class="block text-[11px] font-bold text-amber-600">
+                    ➕ 額外手動輸入範圍（一次性・不寫入長期題庫）
+                  </label>
+                  <textarea id="ceDictExtraInput" rows="2" placeholder="可臨時加入老師額外補充詞語或句子（每行一項或用頓號／逗號分隔）…" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300/80 bg-white text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+                </div>
+              </div>
+
+              <button type="button" onclick="window.runCeDictationMerged()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600 hover:brightness-110 text-white font-black text-sm shadow-md transition flex items-center justify-center gap-2">
+                <span>🎙️ 生成默書（合併新範圍）</span>
+              </button>
+            </div>
+
+            <!-- TAB 2: 【練習】分頁 -->
+            <div id="cePanePractice" class="hidden space-y-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">🎯 按作業教學重點分類</label>
+                <div id="cePracticeCatGrid" class="grid grid-cols-2 gap-1.5"></div>
+              </div>
+
+              <!-- Category Sub-options -->
+              <div id="cePracticeSubOptions" class="ux-subcard p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2"></div>
+
+              <!-- Question Coverage Tracker (<20% warning) -->
+              <div id="cePracticeTrackerBox" class="ux-readonly-box space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-slate-600">📊 已出題進度追蹤</span>
+                  <button type="button" onclick="window.resetCurrentPracticeTracker()" class="text-[10px] font-bold text-indigo-500 hover:underline">🔄 重設紀錄</button>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                  <div id="ceTrackerProgressBar" class="h-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div id="ceTrackerStatusText" class="text-[10px] text-slate-500">已出 0 / 0 題（剩餘 100% 未出）</div>
+                <div id="ceTrackerLowWarn" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-100 border border-amber-400 text-amber-900 text-[11px] font-bold">
+                  ⚠️ 剩餘未出題目已低於 20%，建議按「重設紀錄」或透過右上角工具匯入新題補題！
+                </div>
+              </div>
+
+              <!-- Reading Hub Quick Next Story (shown only when Reading category active) -->
+              <div id="cePracticeReadingBar" class="hidden flex items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <span id="ceReadingProgressText" class="text-xs font-bold text-emerald-900">📖 閱讀理解篇章輪播</span>
+                <button type="button" onclick="window.ceNextReadingStory()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">🔄 換一篇新故事</button>
+              </div>
+
+              <!-- Difficulty + Generate -->
+              <div class="pt-1">
+                <label class="block text-[11px] font-bold text-slate-500 mb-1.5">🎯 出題難度分級</label>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" data-diff="standard" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">🟢 鞏固基礎</button>
+                  <button type="button" data-diff="advanced" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-blue-600 bg-blue-50 text-blue-700 ring-2 ring-blue-500/20">🔥 進階挑戰</button>
+                  <button type="button" data-diff="olympiad" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">🏆 尖子星級</button>
+                </div>
+              </div>
+
+              <button type="button" onclick="window.runCePracticeGenerate()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600 hover:brightness-110 text-white font-black text-sm shadow-md transition flex items-center justify-center gap-2">
+                <span>✨ 生成專項練習</span>
+              </button>
+            </div>
+
+            <!-- TAB 3: 【模擬試】分頁 -->
+            <div id="cePaneMock" class="space-y-2.5">
+              <div>
+                <label for="ceMockSelect" class="block text-xs font-bold text-slate-600 mb-1">📋 選擇評估／期考模組（全學年 4 評估＋2 期考）</label>
+                <select id="ceMockSelect" onchange="window.onCeMockSelectChange()" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-slate-800 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              </div>
+
+              <!-- Readonly Scope Preview Window (NO confusing exclusion list by default) -->
+              <div id="ceMockPreviewBox" class="ux-readonly-box space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+
+              <!-- P3 Chinese Pinyin Type Switcher (only shown when P3 Chinese mock includes pinyin) -->
+              <div id="ceMockPinyinModeRow" class="hidden flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs">
+                <span class="font-bold text-indigo-900">🗣️ 拼音考題形式</span>
+                <select id="presetP3PinyinType" onchange="window.onChiPresetPartChange()" class="px-2 py-1 rounded-lg border border-indigo-300 bg-white text-indigo-800 text-[11px] font-bold">
+                  <option value="mc">看詞選拼音 (4選1)</option>
                   <option value="fill">看詞填拼音</option>
                   <option value="write">看拼音寫詞語</option>
                   <option value="mix">三種題型混合</option>
                 </select>
               </div>
 
-              <!-- Active preset banner -->
-              <div id="chiPresetActiveBanner" class="hidden flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-emerald-100/90 border border-emerald-300 text-[10px] font-bold text-emerald-900">
-                <span>✅ 目前為「期考全真預設模式」（可於下方微調剔除或貼表篩選）</span>
-                <button type="button" onclick="window.clearTermExamPreset()" class="shrink-0 px-1.5 py-0.5 rounded bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50">退出預設</button>
-              </div>
-
-              <!-- Saved Custom Presets (localStorage) -->
-              <div id="chiSavedPresetsRow" class="pt-1.5 border-t border-indigo-200/70 flex items-center gap-1.5">
-                <select id="chiSavedPresetsSelect" class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-bold">
-                  <option value="">📂 本機自訂預設組合（暫無）</option>
-                </select>
-                <button type="button" onclick="window.loadChiCustomPreset()" class="px-2 py-1 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-300 text-[10px] font-bold shrink-0">載入</button>
-                <button type="button" onclick="window.deleteChiCustomPreset()" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-bold shrink-0">刪除</button>
-              </div>
-            </div>
-
-            <!-- Dimension 1: 識字加油站 / 課本單元 -->
-            <details id="scopeGroupTextbook" class="scope-accordion" open>
-              <summary class="px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700">
-                <span class="flex items-center gap-1.5"><span id="scopeIconTextbook">🀄</span><span id="scopeTitleTextbook">識字加油站</span></span>
-                <span class="flex items-center gap-1.5">
-                  <span id="scopeTextbookCount" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 font-bold">已選 0</span>
-                  <span class="text-[10px] text-slate-400">▼</span>
-                </span>
-              </summary>
-              <div class="px-3 pb-3 pt-1 border-t border-slate-200/50 space-y-2">
-                <div class="flex justify-end gap-1.5">
-                  <button type="button" onclick="window.toggleScopeGroupAll('textbook', true)" class="text-[10px] px-2 py-0.5 rounded bg-slate-200/70 hover:bg-slate-300/70 text-slate-700 font-bold">全選</button>
-                  <button type="button" onclick="window.toggleScopeGroupAll('textbook', false)" class="text-[10px] px-2 py-0.5 rounded bg-slate-200/50 hover:bg-slate-300/60 text-slate-500 font-bold">清除</button>
+              <!-- Workbook Focus Checkboxes (e.g. 排比／誇張手法、時態等) -->
+              <div id="ceMockWbBox" class="ux-subcard p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-700">📝 作業單元重點加考（可選）</span>
+                  <span id="ceMockWbCount" class="text-[10px] text-indigo-500 font-bold">已選 0</span>
                 </div>
-                <div id="scopeTextbookList" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1"></div>
+                <div id="ceMockWbChips" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
               </div>
-            </details>
 
-            <!-- Dimension 2: 作業單元 / 題型 -->
-            <details id="scopeGroupWorkbook" class="scope-accordion">
-              <summary class="px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700">
-                <span class="flex items-center gap-1.5"><span id="scopeIconWorkbook">📝</span><span id="scopeTitleWorkbook">作業單元</span></span>
-                <span class="flex items-center gap-1.5">
-                  <span id="scopeWorkbookCount" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 font-bold">已選 0</span>
-                  <span class="text-[10px] text-slate-400">▼</span>
-                </span>
-              </summary>
-              <div class="px-3 pb-3 pt-1 border-t border-slate-200/50 space-y-2">
-                <div class="flex justify-end gap-1.5">
-                  <button type="button" onclick="window.toggleScopeGroupAll('workbook', true)" class="text-[10px] px-2 py-0.5 rounded bg-slate-200/70 hover:bg-slate-300/70 text-slate-700 font-bold">全選</button>
-                  <button type="button" onclick="window.toggleScopeGroupAll('workbook', false)" class="text-[10px] px-2 py-0.5 rounded bg-slate-200/50 hover:bg-slate-300/60 text-slate-500 font-bold">清除</button>
+              <!-- Difficulty Selector -->
+              <div class="pt-0.5">
+                <label class="block text-[11px] font-bold text-slate-500 mb-1.5">🎯 出題難度分級</label>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" data-diff="standard" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">🟢 鞏固基礎</button>
+                  <button type="button" data-diff="advanced" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-blue-600 bg-blue-50 text-blue-700 ring-2 ring-blue-500/20">🔥 進階挑戰</button>
+                  <button type="button" data-diff="olympiad" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">🏆 尖子星級</button>
                 </div>
-                <div id="scopeWorkbookList" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1"></div>
               </div>
-            </details>
 
-            <!-- Dimension 3: 成語/補充範圍 -->
-            <details id="scopeGroupIdiom" class="scope-accordion">
-              <summary class="px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700">
-                <span class="flex items-center gap-1.5"><span id="scopeIconIdiom">🏮</span><span id="scopeTitleIdiom">成語／補充範圍</span></span>
-                <span class="flex items-center gap-1.5">
-                  <span id="scopeIdiomCount" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 font-bold">已選 0</span>
-                  <span class="text-[10px] text-slate-400">▼</span>
-                </span>
-              </summary>
-              <div class="px-3 pb-3 pt-1 border-t border-slate-200/50 space-y-2">
-                <div class="flex justify-end gap-1.5">
-                  <button type="button" onclick="window.toggleScopeGroupAll('idiom', true)" class="text-[10px] px-2 py-0.5 rounded bg-slate-200/70 hover:bg-slate-300/70 text-slate-700 font-bold">全選</button>
-                  <button type="button" onclick="window.toggleScopeGroupAll('idiom', false)" class="text-[10px] px-2 py-0.5 rounded bg-slate-200/50 hover:bg-slate-300/60 text-slate-500 font-bold">清除</button>
-                </div>
-                <div id="scopeIdiomList" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1"></div>
-              </div>
-            </details>
-
-            <!-- Dimension 4: Optional Textbook Lesson Supplement (e.g. P3/P6 Chinese Lessons 1-16) -->
-            <details id="scopeGroupLessons" class="scope-accordion hidden">
-              <summary class="px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700">
-                <span class="flex items-center gap-1.5"><span id="scopeIconLessons">📖</span><span id="scopeTitleLessons">課本課次補充</span></span>
-                <span class="flex items-center gap-1.5">
-                  <span id="scopeLessonsCount" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 font-bold">已選 0</span>
-                  <span class="text-[10px] text-slate-400">▼</span>
-                </span>
-              </summary>
-              <div class="px-3 pb-3 pt-1 border-t border-slate-200/50 space-y-2">
-                <div class="flex justify-end gap-1.5">
-                  <button type="button" onclick="window.toggleScopeGroupAll('lessons', true)" class="text-[10px] px-2 py-0.5 rounded bg-slate-200/70 hover:bg-slate-300/70 text-slate-700 font-bold">全選</button>
-                  <button type="button" onclick="window.toggleScopeGroupAll('lessons', false)" class="text-[10px] px-2 py-0.5 rounded bg-slate-200/50 hover:bg-slate-300/60 text-slate-500 font-bold">清除</button>
-                </div>
-                <div id="scopeLessonsList" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1"></div>
-              </div>
-            </details>
-
-            <!-- Question Count Control, Chinese Full-Coverage Switch & Fine-Tune Word Exclusion -->
-            <div id="scopeCountBox" class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/50 border border-slate-200/80 space-y-2.5">
-              <div id="scopeCountRow" class="flex items-center justify-between gap-2">
-                <label for="scopeCountModeSelect" class="text-xs font-bold text-slate-700">📊 出題數量</label>
-                <select id="scopeCountModeSelect" onchange="window.onScopeCountModeChange(this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="per_unit_3">每單元 3 題</option>
-                  <option value="per_unit_5" selected>每單元 5 題（推薦）</option>
-                  <option value="per_unit_10">每單元 10 題</option>
-                  <option value="total_10">全卷總共 10 題</option>
-                  <option value="total_15">全卷總共 15 題</option>
-                  <option value="total_20">全卷總共 20 題</option>
-                  <option value="total_30">全卷總共 30 題</option>
-                </select>
-              </div>
-              <div id="chiFullCoverageWrap" class="pt-2 border-t border-slate-200/70 space-y-2.5">
-                <label class="flex items-start gap-2 cursor-pointer select-none">
-                  <input type="checkbox" id="chiFullCoverageChk" onchange="window.onChiFullCoverageChange(this.checked)" class="mt-0.5 w-4 h-4 rounded accent-indigo-600">
-                  <span class="text-[11px] font-bold text-indigo-700 leading-snug">
-                    出齊所選範圍全部詞語／成語／拼音（全範圍覆蓋模式）
-                    <span class="block font-normal text-slate-500 text-[10px]">勾選後按所選識字加油站、課本詞語、成語及拼音剩餘已選數量全部出齊</span>
-                  </span>
-                </label>
-
-                <!-- Chinese Word / Idiom / Pinyin Fine-Tune Exclusion & Reverse-Retention Paste Filter -->
-                <details id="chiFineTunePanel" class="rounded-xl border border-indigo-200 bg-white/80 dark:bg-zinc-900/70">
-                  <summary class="px-2.5 py-2 cursor-pointer flex items-center justify-between text-[11px] font-bold text-indigo-800 select-none">
-                    <span>✂️ 已選詞語／成語／拼音微調清單（點擊剔除）</span>
-                    <span id="chiFineTuneCountBadge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-black">保留 0 / 0 項</span>
-                  </summary>
-                  <div class="px-2.5 pb-2.5 pt-1.5 border-t border-indigo-100 space-y-2">
-                    <!-- Quick Select All / Clear All / Invert Controls -->
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <button type="button" onclick="window.selectAllChiFineTune()" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition">☑️ 全選</button>
-                      <button type="button" onclick="window.clearAllChiFineTune()" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition">⬜ 全清</button>
-                      <button type="button" onclick="window.invertChiFineTune()" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition">🔁 反選</button>
-                      <button type="button" onclick="window.generateRemainingChiWords()" class="ml-auto px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">⚡ 出齊剩餘已選</button>
-                    </div>
-
-                    <!-- Reverse-Retention Paste Filter -->
-                    <div class="space-y-1.5">
-                      <label for="chiPasteFilterInput" class="block text-[10px] font-bold text-slate-600">📋 考前範圍反向保留篩選（貼入學校期考範圍文字，自動取消未命中項目、僅保留命中項目）：</label>
-                      <textarea id="chiPasteFilterInput" rows="2" placeholder="貼入必考詞語、成語或拼音詞（例：清脆、逐漸、一舉兩得、富可敵國、猛烈…）" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
-                      <div class="flex flex-wrap gap-1.5">
-                        <button type="button" onclick="window.applyChiPasteFilter()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold transition">🎯 反向保留命中項目</button>
-                        <button type="button" onclick="window.resetChiExcludedWords()" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold transition">🔄 重設全部</button>
-                      </div>
-                    </div>
-
-                    <!-- Save as Local Custom Preset -->
-                    <div class="flex items-center gap-1.5 pt-1 border-t border-slate-200/70">
-                      <input type="text" id="chiCustomPresetNameInput" placeholder="輸入自訂預設名稱（如：一月期考精選）" class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-800 text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-400">
-                      <button type="button" onclick="window.saveChiCustomPreset()" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold shrink-0 transition">💾 儲存預設</button>
-                    </div>
-
-                    <div id="chiFineTuneChips" class="max-h-48 overflow-y-auto pr-1 space-y-2 pt-1 border-t border-slate-200/70"></div>
-                  </div>
-                </details>
+              <!-- Bottom Action Buttons: Generate Exam & Dictation (Exam Scope Only) -->
+              <div class="space-y-2 pt-0.5">
+                <button type="button" onclick="window.runCeMockGenerate()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600 hover:brightness-110 text-white font-black text-sm shadow-md transition flex items-center justify-center gap-2">
+                  <span>✨ 生成試卷</span>
+                </button>
+                <button type="button" onclick="window.runCeMockDictationOnly()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                  <span>🎙️ 默書（只默考試範圍）</span>
+                </button>
               </div>
             </div>
           </div>
 
-          <!-- MODE B: Past Paper Template Dropdown -->
-          <div id="modeBTemplatePanel" class="hidden space-y-2.5">
-            <label for="moduleSelectMenu" class="block text-xs font-bold text-slate-600">選擇已匯入的歷屆舊試卷藍本與專項訓練：</label>
-            <select id="moduleSelectMenu" onchange="window.onTemplateSelectChange(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-blue-300 bg-blue-50/40 text-slate-800 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
-            </select>
-            <div id="moduleDescHint" class="text-[11px] text-slate-500 px-1 leading-relaxed"></div>
-
-            <!-- Reading Comprehension Sub-controls (Only when reading_hub template is chosen) -->
-            <div id="readingHubPanel" class="hidden p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-emerald-900">📖 閱讀理解篇章（12篇原創輪播）</span>
-                <span id="readingProgressBadge" class="text-[11px] bg-white border border-emerald-300 text-emerald-800 px-2 py-0.5 rounded-full font-bold">第 1 / 3 篇</span>
-              </div>
-              <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" id="rTrackP3Chi" data-track="p3_chi" class="rtrack-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-100 transition">📕 小三中文</button>
-                <button type="button" id="rTrackP3Eng" data-track="p3_eng" class="rtrack-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-100 transition">📘 小三英文</button>
-                <button type="button" id="rTrackP4Chi" data-track="p4_chi" class="rtrack-btn hidden px-2 py-1.5 rounded-lg text-xs font-bold">小四中文</button>
-                <button type="button" id="rTrackP4Eng" data-track="p4_eng" class="rtrack-btn hidden px-2 py-1.5 rounded-lg text-xs font-bold">小四英文</button>
-                <button type="button" id="rTrackP5Chi" data-track="p5_chi" class="rtrack-btn hidden px-2 py-1.5 rounded-lg text-xs font-bold">小五中文</button>
-                <button type="button" id="rTrackP5Eng" data-track="p5_eng" class="rtrack-btn hidden px-2 py-1.5 rounded-lg text-xs font-bold">小五英文</button>
-                <button type="button" id="rTrackP6Chi" data-track="p6_chi" class="rtrack-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition">📗 小六中文</button>
-                <button type="button" id="rTrackP6Eng" data-track="p6_eng" class="rtrack-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-emerald-200 hover:bg-emerald-100 transition">📙 小六英文</button>
-              </div>
-              <button type="button" id="nextStoryBtn" class="w-full py-1.5 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">🔄 換一篇全新故事</button>
-              <button type="button" id="deleteCustomStoryBtn" onclick="window.deleteCurrentCustomStory()" class="hidden w-full py-1.5 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">🗑️ 刪除此篇自訂文章</button>
-            </div>
-
-            <div class="pt-1 flex items-center justify-between">
-              <span class="text-[11px] text-slate-400">想匯入其他舊試卷 PDF／相片？</span>
-              <button type="button" onclick="window.openStudioModal('refUploadModal')" class="text-[11px] font-bold text-indigo-400 hover:underline">📄 上傳參考試卷 →</button>
-            </div>
-          </div>
-
-          <!-- MODE C: Voice Dictation & Read-Aloud Hub (Mandarin Chinese + English Web Speech API) -->
-          <div id="modeCVoicePanel" class="hidden space-y-2.5 p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
-            <div class="text-xs font-bold text-indigo-900">🎙️ 語音默書與普通話／英語朗讀練習室</div>
-            <p class="text-[11px] text-slate-600 leading-relaxed">
-              支援瀏覽器內置 Web Speech API 朗讀發音，學生可自主聽寫中文詞語、背默金句及英語 Unseen Dictation：
-            </p>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" id="voiceLangChiBtn" onclick="window.openVoiceDictationMode('chi')" class="py-2 px-2.5 rounded-xl border text-xs font-bold transition bg-indigo-600 text-white border-indigo-600 shadow-sm">
-                🀄 普通話讀默／背默
+          <!-- =============================================================== -->
+          <!-- PANEL B: MATH — 上／下學期課題練習 vs 模擬試範圍模式 -->
+          <!-- =============================================================== -->
+          <div id="panelMath" class="hidden space-y-3">
+            <div class="ux-tab-bar grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+              <button type="button" id="mathModeBtnTopic" onclick="window.setMathSubMode('topic')" class="py-2 px-2 rounded-lg text-xs font-bold transition bg-blue-600 text-white shadow-sm">
+                📐 課題練習
               </button>
-              <button type="button" id="voiceLangEngBtn" onclick="window.openVoiceDictationMode('eng')" class="py-2 px-2.5 rounded-xl border text-xs font-bold transition bg-white text-indigo-700 border-indigo-300 hover:bg-indigo-50">
-                🔤 英語語音默書
+              <button type="button" id="mathModeBtnMock" onclick="window.setMathSubMode('mock')" class="py-2 px-2 rounded-lg text-xs font-bold transition bg-transparent text-slate-600 hover:text-slate-900">
+                📝 模擬試範圍
               </button>
             </div>
+
+            <!-- Math Topic Mode -->
+            <div id="mathPaneTopic" class="space-y-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">📅 切換學期</label>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" id="mathTerm1Btn" onclick="window.setMathTerm('term1')" class="py-2 px-2 rounded-xl border text-xs font-bold transition bg-blue-600 text-white border-blue-600">上學期</button>
+                  <button type="button" id="mathTerm2Btn" onclick="window.setMathTerm('term2')" class="py-2 px-2 rounded-xl border text-xs font-bold transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">下學期</button>
+                </div>
+              </div>
+
+              <div>
+                <label for="mathTopicSelect" class="block text-xs font-bold text-slate-600 mb-1">📘 選擇課題</label>
+                <select id="mathTopicSelect" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-slate-800 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <label for="mathCountSelect" class="text-xs font-bold text-slate-600">📊 題數選擇</label>
+                <select id="mathCountSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-bold">
+                  <option value="5">5 題（快測）</option>
+                  <option value="10" selected>10 題（標準）</option>
+                  <option value="15">15 題（強化）</option>
+                  <option value="20">20 題（進階）</option>
+                  <option value="30">30 題（大量特訓）</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Math Mock Mode -->
+            <div id="mathPaneMock" class="hidden space-y-2.5">
+              <div>
+                <label for="mathMockSelect" class="block text-xs font-bold text-slate-600 mb-1">📋 選擇數學模擬試範圍</label>
+                <select id="mathMockSelect" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-slate-800 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              </div>
+              <div id="mathMockHint" class="ux-readonly-box text-[11px]"></div>
+            </div>
+
+            <!-- Math Difficulty -->
+            <div class="pt-0.5">
+              <label class="block text-[11px] font-bold text-slate-500 mb-1.5">🎯 出題難度分級</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-diff="standard" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">🟢 鞏固基礎</button>
+                <button type="button" data-diff="advanced" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-blue-600 bg-blue-50 text-blue-700 ring-2 ring-blue-500/20">🔥 進階挑戰</button>
+                <button type="button" data-diff="olympiad" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">🏆 尖子星級</button>
+              </div>
+            </div>
+
+            <button type="button" onclick="window.runMathGenerate()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600 hover:brightness-110 text-white font-black text-sm shadow-md transition flex items-center justify-center gap-2">
+              <span>✨ 生成數學試卷</span>
+            </button>
           </div>
 
-          <!-- Difficulty Level Switcher (Always visible for immediate selection) -->
-          <div class="pt-1">
-            <label class="block text-[11px] font-bold text-slate-500 mb-1.5">🎯 出題難度分級</label>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" data-diff="standard" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">🟢 鞏固基礎</button>
-              <button type="button" data-diff="advanced" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-blue-600 bg-blue-50 text-blue-700 ring-2 ring-blue-500/20">🔥 進階挑戰</button>
-              <button type="button" data-diff="olympiad" class="diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">🏆 尖子星級</button>
+          <!-- =============================================================== -->
+          <!-- PANEL C: HUMANITIES (全中文) — 資訊性填充 vs Case Study -->
+          <!-- =============================================================== -->
+          <div id="panelHum" class="hidden space-y-3">
+            <div class="ux-tab-bar grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+              <button type="button" id="humModeBtnFact" onclick="window.setHumSubMode('fact')" class="py-2 px-1.5 rounded-lg text-[11px] font-bold transition bg-blue-600 text-white shadow-sm">
+                📋 資訊性填充
+              </button>
+              <button type="button" id="humModeBtnCase" onclick="window.setHumSubMode('case')" class="py-2 px-1.5 rounded-lg text-[11px] font-bold transition bg-transparent text-slate-600 hover:text-slate-900">
+                📰 Case Study 新題
+              </button>
             </div>
+
+            <div id="humPaneFact" class="space-y-2">
+              <p class="text-[11px] text-slate-500 leading-relaxed">隱藏舊試卷／作業答案重做，勾選溫習課題：</p>
+              <div id="humTopicChips" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto"></div>
+            </div>
+
+            <div id="humPaneCase" class="hidden space-y-2">
+              <label for="humCaseSelect" class="block text-xs font-bold text-slate-600">🎲 選擇 Case Study 情境（自動改換背景與數值）</label>
+              <select id="humCaseSelect" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-slate-800 text-xs font-bold"></select>
+              <div class="ux-readonly-box text-[11px]">
+                每次按「生成」均會隨機切換故事背景、比較項目、數據與數值，確保學生真正理解資料分析而非死背舊答案。
+              </div>
+            </div>
+
+            <button type="button" onclick="window.runHumGenerate()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600 hover:brightness-110 text-white font-black text-sm shadow-md transition flex items-center justify-center gap-2">
+              <span>✨ 生成人文練習卷</span>
+            </button>
+          </div>
+
+          <!-- =============================================================== -->
+          <!-- PANEL D: SCIENCE (全英文) — 舊試卷消答案重溫模式 -->
+          <!-- =============================================================== -->
+          <div id="panelSci" class="hidden space-y-3">
+            <div class="ux-readonly-box text-[11px]">
+              <strong>🔬 Past Paper Review Mode (English Only)</strong><br>
+              Select assessment topics below to practise with original answers hidden.
+            </div>
+            <div id="sciTopicChips" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto"></div>
+            <button type="button" onclick="window.runSciGenerate()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600 hover:brightness-110 text-white font-black text-sm shadow-md transition flex items-center justify-center gap-2">
+              <span>✨ Generate Science Review Paper</span>
+            </button>
           </div>
 
           <!-- Compact Collapsible Extra Options (Custom Assessment Title & Names) -->
@@ -964,27 +992,44 @@
 
         <div class="border-t border-slate-200/70"></div>
 
-        <!-- STEP 3: Generate Exam Button -->
+        <!-- STEP 3: Grading & Answer Actions -->
         <section class="space-y-2.5">
           <div class="flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-black">3</span>
-            <h2 class="font-bold text-slate-800 text-sm sm:text-base">生成試卷</h2>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">批改與答案詳解</h2>
           </div>
 
-          <button id="generateNewPaperBtn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600 hover:brightness-110 text-white font-black text-base shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2">
-            <span>✨ 生成試卷</span>
-          </button>
+          <button id="generateNewPaperBtn" class="hidden" type="button">重新生成試卷</button>
 
           <div class="grid grid-cols-2 gap-2">
-            <button id="gradePaperBtn" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+            <button id="gradePaperBtn" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
               <span>✅ 批改並計分</span>
             </button>
-            <button id="toggleAllAnsBtn" class="py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+            <button id="toggleAllAnsBtn" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
               <span>👁️ 顯示答案詳解</span>
             </button>
           </div>
           <button id="printPaperBtn" class="hidden" type="button">列印</button>
         </section>
+
+        <!-- Hidden Legacy Compatibility Anchors -->
+        <div class="hidden" aria-hidden="true">
+          <select id="moduleSelectMenu"></select>
+          <div id="moduleDescHint"></div>
+          <div id="readingHubPanel">
+            <span id="readingProgressBadge"></span>
+            <button type="button" id="rTrackP3Chi" data-track="p3_chi" class="rtrack-btn"></button>
+            <button type="button" id="rTrackP3Eng" data-track="p3_eng" class="rtrack-btn"></button>
+            <button type="button" id="rTrackP4Chi" data-track="p4_chi" class="rtrack-btn"></button>
+            <button type="button" id="rTrackP4Eng" data-track="p4_eng" class="rtrack-btn"></button>
+            <button type="button" id="rTrackP5Chi" data-track="p5_chi" class="rtrack-btn"></button>
+            <button type="button" id="rTrackP5Eng" data-track="p5_eng" class="rtrack-btn"></button>
+            <button type="button" id="rTrackP6Chi" data-track="p6_chi" class="rtrack-btn"></button>
+            <button type="button" id="rTrackP6Eng" data-track="p6_eng" class="rtrack-btn"></button>
+            <button type="button" id="nextStoryBtn"></button>
+            <button type="button" id="deleteCustomStoryBtn"></button>
+          </div>
+        </div>
 
         <!-- Hidden Legacy Compatibility Elements (Ensures 100% backward compatibility with existing JS listeners) -->
         <div class="hidden" aria-hidden="true">
@@ -9784,6 +9829,39 @@ function generateChiUpperEvalPaper() {
       });
     };
 
+    window._mdRate = 0.75;
+    window._mdPauseSec = 3;
+
+    window.mdSetRate = function(rate) {
+      const r = parseFloat(rate);
+      window._mdRate = (!isNaN(r) && r >= 0.5 && r <= 1.2) ? r : 0.75;
+      const lbl = document.getElementById('mdRateLabel');
+      if (lbl) lbl.textContent = `${window._mdRate}x`;
+      document.querySelectorAll('.md-rate-btn').forEach(btn => {
+        const val = parseFloat(btn.getAttribute('data-rate'));
+        const active = Math.abs(val - window._mdRate) < 0.01;
+        btn.className = active
+          ? 'md-rate-btn px-2.5 py-1.5 rounded-lg text-xs font-black bg-blue-600 text-white border border-blue-600 shadow-sm transition'
+          : 'md-rate-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-blue-50 transition';
+      });
+    };
+
+    window.mdSetPauseSec = function(sec) {
+      const s = Math.max(2, Math.min(6, parseInt(sec, 10) || 3));
+      window._mdPauseSec = s;
+      const lbl = document.getElementById('mdPauseLabel');
+      if (lbl) lbl.textContent = `${s} 秒`;
+      const rng = document.getElementById('mdPauseRange');
+      if (rng && String(rng.value) !== String(s)) rng.value = String(s);
+      document.querySelectorAll('.md-pause-btn').forEach(btn => {
+        const val = parseInt(btn.getAttribute('data-sec'), 10);
+        const active = val === s;
+        btn.className = active
+          ? 'md-pause-btn px-2 py-1 rounded-md text-[11px] font-black bg-indigo-600 text-white border border-indigo-600 transition'
+          : 'md-pause-btn px-2 py-1 rounded-md text-[11px] font-bold bg-white text-slate-600 border border-slate-300 hover:bg-indigo-50 transition';
+      });
+    };
+
     window.mdSpeakText = function(text, onEnd) {
       if (!('speechSynthesis' in window)) {
         showToast('此瀏覽器不支援語音朗讀，請使用 Safari / Chrome / Edge。', '🔇');
@@ -9793,8 +9871,7 @@ function generateChiUpperEvalPaper() {
       const spokenText = window.mdFormatSpeechText ? window.mdFormatSpeechText(text) : text;
       const utter = new SpeechSynthesisUtterance(spokenText);
       utter.lang = 'zh-CN';
-      const rateEl = document.getElementById('mdRateRange');
-      utter.rate = rateEl ? parseFloat(rateEl.value) : 0.75;
+      utter.rate = typeof window._mdRate === 'number' ? window._mdRate : 0.75;
       const sel = document.getElementById('mdVoiceSelect');
       if (sel && sel.value) {
         const v = window.speechSynthesis.getVoices().find(x => x.name === sel.value);
@@ -9814,9 +9891,9 @@ function generateChiUpperEvalPaper() {
       st.idx = idx;
       window.mdRenderQueue();
       const statusEl = document.getElementById('mdStatusBanner');
-      if (statusEl) statusEl.textContent = `🔊 重播第 ${idx + 1} / ${items.length} 段…`;
+      if (statusEl) statusEl.textContent = `🔊 重聽第 ${idx + 1} / ${items.length} 小句（語速 ${window._mdRate}x）…`;
       window.mdSpeakText(items[idx], () => {
-        if (statusEl) statusEl.textContent = `✅ 第 ${idx + 1} 段朗讀完畢。`;
+        if (statusEl) statusEl.textContent = `✅ 第 ${idx + 1} 小句朗讀完畢。`;
       });
     };
 
@@ -9824,7 +9901,7 @@ function generateChiUpperEvalPaper() {
       const st = window._mdState;
       if (!st.running || st.paused) return;
       const maxRep = parseInt(document.getElementById('mdRepeatSelect')?.value || '2', 10);
-      const pauseSec = parseInt(document.getElementById('mdPauseRange')?.value || '6', 10);
+      const pauseSec = Math.max(2, Math.min(6, parseInt(document.getElementById('mdPauseRange')?.value || String(window._mdPauseSec || 3), 10)));
       if (st.idx >= st.items.length) {
         st.running = false;
         const statusEl = document.getElementById('mdStatusBanner');
@@ -9834,13 +9911,13 @@ function generateChiUpperEvalPaper() {
       }
       window.mdRenderQueue();
       const statusEl = document.getElementById('mdStatusBanner');
-      if (statusEl) statusEl.textContent = `🔊 正在朗讀第 ${st.idx + 1} / ${st.items.length} 段（第 ${st.rep + 1} / ${maxRep} 次）`;
+      if (statusEl) statusEl.textContent = `🔊 正在朗讀第 ${st.idx + 1} / ${st.items.length} 小句（第 ${st.rep + 1} / ${maxRep} 次・語速 ${window._mdRate}x）`;
       window.mdSpeakText(st.items[st.idx], () => {
         if (!st.running || st.paused) return;
         st.rep++;
         if (st.rep < maxRep) {
-          if (statusEl) statusEl.textContent = `⏳ 準備重讀第 ${st.idx + 1} 段…`;
-          st.timerId = setTimeout(() => window.mdStepQueue(), 1300);
+          if (statusEl) statusEl.textContent = `⏳ 準備重讀第 ${st.idx + 1} 小句…`;
+          st.timerId = setTimeout(() => window.mdStepQueue(), 1200);
         } else {
           st.rep = 0;
           st.idx++;
@@ -9851,12 +9928,12 @@ function generateChiUpperEvalPaper() {
             return;
           }
           let left = pauseSec;
-          if (statusEl) statusEl.textContent = `✍️ 請書寫第 ${st.idx} 段…（還剩 ${left} 秒後讀下一段）`;
+          if (statusEl) statusEl.textContent = `✍️ 每小句自動停頓中…（還剩 ${left} 秒後讀下一小句）`;
           st.countdownId = setInterval(() => {
             if (!st.running || st.paused) return;
             left--;
             if (left > 0 && statusEl) {
-              statusEl.textContent = `✍️ 請書寫第 ${st.idx} 段…（還剩 ${left} 秒後讀下一段）`;
+              statusEl.textContent = `✍️ 每小句自動停頓中…（還剩 ${left} 秒後讀下一小句）`;
             }
           }, 1000);
           st.timerId = setTimeout(() => {
@@ -9894,7 +9971,7 @@ function generateChiUpperEvalPaper() {
         if (st.countdownId) { clearInterval(st.countdownId); st.countdownId = null; }
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         if (pauseBtn) pauseBtn.textContent = '▶️ 繼續';
-        if (statusEl) statusEl.textContent = `⏸️ 已暫停（目前在第 ${st.idx + 1} 項）`;
+        if (statusEl) statusEl.textContent = `⏸️ 已暫停（目前在第 ${st.idx + 1} 小句）`;
       } else {
         if (pauseBtn) pauseBtn.textContent = '⏸️ 暫停';
         window.mdStepQueue();
@@ -9952,10 +10029,10 @@ function generateChiUpperEvalPaper() {
       const curIdx = window._mdState.idx;
       const isRun = window._mdState.running;
       if (!entries.length) {
-        box.innerHTML = '<div class="text-xs text-slate-400 py-3 text-center">上方輸入框目前空白，請點選預設範圍或貼上詞語／句子。</div>';
+        box.innerHTML = '<div class="text-xs text-slate-400 py-3 text-center">上方輸入框目前空白，請從左側選擇默書範圍或貼上詞語／句子。</div>';
         return;
       }
-      const header = `<div class="text-[11px] text-slate-500 font-semibold px-1 flex items-center justify-between"><span>📋 分段朗讀清單（共 ${entries.length} 段・點右側 🔊 可單段重播）</span><span>可用「/」手動加停頓點</span></div>`;
+      const header = `<div class="text-[11px] text-slate-500 font-semibold px-1 flex items-center justify-between flex-wrap gap-1"><span>📋 按標點自動拆句朗讀清單（共 ${entries.length} 小句・句間停頓 ${window._mdPauseSec || 3} 秒）</span><span>可用「/」手動加停頓點</span></div>`;
       box.innerHTML = header + entries.map((entry, i) => {
         const active = isRun && i === curIdx;
         const badge = entry.partTotal > 1 ? `<span class="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">第${entry.lineIdx}句 ${entry.partIdx}/${entry.partTotal}</span>` : '';
@@ -9965,14 +10042,18 @@ function generateChiUpperEvalPaper() {
             ${badge}
             <span class="${hideText ? 'blur-sm select-none' : ''} break-words">${entry.text}</span>
           </div>
-          <button type="button" onclick="window.mdPlaySingle(${i})" class="shrink-0 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-100 text-slate-700 text-xs font-bold transition">🔊</button>
+          <button type="button" onclick="window.mdPlaySingle(${i})" class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition">🔊 重聽此句</button>
         </div>`;
       }).join('');
     };
 
     function generateChiMandarinDictPaper() {
-      const isP3Profile = (window.getActiveProfileId && window.getActiveProfileId() === 'p3');
-      const defaultLines = isP3Profile ? MANDARIN_PRESETS.p3_l10 : MANDARIN_PRESETS.l9;
+      const isP3Profile = (appState.wizardGrade === 'p3') || (window.getActiveProfileId && window.getActiveProfileId() === 'p3');
+      const customLines = Array.isArray(window._pendingChiDictLines) && window._pendingChiDictLines.length
+        ? window._pendingChiDictLines
+        : null;
+      const customTitle = window._pendingChiDictTitle || '';
+      const defaultLines = customLines || (isP3Profile ? MANDARIN_PRESETS.p3_l10 : MANDARIN_PRESETS.l9);
       const passageBtnsHtml = isP3Profile
         ? `<button type="button" onclick="window.mdLoadPreset('p3_l10')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-bold transition">🧠 小三第10課《奇妙的海底》背默</button>`
         : `<button type="button" onclick="window.mdLoadPreset('l9')" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 text-xs font-bold transition">📖 小六第9課《雨中紅蓮》讀默</button>
@@ -9986,23 +10067,26 @@ function generateChiUpperEvalPaper() {
       const bankOptHtml = isP3Profile
         ? `<option value="p3" selected>小三中文（58詞・10課）</option>`
         : `<option value="p6" selected>小六中文（50詞・10課）</option>`;
+      const curRate = typeof window._mdRate === 'number' ? window._mdRate : 0.75;
+      const curPause = typeof window._mdPauseSec === 'number' ? window._mdPauseSec : 3;
+      const rateBtnCls = (r) => Math.abs(r - curRate) < 0.01
+        ? 'md-rate-btn px-2.5 py-1.5 rounded-lg text-xs font-black bg-blue-600 text-white border border-blue-600 shadow-sm transition'
+        : 'md-rate-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-blue-50 transition';
+      const pauseBtnCls = (s) => s === curPause
+        ? 'md-pause-btn px-2 py-1 rounded-md text-[11px] font-black bg-indigo-600 text-white border border-indigo-600 transition'
+        : 'md-pause-btn px-2 py-1 rounded-md text-[11px] font-bold bg-white text-slate-600 border border-slate-300 hover:bg-indigo-50 transition';
+
       const uiHtml = `
         <div class="space-y-4 no-print">
+          ${customTitle ? `<div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-xs font-bold text-emerald-900">✅ 已載入範圍：${customTitle}（共 ${defaultLines.length} 行，可按「開始分段讀默」立即聽寫）</div>` : ''}
           <div class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 space-y-2.5">
             <div class="space-y-1.5">
-              <div class="text-xs font-bold text-indigo-900">📖 ${isP3Profile ? '小三' : '小六'}評估課文【讀默／背默】專區：</div>
-              <div class="flex flex-wrap gap-1.5">${passageBtnsHtml}</div>
+              <div class="text-xs font-bold text-indigo-900">📖 ${isP3Profile ? '小三' : '小六'}快捷讀默／背默預設：</div>
+              <div class="flex flex-wrap gap-1.5">${passageBtnsHtml}${vocabBtnsHtml}<button type="button" onclick="window.mdLoadPreset('clear')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-bold transition">🗑️ 清空</button></div>
             </div>
-            <div class="pt-2 border-t border-indigo-200/80 space-y-1.5">
-              <div class="text-xs font-bold text-indigo-900">🎯 ${isP3Profile ? '小三' : '小六'}評估二詞語與拼音聽寫：</div>
-              <div class="flex flex-wrap gap-1.5">
-                ${vocabBtnsHtml}
-                <button type="button" onclick="window.mdLoadPreset('clear')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-bold transition">🗑️ 清空自訂</button>
-              </div>
-            </div>
-            <div class="pt-2 border-t border-indigo-200/80 space-y-2">
-              <div class="text-xs font-bold text-indigo-900">📚 載入「識字加油站」日常默書範圍（${isP3Profile ? '小三' : '小六'}）：</div>
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+            <details class="pt-1.5 border-t border-indigo-200/70">
+              <summary class="cursor-pointer text-xs font-bold text-indigo-800 select-none">📚 進階：即時載入其他《識字加油站》單元或課次</summary>
+              <div class="mt-2 grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
                 <select id="mdBankGrade" onchange="window.mdUpdateBankLessons()" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-slate-800 font-bold">
                   ${bankOptHtml}
                 </select>
@@ -10012,18 +10096,38 @@ function generateChiUpperEvalPaper() {
                   <option value="both">詞語＋課文金句</option>
                   <option value="sentences">只讀課文／讀默金句</option>
                 </select>
-                <button type="button" onclick="window.mdLoadBankPreset()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">📥 載入日常默書</button>
+                <button type="button" onclick="window.mdLoadBankPreset()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">📥 載入範圍</button>
               </div>
-            </div>
-            <textarea id="mdInputArea" rows="5" oninput="window.mdRenderQueue()" placeholder="每行輸入一個詞語或句子（長句會自動分段讀出，亦可在句子中加入「/」手動分段）..." class="w-full p-3 rounded-lg border border-indigo-200 bg-white text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-400">${defaultLines.join('\n')}</textarea>
+            </details>
+            <textarea id="mdInputArea" rows="5" oninput="window.mdRenderQueue()" placeholder="每行輸入一個詞語或句子（長句會自動按標點「，、。；！？」拆成短分句朗讀）..." class="w-full p-3 rounded-lg border border-indigo-200 bg-white text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-400">${defaultLines.join('\n')}</textarea>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">🐢 朗讀語速（預設 0.75x 慢速）：<span id="mdRateLabel" class="text-blue-700 font-black">${curRate}x</span></label>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-rate="0.6" onclick="window.mdSetRate(0.6)" class="${rateBtnCls(0.6)}">0.6x 超慢</button>
+                <button type="button" data-rate="0.75" onclick="window.mdSetRate(0.75)" class="${rateBtnCls(0.75)}">0.75x 慢速</button>
+                <button type="button" data-rate="0.9" onclick="window.mdSetRate(0.9)" class="${rateBtnCls(0.9)}">0.9x 偏慢</button>
+                <button type="button" data-rate="1.0" onclick="window.mdSetRate(1.0)" class="${rateBtnCls(1.0)}">1.0x 正常</button>
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">⏱️ 每小句之間自動停頓（2–6 秒）：<span id="mdPauseLabel" class="text-indigo-700 font-black">${curPause} 秒</span></label>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-sec="2" onclick="window.mdSetPauseSec(2)" class="${pauseBtnCls(2)}">2秒</button>
+                <button type="button" data-sec="3" onclick="window.mdSetPauseSec(3)" class="${pauseBtnCls(3)}">3秒(預設)</button>
+                <button type="button" data-sec="4" onclick="window.mdSetPauseSec(4)" class="${pauseBtnCls(4)}">4秒</button>
+                <button type="button" data-sec="5" onclick="window.mdSetPauseSec(5)" class="${pauseBtnCls(5)}">5秒</button>
+                <button type="button" data-sec="6" onclick="window.mdSetPauseSec(6)" class="${pauseBtnCls(6)}">6秒</button>
+              </div>
+              <input id="mdPauseRange" type="range" min="2" max="6" step="1" value="${curPause}" oninput="window.mdSetPauseSec(this.value)" class="w-full accent-indigo-600 mt-1.5">
+            </div>
             <div>
               <label class="block font-bold text-slate-700 mb-1">✂️ 句子分段朗讀模式</label>
               <select id="mdChunkModeSelect" onchange="window.mdOnChunkModeChange()" class="w-full px-2.5 py-1.5 rounded-lg border border-blue-300 bg-blue-50/50 text-blue-900 font-bold">
-                <option value="clause" selected>✂️ 按標點自動分段讀（推薦・每段約 5–12 字）</option>
-                <option value="short">🐢 超細分段（每段約 4–7 字・適合慢慢寫）</option>
+                <option value="clause" selected>✂️ 按標點（，、。；！？）自動拆短分句（推薦）</option>
+                <option value="short">🐢 超細分段（每段約 4–7 字）</option>
                 <option value="whole">📄 整行一次讀完（不分段）</option>
               </select>
             </div>
@@ -10032,20 +10136,12 @@ function generateChiUpperEvalPaper() {
               <select id="mdVoiceSelect" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800"></select>
             </div>
             <div>
-              <label class="block font-bold text-slate-700 mb-1">🔁 每段重複次數</label>
+              <label class="block font-bold text-slate-700 mb-1">🔁 每小句重複次數</label>
               <select id="mdRepeatSelect" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800">
                 <option value="1">讀 1 次</option>
                 <option value="2" selected>讀 2 次（學校讀默標準）</option>
                 <option value="3">讀 3 次</option>
               </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">⏱️ 每段書寫停頓：<span id="mdPauseLabel" class="text-blue-700">6 秒</span></label>
-              <input id="mdPauseRange" type="range" min="2" max="25" step="1" value="6" oninput="document.getElementById('mdPauseLabel').textContent=this.value+' 秒'" class="w-full accent-blue-600">
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">🐢 朗讀語速：<span id="mdRateLabel" class="text-blue-700">0.75x</span></label>
-              <input id="mdRateRange" type="range" min="0.55" max="1.1" step="0.05" value="0.75" oninput="document.getElementById('mdRateLabel').textContent=this.value+'x'" class="w-full accent-blue-600">
             </div>
             <div class="flex items-end pb-1">
               <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
@@ -10058,8 +10154,8 @@ function generateChiUpperEvalPaper() {
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="window.mdStartQueue()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">▶️ 開始分段讀默</button>
             <button type="button" id="mdPauseBtn" onclick="window.mdTogglePause()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">⏸️ 暫停</button>
-            <button type="button" onclick="window.mdPrevItem()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">⏮️ 上一段</button>
-            <button type="button" onclick="window.mdNextItem()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">⏭️ 下一段</button>
+            <button type="button" onclick="window.mdPrevItem()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">⏮️ 上一句</button>
+            <button type="button" onclick="window.mdNextItem()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">⏭️ 下一句</button>
             <button type="button" onclick="window.mdStopPlayback()" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition">⏹️ 停止</button>
             <label class="ml-auto inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
               <input type="checkbox" id="mdHideTextChk" onchange="window.mdRenderQueue()" class="rounded border-slate-300 text-blue-600">
@@ -10068,7 +10164,7 @@ function generateChiUpperEvalPaper() {
           </div>
 
           <div id="mdStatusBanner" class="px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-blue-900">
-            🎧 就緒：已自動將長句分段，按下「開始分段讀默」即可逐段朗讀並預留書寫時間。
+            🎧 就緒：已按標點自動拆成短分句（語速 ${curRate}x・句間停頓 ${curPause} 秒），按「開始分段讀默」即可逐句聽寫。
           </div>
 
           <div id="mdQueueList" class="space-y-1.5"></div>
@@ -10086,14 +10182,16 @@ function generateChiUpperEvalPaper() {
 
       appState.currentPaper = {
         grade: 'chi_mandarin_dict',
+        customTitle: customTitle ? `${isP3Profile ? '小三' : '小六'}中文語音默書・${customTitle}` : `${isP3Profile ? '小學三年級' : '小學六年級'}中文科・普通話語音默書練習室`,
+        customSubtitle: `語速預設 0.75x・長句按標點拆段・每小句自動停頓 3 秒（可調 2–6 秒）`,
         maxMarks: 100,
         seedId: '#MANDARIN-DICT',
         questions: [
           {
             no: '讀默', part: 1, marks: 100, type: 'single',
             sectionHeaderHtml: uiHtml,
-            prompt: '（如想匯出離線 MP3 音檔，可使用隨附的 Windows Python 小工具 mandarin_dictation_mp3.py）',
-            ans: '請核對上方輸入框或取消勾選「隱藏文字」對答案',
+            prompt: '（聽寫完成後，可取消勾選「隱藏文字」逐句核對答案，或點擊任意小句旁「重聽此句」反覆練習）',
+            ans: '請核對上方讀默清單或取消勾選「隱藏文字」對答案',
             explain: '網頁版使用瀏覽器內建普通話語音，支援 Safari／Chrome／Edge。'
           }
         ]
@@ -16984,7 +17082,7 @@ ${blocks}
 
       window.generateEngVoiceDictPaper = function() {
         const isP3 = appState.wizardGrade === 'p3';
-        const items = isP3
+        const defaultItems = isP3
           ? [
               { speak: 'The farmer feeds the hungry sheep on the grass every morning.', prompt: '聽寫填空：The farmer feeds the hungry [[0]] on the grass every morning.', ans: 'sheep', exp: 'sheep（綿羊，單複數同形）' },
               { speak: 'Remember to bring a sandwich and a bottle of water for the school picnic.', prompt: '聽寫填空：Remember to bring a [[0]] and a bottle of water for the school picnic.', ans: 'sandwich', exp: 'sandwich（三文治）' },
@@ -17000,12 +17098,16 @@ ${blocks}
               { speak: 'Although the challenge was unusual, it was a successful trip that we will never forget.', prompt: 'Unseen Dictation：Although the challenge was [[0]], it was a [[1]] trip that we will never forget.', type: 'multi', ans: ['unusual', 'successful'], exp: 'unusual / successful' },
               { speak: 'Protecting endangered animals is an important responsibility for everyone.', prompt: 'Unseen Dictation：Protecting [[0]] animals is an important [[1]] for everyone.', type: 'multi', ans: ['endangered', 'responsibility'], exp: 'endangered / responsibility' }
             ];
+        const items = (Array.isArray(window._pendingEngDictItems) && window._pendingEngDictItems.length)
+          ? window._pendingEngDictItems
+          : defaultItems;
+        const customTitle = window._pendingEngDictTitle || '';
 
         window._engVoiceDictItems = items;
         const audioConsole = `
           <div class="my-2 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2.5 no-print">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-bold text-indigo-900">🎧 ${isP3 ? 'P.3 Lighthouse Book 5' : 'P.6 Unit 3 Unseen Dictation'} 英語語音默書控制台（Web Speech API ` + '`en-GB`' + `）：</div>
+              <div class="text-xs font-bold text-indigo-900">🎧 ${customTitle || (isP3 ? 'P.3 Lighthouse Book 5' : 'P.6 Unit 3 Unseen Dictation')} 英語語音默書控制台（Web Speech API ` + '`en-GB`' + `）：</div>
               <div class="flex flex-wrap gap-1.5">
                 <button type="button" onclick="window.playAllEngDict(false)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">▶️ 連續正常朗讀</button>
                 <button type="button" onclick="window.playAllEngDict(true)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-300 text-xs font-bold transition">🐢 連續慢速朗讀</button>
@@ -17038,8 +17140,9 @@ ${blocks}
         appState.grade = isP3 ? 'eng_p3u3' : 'eng_p6u3';
         appState.currentPaper = {
           grade: appState.grade,
-          customTitle: isP3 ? 'Primary 3 English — Voice Dictation Studio' : 'Primary 6 English — Unseen Dictation Voice Studio',
-          customSubtitle: `${isP3 ? 'P.3 英語語音默書練習' : 'P.6 英語 Unseen Dictation 語音默書'}（滿分 ${totalMarks} 分・點擊朗讀即場聽寫）`,
+          isEnglishPaper: true,
+          customTitle: customTitle ? `${isP3 ? 'P.3' : 'P.6'} English Voice Dictation — ${customTitle}` : (isP3 ? 'Primary 3 English — Voice Dictation Studio' : 'Primary 6 English — Unseen Dictation Voice Studio'),
+          customSubtitle: `${isP3 ? 'P.3 英語語音默書練習' : 'P.6 英語 Unseen Dictation 語音默書'}（共 ${items.length} 題・滿分 ${totalMarks} 分・點擊朗讀即場聽寫）`,
           maxMarks: totalMarks,
           durationMinutes: 15,
           seedId: `#${isP3 ? 'P3' : 'P6'}ENG-DICT-${String(appState.paperCount).padStart(2, '0')}`,
@@ -18044,7 +18147,1703 @@ ${blocks}
         }
       };
 
-      // Step 1: Grade Selection (P3 / P6)
+      // =======================================================================
+      // REFACTORED SUBJECT-ISOLATED CONTROL PANEL UX CONTROLLER
+      // =======================================================================
+      const UX = {
+        ceSubMode: 'mock', // 'dictation' | 'practice' | 'mock'
+        ceDictScope: {},   // key: g_s -> scopeId
+        cePracticeCat: {}, // key: g_s -> catId
+        cePracticeSub: {}, // key: g_s_cat -> subVal / array
+        ceMockId: {},      // key: g_s -> mockId
+        ceMockWb: {},      // key: g_s -> array of wb ids
+        mathSubMode: 'topic', // 'topic' | 'mock'
+        mathTerm: 'term1',    // 'term1' | 'term2'
+        mathTopicId: {},      // key: g_term -> topicId
+        mathMockId: {},       // key: g -> mockId
+        humSubMode: 'fact',   // 'fact' | 'case'
+        humTopics: {},        // key: g -> array of topicIds
+        humCaseId: {},        // key: g -> caseId
+        sciTopics: {}         // key: g -> array of topicIds
+      };
+      window._uxState = UX;
+
+      // ---------- Seen-Question Tracker (localStorage, <20% low warning) ----------
+      const TRACKER_KEY = 'exam_studio_practice_tracker_v1';
+      function loadTracker() {
+        try { return JSON.parse(localStorage.getItem(TRACKER_KEY) || '{}') || {}; }
+        catch (_) { return {}; }
+      }
+      function saveTracker(obj) {
+        try { localStorage.setItem(TRACKER_KEY, JSON.stringify(obj)); } catch (_) {}
+      }
+      function markItemsSeen(bucketKey, ids) {
+        const db = loadTracker();
+        const cur = new Set(Array.isArray(db[bucketKey]) ? db[bucketKey] : []);
+        (ids || []).forEach(id => cur.add(String(id)));
+        db[bucketKey] = [...cur];
+        saveTracker(db);
+      }
+      function pickWithTracker(bucketKey, pool, count, idFn) {
+        if (!Array.isArray(pool) || !pool.length) return [];
+        const db = loadTracker();
+        const seen = new Set(Array.isArray(db[bucketKey]) ? db[bucketKey] : []);
+        const unseen = pool.filter(it => !seen.has(String(idFn(it))));
+        const seenList = pool.filter(it => seen.has(String(idFn(it))));
+        const picked = [...shuffle(unseen), ...shuffle(seenList)].slice(0, Math.min(count, pool.length));
+        markItemsSeen(bucketKey, picked.map(idFn));
+        return picked;
+      }
+      function getTrackerStats(bucketKey, totalCount) {
+        const db = loadTracker();
+        const seenCount = Math.min(totalCount, (Array.isArray(db[bucketKey]) ? db[bucketKey].length : 0));
+        const rem = Math.max(0, totalCount - seenCount);
+        const remPct = totalCount > 0 ? Math.round((rem / totalCount) * 100) : 100;
+        return { seenCount, totalCount, rem, remPct, isLow: totalCount > 0 && remPct < 20 };
+      }
+
+      // ---------- Helper: Chinese/English Dictation Scopes ----------
+      function getDictationOptions(g, s) {
+        if (s === 'chi') {
+          const vBank = g === 'p3' ? P3_CHI_VOCAB_BANK : P6_CHI_VOCAB_BANK;
+          const sBank = g === 'p3' ? P3_CHI_SENTENCES_BANK : P6_CHI_SENTENCES_BANK;
+          const opts = [];
+          const units = [...new Set(vBank.map(x => x.unit))].sort((a, b) => a - b);
+          units.forEach(u => {
+            const words = vBank.filter(x => x.unit === u).map(x => x.word);
+            const sents = sBank.filter(x => x.unit === u).map(x => window.mdExtractSentence ? window.mdExtractSentence(x) : x.ans);
+            opts.push({
+              id: `chi_u${u}`,
+              label: `識字加油站・單元 ${u}（${words.length}詞）`,
+              items: words,
+              extraHint: sents.length ? `附單元金句 ${sents.length} 句` : ''
+            });
+          });
+          const lessons = [...new Set(vBank.map(x => x.lesson))];
+          lessons.forEach((l, idx) => {
+            const words = vBank.filter(x => x.lesson === l).map(x => x.word);
+            opts.push({ id: `chi_l${idx}`, label: `識字加油站・${l}（${words.length}詞）`, items: words });
+          });
+          opts.push({
+            id: 'chi_all_vocab',
+            label: `識字加油站・全部單元 1–5（共 ${vBank.length} 詞）`,
+            items: vBank.map(x => x.word)
+          });
+          if (g === 'p3') {
+            opts.push({ id: 'chi_p3_l10', label: '🧠 評估課文背默：第10課《奇妙的海底》', items: MANDARIN_PRESETS.p3_l10 || [] });
+          } else {
+            opts.push({ id: 'chi_p6_l9', label: '📖 評估課文讀默：第9課《雨中紅蓮》', items: MANDARIN_PRESETS.l9 || [] });
+            opts.push({ id: 'chi_p6_l13', label: '🧠 評估課文背默：第13課《「沙士」雜感》', items: MANDARIN_PRESETS.l13 || [] });
+            opts.push({ id: 'chi_p6_sents', label: '📝 小六識字加油站原文金句（17句）', items: MANDARIN_PRESETS.p6_sentences || [] });
+          }
+          return opts;
+        }
+        // English dictation options
+        if (g === 'p3') {
+          const P3 = window.CURRICULUM_P3;
+          const uVocab = (P3 && P3.eng && P3.eng.pools && P3.eng.pools.unit_vocab) || [];
+          const opts = [
+            {
+              id: 'eng_p3_sentences',
+              label: 'P.3 Unit 1–5 Core Dictation Sentences (6 sentences)',
+              items: [
+                { speak: 'The farmer feeds the hungry sheep on the grass every morning.', prompt: '聽寫填空：The farmer feeds the hungry [[0]] on the grass every morning.', ans: 'sheep', exp: 'sheep（綿羊）' },
+                { speak: 'Remember to bring a sandwich and a bottle of water for the school picnic.', prompt: '聽寫填空：Remember to bring a [[0]] and a bottle of water for the school picnic.', ans: 'sandwich', exp: 'sandwich（三文治）' },
+                { speak: 'My pet turtle walks very slowly and likes eating lettuce.', prompt: '聽寫填空：My pet [[0]] walks very slowly and likes eating lettuce.', ans: 'turtle', exp: 'turtle（烏龜）' },
+                { speak: 'Please put plastic bottles into the recycling bin.', prompt: '聽寫填空：Please put plastic bottles into the [[0]] bin.', ans: 'recycling', exp: 'recycling（回收）' },
+                { speak: 'At Mid-Autumn Festival, children carry colourful lanterns in the park.', prompt: '聽寫填空：At Mid-Autumn Festival, children carry colourful [[0]] in the park.', ans: 'lanterns', exp: 'lanterns（燈籠）' },
+                { speak: 'Tim always feeds his dog before going to school.', prompt: '聽寫填空：Tim [[0]] feeds his dog before going to school.', ans: 'always', exp: 'always（總是）' }
+              ]
+            }
+          ];
+          if (P3 && P3.eng && Array.isArray(P3.eng.textbook)) {
+            P3.eng.textbook.forEach(tb => {
+              const matched = uVocab.filter(v => v.unit === tb.id);
+              if (matched.length) {
+                opts.push({
+                  id: `eng_p3_${tb.id}`,
+                  label: `Lighthouse Book 5 — ${tb.label} (${matched.length} words)`,
+                  items: matched.map(v => ({
+                    speak: (v.q || '').replace('[[0]]', v.a),
+                    prompt: `聽寫填空：${v.q}`,
+                    ans: v.a,
+                    exp: `${v.a}（${v.exp || ''}）`
+                  }))
+                });
+              }
+            });
+          }
+          return opts;
+        }
+        return [
+          {
+            id: 'eng_p6_u3_unseen',
+            label: 'P.6 Unit 3 Unseen Dictation (5 passages)',
+            items: [
+              { speak: 'Have you ever been on safari? It is an exciting adventure to see wild animals in nature.', prompt: 'Unseen Dictation：Have you ever been on [[0]]? It is an [[1]] adventure to see wild animals in nature.', type: 'multi', ans: ['safari', 'exciting'], exp: 'safari / exciting' },
+              { speak: 'Last weekend, our class visited an underground cave with a brave guide.', prompt: 'Unseen Dictation：Last weekend, our class visited an [[0]] cave with a brave [[1]].', type: 'multi', ans: ['underground', 'guide'], exp: 'underground / guide' },
+              { speak: 'Everyone wore a safety helmet and a tight harness before climbing.', prompt: 'Unseen Dictation：Everyone wore a safety [[0]] and a tight [[1]] before climbing.', type: 'multi', ans: ['helmet', 'harness'], exp: 'helmet / harness' },
+              { speak: 'Although the challenge was unusual, it was a successful trip that we will never forget.', prompt: 'Unseen Dictation：Although the challenge was [[0]], it was a [[1]] trip that we will never forget.', type: 'multi', ans: ['unusual', 'successful'], exp: 'unusual / successful' },
+              { speak: 'Protecting endangered animals is an important responsibility for everyone.', prompt: 'Unseen Dictation：Protecting [[0]] animals is an important [[1]] for everyone.', type: 'multi', ans: ['endangered', 'responsibility'], exp: 'endangered / responsibility' }
+            ]
+          },
+          {
+            id: 'eng_p6_vocab_core',
+            label: 'P.6 Term 1 Core Vocabulary Dictation (8 words)',
+            items: [
+              { speak: 'endangered', prompt: 'Spell the word you hear: [[0]] (瀕危的)', ans: 'endangered', exp: 'endangered' },
+              { speak: 'responsibility', prompt: 'Spell the word you hear: [[0]] (責任)', ans: 'responsibility', exp: 'responsibility' },
+              { speak: 'environment', prompt: 'Spell the word you hear: [[0]] (環境)', ans: 'environment', exp: 'environment' },
+              { speak: 'pollution', prompt: 'Spell the word you hear: [[0]] (污染)', ans: 'pollution', exp: 'pollution' },
+              { speak: 'adventure', prompt: 'Spell the word you hear: [[0]] (歷險)', ans: 'adventure', exp: 'adventure' },
+              { speak: 'successful', prompt: 'Spell the word you hear: [[0]] (成功的)', ans: 'successful', exp: 'successful' },
+              { speak: 'unusual', prompt: 'Spell the word you hear: [[0]] (不尋常的)', ans: 'unusual', exp: 'unusual' },
+              { speak: 'underground', prompt: 'Spell the word you hear: [[0]] (地底的)', ans: 'underground', exp: 'underground' }
+            ]
+          }
+        ];
+      }
+
+      function renderCeDictationPanel() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        const key = `${g}_${s}`;
+        const opts = getDictationOptions(g, s);
+        if (!UX.ceDictScope[key] || !opts.some(o => o.id === UX.ceDictScope[key])) {
+          UX.ceDictScope[key] = opts[0]?.id || '';
+        }
+        const lbl = document.getElementById('ceDictScopeLabel');
+        if (lbl) lbl.textContent = s === 'chi' ? '📚 選擇《識字加油站》課次／默書範圍' : '📚 Select English Dictation Scope';
+        const sel = document.getElementById('ceDictScopeSelect');
+        if (sel) {
+          sel.innerHTML = opts.map(o => `<option value="${o.id}" ${o.id === UX.ceDictScope[key] ? 'selected' : ''}>${o.label}</option>`).join('');
+        }
+        const cur = opts.find(o => o.id === UX.ceDictScope[key]) || opts[0];
+        const previewEl = document.getElementById('ceDictPreviewContent');
+        const cntEl = document.getElementById('ceDictPreviewCount');
+        const list = cur ? cur.items : [];
+        if (cntEl) cntEl.textContent = `${list.length} 項`;
+        if (previewEl) {
+          if (s === 'chi') {
+            previewEl.textContent = list.join(list.every(x => x.length <= 6) ? '、' : '\n');
+          } else {
+            previewEl.textContent = list.map((it, idx) => `${idx + 1}. ${it.speak}`).join('\n');
+          }
+        }
+      }
+
+      window.onCeDictScopeChange = function() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        const sel = document.getElementById('ceDictScopeSelect');
+        if (sel) UX.ceDictScope[`${g}_${s}`] = sel.value;
+        renderCeDictationPanel();
+      };
+
+      window.runCeDictationMerged = function() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        const key = `${g}_${s}`;
+        const opts = getDictationOptions(g, s);
+        const cur = opts.find(o => o.id === UX.ceDictScope[key]) || opts[0];
+        const extraRaw = (document.getElementById('ceDictExtraInput')?.value || '').trim();
+        const extraLines = extraRaw
+          ? extraRaw.split(/[\r\n]+/).flatMap(line => {
+              const t = line.trim();
+              if (!t) return [];
+              if (s === 'chi' && /[、,，]/.test(t) && !/[。！？；：]/.test(t)) {
+                const toks = t.split(/[、,，]+/).map(x => x.trim()).filter(Boolean);
+                if (toks.length > 1 && toks.every(x => x.length <= 6)) return toks;
+              }
+              return [t];
+            })
+          : [];
+
+        appState.examGenMode = 'voice';
+        appState.voiceDictLang = s;
+        appState.customTitleEdited = false;
+        appState.paperCount++;
+
+        if (s === 'chi') {
+          const merged = [...(cur?.items || []), ...extraLines];
+          window._pendingChiDictLines = merged;
+          window._pendingChiDictTitle = `${cur?.label || '自選範圍'}${extraLines.length ? ` ＋ 額外 ${extraLines.length} 項` : ''}`;
+          appState.grade = 'chi_mandarin_dict';
+          generateChiMandarinDictPaper();
+        } else {
+          const extraEngItems = extraLines.map(line => {
+            const words = line.split(/\s+/).filter(Boolean);
+            if (words.length <= 2) {
+              return { speak: line, prompt: `Extra Dictation — Spell what you hear: [[0]]`, ans: line, exp: line };
+            }
+            const target = words.reduce((a, b) => (b.replace(/[^a-zA-Z]/g, '').length > a.replace(/[^a-zA-Z]/g, '').length ? b : a), words[0]).replace(/[^a-zA-Z'-]/g, '');
+            const promptLine = target ? line.replace(target, '[[0]]') : '[[0]]';
+            return { speak: line, prompt: `Extra Dictation：${promptLine}`, ans: target || line, exp: target || line };
+          });
+          window._pendingEngDictItems = [...(cur?.items || []), ...extraEngItems];
+          window._pendingEngDictTitle = `${cur?.label || 'English Dictation'}${extraLines.length ? ` + ${extraLines.length} Extra` : ''}`;
+          window.generateEngVoiceDictPaper();
+        }
+        renderPaper();
+        showToast(`已生成語音默書${extraLines.length ? `（已合併 ${extraLines.length} 項臨時範圍，不寫入題庫）` : ''}！`, '🎙️');
+      };
+
+      // ---------- Helper: Chinese & English Mock Exam Modules (4 Assessments + 2 Exams / Year) ----------
+      function getMockExamModules(g, s) {
+        const P3 = window.CURRICULUM_P3;
+        const P6 = window.CURRICULUM_P6;
+        if (g === 'p3' && s === 'chi') {
+          const vBank = P3_CHI_VOCAB_BANK || [];
+          const idioms = (P3 && P3.chi && P3.chi.idiom) || [];
+          const pyBank = (P3 && P3.chi && P3.chi.pinyinBank) || [];
+          const preset = (P3 && P3.chi && P3.chi.termExamPreset) || {};
+          const getIdiomWords = (ids) => idioms.filter(x => ids.includes(x.id)).flatMap(x => (x.items || []).map(it => it.a));
+          return [
+            {
+              id: 'p3_chi_exam1',
+              label: '🏆 上學期期考全真範圍（甲20詞＋乙30成語＋丙20拼音）',
+              isTermPreset: true,
+              hasPinyin: true,
+              vocabWords: (preset.vocab20 || []).map(x => x.word),
+              idiomWords: preset.idioms30 || [],
+              pinyinDesc: `20 個期考必考拼音詞（${pyBank.slice(0, 6).map(x => x.word).join('、')}…）`,
+              dictScope: [...(preset.vocab20 || []).map(x => x.word), ...(MANDARIN_PRESETS.p3_l10 || [])],
+              dictSummary: '甲部 20 個必考詞語 ＋ 第10課《奇妙的海底》背默'
+            },
+            {
+              id: 'p3_chi_eval1',
+              label: '📘 上學期評估一（單元1–2詞語＋法寶1–2成語＋拼音）',
+              units: [1, 2], idiomIds: ['fabao1', 'fabao2'], hasPinyin: true, pinyinSlice: [0, 10],
+              vocabWords: vBank.filter(x => [1, 2].includes(x.unit)).map(x => x.word),
+              idiomWords: getIdiomWords(['fabao1', 'fabao2']),
+              pinyinDesc: '前 10 個基礎漢語拼音詞',
+              dictScope: vBank.filter(x => [1, 2].includes(x.unit)).map(x => x.word),
+              dictSummary: '識字加油站單元一至二詞語'
+            },
+            {
+              id: 'p3_chi_eval2',
+              label: '🎯 上學期評估二（12月範圍・15詞＋單元三15成語＋10拼音＋閱讀）',
+              legacyGrade: 'chi_p3_eval2', hasPinyin: true,
+              vocabWords: MANDARIN_PRESETS.p3_vocab15 || [],
+              idiomWords: getIdiomWords(['fabao3']).slice(0, 15),
+              pinyinDesc: '評估二 10 個必考拼音詞',
+              dictScope: [...(MANDARIN_PRESETS.p3_vocab15 || []), ...(MANDARIN_PRESETS.p3_l10 || [])],
+              dictSummary: '評估二 15 詞語 ＋ 第10課背默'
+            },
+            {
+              id: 'p3_chi_eval3',
+              label: '📗 下學期評估三（單元3–4詞語＋法寶5–6成語＋拼音）',
+              units: [3, 4], idiomIds: ['fabao5', 'fabao6'], hasPinyin: true, pinyinSlice: [5, 15],
+              vocabWords: vBank.filter(x => [3, 4].includes(x.unit)).map(x => x.word),
+              idiomWords: getIdiomWords(['fabao5', 'fabao6']),
+              pinyinDesc: '10 個漢語拼音詞（中段範圍）',
+              dictScope: vBank.filter(x => [3, 4].includes(x.unit)).map(x => x.word),
+              dictSummary: '識字加油站單元三至四詞語'
+            },
+            {
+              id: 'p3_chi_eval4',
+              label: '📙 下學期評估四（單元4–5詞語＋法寶7–8成語＋拼音）',
+              units: [4, 5], idiomIds: ['fabao7', 'fabao8'], hasPinyin: true, pinyinSlice: [10, 20],
+              vocabWords: vBank.filter(x => [4, 5].includes(x.unit)).map(x => x.word),
+              idiomWords: getIdiomWords(['fabao7', 'fabao8']),
+              pinyinDesc: '後 10 個進階漢語拼音詞',
+              dictScope: vBank.filter(x => [4, 5].includes(x.unit)).map(x => x.word),
+              dictSummary: '識字加油站單元四至五詞語'
+            },
+            {
+              id: 'p3_chi_exam2',
+              label: '🏅 下學期期考綜合模擬（單元1–5精選＋法寶5–8成語＋20拼音）',
+              units: [1, 2, 3, 4, 5], idiomIds: ['fabao5', 'fabao6', 'fabao7', 'fabao8'], hasPinyin: true, pinyinSlice: [0, 20], capEach: 20,
+              vocabWords: vBank.map(x => x.word),
+              idiomWords: getIdiomWords(['fabao5', 'fabao6', 'fabao7', 'fabao8']),
+              pinyinDesc: '全部 20 個漢語拼音詞綜合考核',
+              dictScope: vBank.filter(x => [3, 4, 5].includes(x.unit)).map(x => x.word),
+              dictSummary: '識字加油站單元三至五重點詞語'
+            }
+          ];
+        }
+        if (g === 'p6' && s === 'chi') {
+          const vBank = P6_CHI_VOCAB_BANK || [];
+          const idioms = (P6 && P6.chi && P6.chi.idiomsP6) || [];
+          const pySents = (P6 && P6.chi && P6.chi.pinyinSentences) || [];
+          const preset = (P6 && P6.chi && P6.chi.termExamPreset) || {};
+          const getIdiomWords = (ids) => idioms.filter(x => ids.includes(x.id)).flatMap(x => (x.items || []).map(it => it.a));
+          return [
+            {
+              id: 'p6_chi_exam1',
+              label: '🏆 上學期期考全真範圍（20詞＋30成語＋5句拼音譯寫）',
+              isTermPreset: true, hasPinyin: true,
+              vocabWords: preset.vocab20 || [],
+              idiomWords: preset.idioms30 || [],
+              pinyinDesc: `5 句六上拼音譯寫句子（支援普通話語音朗讀）`,
+              dictScope: [...(preset.vocab20 || []), ...(MANDARIN_PRESETS.l9 || []), ...(MANDARIN_PRESETS.l13 || [])],
+              dictSummary: '期考 20 詞 ＋ 第9課《雨中紅蓮》讀默 ＋ 第13課《「沙士」雜感》背默'
+            },
+            {
+              id: 'p6_chi_eval1',
+              label: '📘 上學期評估一（單元1–2詞語＋法寶1–2成語＋拼音）',
+              units: [1, 2], idiomIds: ['p6_fb1', 'p6_fb2'], hasPinyin: true,
+              vocabWords: vBank.filter(x => [1, 2].includes(x.unit)).map(x => x.word),
+              idiomWords: getIdiomWords(['p6_fb1', 'p6_fb2']),
+              pinyinDesc: `六上漢語拼音譯寫句子（${pySents.length} 句）`,
+              dictScope: vBank.filter(x => [1, 2].includes(x.unit)).map(x => x.word),
+              dictSummary: '識字加油站單元一至二詞語'
+            },
+            {
+              id: 'p6_chi_eval2',
+              label: '🎯 上學期評估二（12月範圍・15詞＋單元三15成語＋4課拼音＋閱讀）',
+              legacyGrade: 'chi_p6_eval2', hasPinyin: true,
+              vocabWords: MANDARIN_PRESETS.vocab15 || [],
+              idiomWords: getIdiomWords(['p6_fb3']),
+              pinyinDesc: '4 課漢語拼音句子譯寫',
+              dictScope: [...(MANDARIN_PRESETS.vocab15 || []), ...(MANDARIN_PRESETS.l9 || [])],
+              dictSummary: '評估二 15 詞語 ＋ 第9課《雨中紅蓮》讀默'
+            },
+            {
+              id: 'p6_chi_term1_read',
+              label: '📄 上學期大考閱讀全卷（110分・10大題型＋雙閱讀）',
+              legacyGrade: 'chi_p6_term1_exam', hasPinyin: true,
+              vocabWords: vBank.slice(0, 20).map(x => x.word),
+              idiomWords: getIdiomWords(['p6_fb3', 'p6_fb4']).slice(0, 15),
+              pinyinDesc: '大考拼音譯寫與字詞運用',
+              dictScope: [...(MANDARIN_PRESETS.vocab15 || []), ...(MANDARIN_PRESETS.l13 || [])],
+              dictSummary: '大考核心詞語 ＋ 第13課《「沙士」雜感》背默'
+            },
+            {
+              id: 'p6_chi_eval3',
+              label: '📗 下學期評估三（單元3–4詞語＋法寶5–6成語＋高小語文）',
+              units: [3, 4], idiomIds: ['p6_fb5', 'p6_fb6'], hasPinyin: true,
+              vocabWords: vBank.filter(x => [3, 4].includes(x.unit)).map(x => x.word),
+              idiomWords: getIdiomWords(['p6_fb5', 'p6_fb6']),
+              pinyinDesc: `六上漢語拼音譯寫句子（${pySents.length} 句）`,
+              dictScope: vBank.filter(x => [3, 4].includes(x.unit)).map(x => x.word),
+              dictSummary: '識字加油站單元三至四詞語'
+            },
+            {
+              id: 'p6_chi_eval4',
+              label: '📙 下學期評估四（單元4–5詞語＋法寶7–8成語＋高小語文評估）',
+              units: [4, 5], idiomIds: ['p6_fb7', 'p6_fb8'], hasPinyin: true,
+              vocabWords: vBank.filter(x => [4, 5].includes(x.unit)).map(x => x.word),
+              idiomWords: getIdiomWords(['p6_fb7', 'p6_fb8']),
+              pinyinDesc: '綜合拼音與修辭語文運用',
+              dictScope: [...vBank.filter(x => [4, 5].includes(x.unit)).map(x => x.word), ...(MANDARIN_PRESETS.p6_sentences || []).slice(0, 6)],
+              dictSummary: '識字加油站單元四至五詞語 ＋ 課文金句'
+            },
+            {
+              id: 'p6_chi_exam2',
+              label: '🏅 下學期期考綜合模擬（全冊精選20詞＋法寶5–8成語＋拼音）',
+              units: [1, 2, 3, 4, 5], idiomIds: ['p6_fb5', 'p6_fb6', 'p6_fb7', 'p6_fb8'], hasPinyin: true, capEach: 20,
+              vocabWords: vBank.map(x => x.word),
+              idiomWords: getIdiomWords(['p6_fb5', 'p6_fb6', 'p6_fb7', 'p6_fb8']),
+              pinyinDesc: '全冊 5 句拼音譯寫綜合考核',
+              dictScope: [...vBank.filter(x => [3, 4, 5].includes(x.unit)).map(x => x.word), ...(MANDARIN_PRESETS.l13 || [])],
+              dictSummary: '單元三至五重點詞語 ＋ 第13課背默'
+            }
+          ];
+        }
+        // English Mock Modules
+        if (g === 'p3' && s === 'eng') {
+          return [
+            {
+              id: 'p3_eng_eval1', label: '📘 Term 1 Assessment 1 (Units 1–2 Vocab & Adverbs)',
+              units: ['u1', 'u2'], wb: ['unit_vocab', 'freq_timetable'],
+              vocabWords: ['farm', 'sheep', 'duck', 'picnic', 'sandwich', 'always', 'usually', 'sometimes', 'never'],
+              idiomWords: [], pinyinDesc: 'Grammar: Adverbs of Frequency & Simple Present',
+              dictScope: getDictationOptions('p3', 'eng')[0].items.slice(0, 3),
+              dictSummary: 'Units 1–2 Core Sentences (3 sentences)'
+            },
+            {
+              id: 'p3_eng_eval2', label: '🎯 Term 1 Assessment 2 (Unit 3 Quiz・50 marks)',
+              legacyGrade: 'eng_p3u3',
+              vocabWords: ['turtle', 'hamster', 'parrot', 'feed', 'cage', 'always', 'sometimes', 'never'],
+              idiomWords: [], pinyinDesc: 'Adverbs of Frequency・Pet Vocab・Units Spelling・Tenses・Reading',
+              dictScope: getDictationOptions('p3', 'eng')[0].items,
+              dictSummary: 'Unit 3 Core Dictation Sentences (6 sentences)'
+            },
+            {
+              id: 'p3_eng_exam1', label: '🏆 Term 1 Exam Mock (Units 1–5 Full Scope)',
+              units: ['u1', 'u2', 'u3', 'u4', 'u5'], wb: ['freq_timetable', 'unit_vocab', 'num_unit_spell', 'mixed_tenses'], includeReading: true,
+              vocabWords: ['sheep', 'sandwich', 'turtle', 'recycling', 'lanterns', 'mooncake', 'always', 'seldom'],
+              idiomWords: [], pinyinDesc: 'Full Term 1 Grammar: Frequency Timetable, Numbers/Units, Mixed Tenses & Reading',
+              dictScope: getDictationOptions('p3', 'eng')[0].items,
+              dictSummary: 'Units 1–5 Full Dictation Sentences (6 sentences)'
+            },
+            {
+              id: 'p3_eng_eval3', label: '📗 Term 2 Assessment 3 (Adverbs of Frequency & Mixed Tenses)',
+              units: ['u3', 'u4'], wb: ['freq_timetable', 'mixed_tenses'],
+              vocabWords: ['recycling', 'plastic', 'bottle', 'environment', 'usually', 'never'],
+              idiomWords: [], pinyinDesc: 'Present Continuous vs Simple Present vs Past Tense',
+              dictScope: getDictationOptions('p3', 'eng')[0].items.slice(2, 6),
+              dictSummary: 'Units 3–4 Sentences (4 sentences)'
+            },
+            {
+              id: 'p3_eng_eval4', label: '📙 Term 2 Assessment 4 (Numbers, Units & Reading)',
+              units: ['u4', 'u5'], wb: ['num_unit_spell', 'unit_vocab'], includeReading: true,
+              vocabWords: ['hundred', 'thousand', 'kilometre', 'millimetre', 'lanterns', 'festival'],
+              idiomWords: [], pinyinDesc: 'Numbers & Units Spelling + Reading Comprehension',
+              dictScope: getDictationOptions('p3', 'eng')[0].items.slice(3, 6),
+              dictSummary: 'Units 4–5 Sentences (3 sentences)'
+            },
+            {
+              id: 'p3_eng_exam2', label: '🏅 Term 2 Final Exam Mock (Comprehensive)',
+              units: ['u1', 'u2', 'u3', 'u4', 'u5'], wb: ['freq_timetable', 'unit_vocab', 'num_unit_spell', 'mixed_tenses'], includeReading: true,
+              vocabWords: ['farm', 'picnic', 'turtle', 'recycling', 'lanterns', 'always', 'usually', 'never'],
+              idiomWords: [], pinyinDesc: 'Comprehensive Year-End Grammar, Vocabulary & Reading',
+              dictScope: getDictationOptions('p3', 'eng')[0].items,
+              dictSummary: 'Year-End Full Dictation Scope (6 sentences)'
+            }
+          ];
+        }
+        return [
+          {
+            id: 'p6_eng_exam1', label: '🏆 Term 1 Exam Full Paper (Parts A–K・100 marks)',
+            legacyGrade: 'eng_p6_term1_exam',
+            vocabWords: ['endangered', 'responsibility', 'safari', 'underground', 'harness', 'unusual', 'successful'],
+            idiomWords: [], pinyinDesc: 'Tenses・used to・Present Perfect・Passive Voice・Prepositions・Proofreading・Reading・Writing',
+            dictScope: getDictationOptions('p6', 'eng')[0].items,
+            dictSummary: 'P.6 Term 1 Unseen Dictation (5 passages)'
+          },
+          {
+            id: 'p6_eng_eval1', label: '📘 Term 1 Assessment 1 (Unit 1–2 Vocab & Mixed Tenses)',
+            legacyGrade: 'eng_p6u3',
+            vocabWords: ['adventure', 'exciting', 'environment', 'pollution', 'guide', 'helmet'],
+            idiomWords: [], pinyinDesc: 'Mixed Tenses・Vocabulary Cloze・Proofreading',
+            dictScope: getDictationOptions('p6', 'eng')[1].items,
+            dictSummary: 'Term 1 Core Vocabulary (8 words)'
+          },
+          {
+            id: 'p6_eng_eval2', label: '🎯 Term 1 Assessment 2 (Unit 3 Practice Quiz・50 marks)',
+            legacyGrade: 'eng_p6u3',
+            vocabWords: ['safari', 'underground', 'helmet', 'harness', 'unusual', 'successful'],
+            idiomWords: [], pinyinDesc: 'Unit 3 Unseen Dictation・Tenses・Proofreading・Sentence Making・Reading',
+            dictScope: getDictationOptions('p6', 'eng')[0].items,
+            dictSummary: 'Unit 3 Unseen Dictation (5 passages)'
+          },
+          {
+            id: 'p6_eng_eval3', label: '📗 Term 2 Assessment 3 (Passive Voice & Proofreading)',
+            legacyGrade: 'eng_p6_term1_exam',
+            vocabWords: ['endangered', 'responsibility', 'protected', 'invented', 'discovered'],
+            idiomWords: [], pinyinDesc: 'Passive Voice・Present Perfect・Proofreading',
+            dictScope: getDictationOptions('p6', 'eng')[0].items.slice(2, 5),
+            dictSummary: 'Term 2 Unseen Dictation Focus (3 passages)'
+          },
+          {
+            id: 'p6_eng_eval4', label: '📙 Term 2 Assessment 4 (Sentence Making & Reading)',
+            legacyGrade: 'eng_p6u3',
+            vocabWords: ['environment', 'responsibility', 'successful', 'adventure', 'endangered'],
+            idiomWords: [], pinyinDesc: 'Sentence Making・Connectives・Reading Comprehension',
+            dictScope: getDictationOptions('p6', 'eng')[1].items,
+            dictSummary: 'Term 2 Core Vocabulary (8 words)'
+          },
+          {
+            id: 'p6_eng_exam2', label: '🏅 Term 2 Final Exam Mock (Full 100 marks)',
+            legacyGrade: 'eng_p6_term1_exam',
+            vocabWords: ['endangered', 'responsibility', 'safari', 'underground', 'harness', 'unusual', 'successful', 'pollution'],
+            idiomWords: [], pinyinDesc: 'Full Secondary-Ready Mock: Grammar, Proofreading, Reading & Writing',
+            dictScope: getDictationOptions('p6', 'eng')[0].items,
+            dictSummary: 'Full Unseen Dictation Scope (5 passages)'
+          }
+        ];
+      }
+
+      function getMockWbOptions(g, s) {
+        const P3 = window.CURRICULUM_P3;
+        const P6 = window.CURRICULUM_P6;
+        if (s === 'chi') {
+          if (g === 'p3' && P3 && P3.chi) return (P3.chi.workbook || []).map(x => ({ id: x.id, label: x.label }));
+          if (g === 'p6' && P6 && P6.chi) return (P6.chi.workbook || []).map(x => ({ id: x.id, label: x.label }));
+        }
+        if (s === 'eng') {
+          if (g === 'p3' && P3 && P3.eng) return (P3.eng.workbook || []).map(x => ({ id: x.id, label: x.label }));
+          return [
+            { id: 'eng_p6_tenses', label: 'Mixed Tenses & Passive Voice' },
+            { id: 'eng_p6_proof', label: 'Proofreading 改錯' },
+            { id: 'eng_p6_sent', label: 'Sentence Making 造句' }
+          ];
+        }
+        return [];
+      }
+
+      function renderCeMockPanel() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        const key = `${g}_${s}`;
+        const mods = getMockExamModules(g, s);
+        if (!UX.ceMockId[key] || !mods.some(m => m.id === UX.ceMockId[key])) {
+          UX.ceMockId[key] = mods[0]?.id || '';
+        }
+        const sel = document.getElementById('ceMockSelect');
+        if (sel) {
+          sel.innerHTML = mods.map(m => `<option value="${m.id}" ${m.id === UX.ceMockId[key] ? 'selected' : ''}>${m.label}</option>`).join('');
+        }
+        const cur = mods.find(m => m.id === UX.ceMockId[key]) || mods[0];
+        const preview = document.getElementById('ceMockPreviewBox');
+        if (preview && cur) {
+          const vocabText = (cur.vocabWords || []).slice(0, 30).join(s === 'chi' ? '、' : ', ') + ((cur.vocabWords || []).length > 30 ? `…（共 ${cur.vocabWords.length} 詞）` : '');
+          const idiomText = (cur.idiomWords || []).length
+            ? (cur.idiomWords.slice(0, 30).join('、') + (cur.idiomWords.length > 30 ? `…（共 ${cur.idiomWords.length} 個）` : ''))
+            : '';
+          preview.innerHTML = `
+            <div class="font-bold text-indigo-600 flex items-center justify-between">
+              <span>👁️ 考試範圍唯讀預覽</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600">已自動鎖定範圍</span>
+            </div>
+            <div><strong class="text-slate-700">${s === 'chi' ? '📌 詞語範圍（不供詞填充）：' : '📌 Vocabulary Scope:'}</strong><br><span class="text-slate-600">${vocabText || '（涵蓋本試卷核心詞彙）'}</span></div>
+            ${idiomText ? `<div class="pt-1 border-t border-slate-200/70"><strong class="text-slate-700">🏮 成語範圍（供詞選填・${g === 'p3' ? 'P3 專屬' : 'P6 專屬'}）：</strong><br><span class="text-slate-600">${idiomText}</span></div>` : ''}
+            <div class="pt-1 border-t border-slate-200/70"><strong class="text-slate-700">${s === 'chi' ? '🗣️ 拼音／語文重點：' : '📝 Grammar & Skills:'}</strong><br><span class="text-slate-600">${cur.pinyinDesc || '—'}</span></div>
+            <div class="pt-1 border-t border-slate-200/70"><strong class="text-slate-700">🎙️ 考試默書範圍：</strong><br><span class="text-slate-600">${cur.dictSummary || '—'}</span></div>
+          `;
+        }
+
+        const pyRow = document.getElementById('ceMockPinyinModeRow');
+        if (pyRow) pyRow.classList.toggle('hidden', !(g === 'p3' && s === 'chi' && cur && cur.hasPinyin && !cur.legacyGrade));
+
+        const wbOpts = getMockWbOptions(g, s);
+        if (!Array.isArray(UX.ceMockWb[key])) UX.ceMockWb[key] = [];
+        const pickedSet = new Set(UX.ceMockWb[key]);
+        const wbCnt = document.getElementById('ceMockWbCount');
+        if (wbCnt) wbCnt.textContent = `已選 ${pickedSet.size}`;
+        const wbBox = document.getElementById('ceMockWbBox');
+        if (wbBox) wbBox.classList.toggle('hidden', wbOpts.length === 0);
+        const wbChips = document.getElementById('ceMockWbChips');
+        if (wbChips) {
+          wbChips.innerHTML = wbOpts.map(w => {
+            const chk = pickedSet.has(w.id);
+            return `<label class="scope-chip ${chk ? 'is-checked' : ''}">
+              <input type="checkbox" class="accent-indigo-600" ${chk ? 'checked' : ''} onchange="window.toggleCeMockWb('${w.id}', this.checked)">
+              <span>${w.label}</span>
+            </label>`;
+          }).join('');
+        }
+      }
+
+      window.onCeMockSelectChange = function() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        const sel = document.getElementById('ceMockSelect');
+        if (sel) UX.ceMockId[`${g}_${s}`] = sel.value;
+        renderCeMockPanel();
+      };
+
+      window.toggleCeMockWb = function(id, checked) {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        const key = `${g}_${s}`;
+        const arr = Array.isArray(UX.ceMockWb[key]) ? UX.ceMockWb[key] : [];
+        UX.ceMockWb[key] = checked ? [...new Set([...arr, id])] : arr.filter(x => x !== id);
+        renderCeMockPanel();
+      };
+
+      function appendWorkbookQuestionsToCurrentPaper(g, s, wbIds) {
+        if (!wbIds || !wbIds.length || !appState.currentPaper) return;
+        const P3 = window.CURRICULUM_P3;
+        const P6 = window.CURRICULUM_P6;
+        const diff = appState.difficulty || 'advanced';
+        const cnNums = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+        const existingParts = appState.currentPaper.questions.map(q => Number(q.part) || 1);
+        let partIdx = existingParts.length ? Math.max(...existingParts) : 0;
+        if (!appState.currentPaper.customSectionMeta) appState.currentPaper.customSectionMeta = {};
+
+        if (s === 'chi') {
+          const wbSource = g === 'p3' ? (P3?.chi?.workbook || []) : (P6?.chi?.workbook || []);
+          const chosen = wbSource.filter(w => wbIds.includes(w.id));
+          chosen.forEach(wb => {
+            const picked = filterByDifficulty(wb.items || [], diff, 3);
+            if (!picked.length) return;
+            partIdx++;
+            const cn = cnNums[partIdx - 1] || String(partIdx);
+            const m = wb.marks || 3;
+            appState.currentPaper.customSectionMeta[partIdx] = {
+              title: `（${cn}）作業重點加考：${wb.label}（${picked.length * m}% @${m}%）`,
+              gridCols: 'grid-cols-1 gap-y-3'
+            };
+            picked.forEach((it, idx) => {
+              appState.currentPaper.questions.push({ ...it, no: `加-${partIdx}-${idx + 1}`, part: partIdx, marks: m });
+            });
+          });
+          appState.currentPaper.maxMarks = appState.currentPaper.questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0);
+        }
+      }
+
+      window.runCeMockGenerate = function() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        const key = `${g}_${s}`;
+        const mods = getMockExamModules(g, s);
+        const cur = mods.find(m => m.id === UX.ceMockId[key]) || mods[0];
+        if (!cur) return;
+
+        appState.customTitleEdited = false;
+        appState.showAnswers = false;
+        document.getElementById('scoreSummaryBanner')?.classList.add('hidden');
+        appState.paperCount++;
+
+        const extraWb = Array.isArray(UX.ceMockWb[key]) ? UX.ceMockWb[key] : [];
+
+        if (cur.isTermPreset && s === 'chi') {
+          appState.examGenMode = 'scope';
+          appState.chiExamPresetActive = true;
+          appState.chiExcludedWords = new Set();
+          appState.chiPresetParts = {
+            vocab: true, idiom: true, pinyin: true,
+            p3PinyinMode: document.getElementById('presetP3PinyinType')?.value || 'mc'
+          };
+          generateTermExamPresetPaper(g);
+          appendWorkbookQuestionsToCurrentPaper(g, s, extraWb);
+        } else if (cur.legacyGrade) {
+          appState.examGenMode = 'template';
+          appState.selectedTemplateId = cur.legacyGrade;
+          appState.grade = cur.legacyGrade;
+          generateMockPaper();
+          appendWorkbookQuestionsToCurrentPaper(g, s, extraWb);
+        } else if (s === 'chi') {
+          // Build custom mock from units + idiomIds + pinyin + extraWb (NO exclusion list)
+          appState.examGenMode = 'scope';
+          appState.chiExamPresetActive = false;
+          appState.chiExcludedWords = new Set();
+          appState.chiFullCoverage = !cur.capEach;
+          if (cur.capEach) appState.scopeCountMode = `total_${cur.capEach}`;
+          const sel = ensureScopeState(g, 'chi');
+          sel.textbook = (cur.units || []).map(u => `u${u}`);
+          sel.idiom = cur.idiomIds || [];
+          sel.lessons = [];
+          const p3PyMode = document.getElementById('presetP3PinyinType')?.value || 'mc';
+          const pyWb = g === 'p3'
+            ? (p3PyMode === 'mix' ? ['pinyin_mc', 'pinyin_fill', 'pinyin_write'] : [`pinyin_${p3PyMode}`])
+            : ['p6_pinyin_sent'];
+          sel.workbook = [...(cur.hasPinyin ? pyWb : []), ...extraWb];
+          window.generateScopedPaper();
+          if (appState.currentPaper) {
+            appState.currentPaper.customTitle = `${g === 'p3' ? '小學三年級' : '小學六年級'}中文科・${cur.label.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '').split('（')[0]}`;
+          }
+        } else {
+          // P3 English custom mock
+          appState.examGenMode = 'scope';
+          const sel = ensureScopeState(g, 'eng');
+          sel.textbook = cur.units || ['u1', 'u2'];
+          sel.workbook = [...new Set([...(cur.wb || []), ...extraWb])];
+          sel.idiom = cur.includeReading ? ['reading_comp'] : [];
+          window.generateScopedPaper();
+        }
+        renderPaper();
+        if (typeof resetTimer === 'function') resetTimer();
+        showToast(`已生成【${cur.label}】！`, '📝');
+      };
+
+      window.runCeMockDictationOnly = function() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        const key = `${g}_${s}`;
+        const mods = getMockExamModules(g, s);
+        const cur = mods.find(m => m.id === UX.ceMockId[key]) || mods[0];
+        if (!cur) return;
+
+        appState.examGenMode = 'voice';
+        appState.voiceDictLang = s;
+        appState.customTitleEdited = false;
+        appState.paperCount++;
+
+        if (s === 'chi') {
+          window._pendingChiDictLines = Array.isArray(cur.dictScope) && cur.dictScope.length ? cur.dictScope : (MANDARIN_PRESETS.p3_vocab15 || []);
+          window._pendingChiDictTitle = `考試默書範圍：${cur.dictSummary || cur.label}`;
+          appState.grade = 'chi_mandarin_dict';
+          generateChiMandarinDictPaper();
+        } else {
+          window._pendingEngDictItems = Array.isArray(cur.dictScope) && cur.dictScope.length ? cur.dictScope : null;
+          window._pendingEngDictTitle = `Exam Dictation Scope — ${cur.dictSummary || cur.label}`;
+          window.generateEngVoiceDictPaper();
+        }
+        renderPaper();
+        showToast(`已開啟「只默考試範圍」語音默書！`, '🎙️');
+      };
+
+      // ---------- Helper: Chinese & English Practice Tab (with Expository & Eng Writing Guides + Seen Tracker) ----------
+      function getPracticeCategories(s) {
+        if (s === 'chi') {
+          return [
+            { id: 'rhetoric', label: '✨ 修辭與語文知識' },
+            { id: 'reading', label: '📖 閱讀理解' },
+            { id: 'writing', label: '✍️ 實用／記敘／說明作文' },
+            { id: 'vocab_idiom', label: '🏮 成語・詞語・拼音' }
+          ];
+        }
+        return [
+          { id: 'grammar', label: '📐 Grammar 文法' },
+          { id: 'cloze', label: '✍️ 填充 (Vocab/Cloze)' },
+          { id: 'reading', label: '📖 閱讀理解 (Reading)' },
+          { id: 'writing', label: '✉️ 書信與作文指引' }
+        ];
+      }
+
+      function computePracticePoolMeta(g, s, cat) {
+        const P3 = window.CURRICULUM_P3;
+        const P6 = window.CURRICULUM_P6;
+        const bucketKey = `${g}_${s}_${cat}`;
+        let total = 0;
+        if (s === 'chi') {
+          if (cat === 'rhetoric') {
+            const wbs = g === 'p3' ? (P3?.chi?.workbook || []) : (P6?.chi?.workbook || []);
+            total = wbs.reduce((acc, w) => acc + (w.items?.length || 0), 0);
+          } else if (cat === 'reading') {
+            const track = `${g}_chi`;
+            total = (typeof READING_HUB_LIBRARY !== 'undefined' && READING_HUB_LIBRARY[track]) ? READING_HUB_LIBRARY[track].length : 3;
+          } else if (cat === 'writing') {
+            total = 12;
+          } else {
+            const vLen = (g === 'p3' ? P3_CHI_VOCAB_BANK : P6_CHI_VOCAB_BANK).length;
+            const iLen = g === 'p3'
+              ? (P3?.chi?.idiom || []).reduce((a, x) => a + (x.items?.length || 0), 0)
+              : (P6?.chi?.idiomsP6 || []).reduce((a, x) => a + (x.items?.length || 0), 0);
+            total = vLen + iLen;
+          }
+        } else {
+          if (cat === 'grammar') total = g === 'p3' ? 24 : 30;
+          else if (cat === 'cloze') total = g === 'p3' ? 25 : 24;
+          else if (cat === 'reading') {
+            const track = `${g}_eng`;
+            total = (typeof READING_HUB_LIBRARY !== 'undefined' && READING_HUB_LIBRARY[track]) ? READING_HUB_LIBRARY[track].length : 3;
+          } else total = 6;
+        }
+        return { bucketKey, stats: getTrackerStats(bucketKey, total) };
+      }
+
+      function renderCePracticePanel() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        const key = `${g}_${s}`;
+        const cats = getPracticeCategories(s);
+        if (!UX.cePracticeCat[key] || !cats.some(c => c.id === UX.cePracticeCat[key])) {
+          UX.cePracticeCat[key] = cats[0].id;
+        }
+        const activeCat = UX.cePracticeCat[key];
+
+        const grid = document.getElementById('cePracticeCatGrid');
+        if (grid) {
+          grid.innerHTML = cats.map(c => {
+            const act = c.id === activeCat;
+            return `<button type="button" onclick="window.selectCePracticeCat('${c.id}')" class="py-2 px-2 rounded-xl border text-[11px] font-bold transition text-left ${act ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${c.label}</button>`;
+          }).join('');
+        }
+
+        // Sub-options per category
+        const subBox = document.getElementById('cePracticeSubOptions');
+        const subKey = `${g}_${s}_${activeCat}`;
+        if (subBox) {
+          if (s === 'chi' && activeCat === 'rhetoric') {
+            const wbs = g === 'p3' ? (window.CURRICULUM_P3?.chi?.workbook || []) : (window.CURRICULUM_P6?.chi?.workbook || []);
+            if (!Array.isArray(UX.cePracticeSub[subKey]) || !UX.cePracticeSub[subKey].length) {
+              UX.cePracticeSub[subKey] = wbs.slice(0, 2).map(w => w.id);
+            }
+            const picked = new Set(UX.cePracticeSub[subKey]);
+            subBox.innerHTML = `<div class="text-[11px] font-bold text-slate-600">勾選作業教學重點：</div>
+              <div class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">${wbs.map(w => `
+                <label class="scope-chip ${picked.has(w.id) ? 'is-checked' : ''}">
+                  <input type="checkbox" class="accent-indigo-600" ${picked.has(w.id) ? 'checked' : ''} onchange="window.toggleCePracticeSubArr('${subKey}', '${w.id}', this.checked)">
+                  <span>${w.label}</span>
+                </label>`).join('')}</div>`;
+          } else if (s === 'chi' && activeCat === 'writing') {
+            if (!UX.cePracticeSub[subKey]) UX.cePracticeSub[subKey] = 'letter';
+            const wType = UX.cePracticeSub[subKey];
+            const types = [
+              { id: 'letter', label: '✉️ 實用文（書信寫作工作坊）' },
+              { id: 'narrative', label: '📖 記敘文（詳略結構＋400格稿紙）' },
+              { id: 'expository', label: '🔍 說明文（四大說明方法＋寫作指引）' }
+            ];
+            subBox.innerHTML = `<div class="text-[11px] font-bold text-slate-600">選擇文體指引：</div>
+              <div class="space-y-1.5">${types.map(t => `
+                <button type="button" onclick="window.setCePracticeSubVal('${subKey}', '${t.id}')" class="w-full py-1.5 px-2.5 rounded-lg border text-left text-xs font-bold transition ${wType === t.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'}">${t.label}</button>`).join('')}</div>`;
+          } else if (s === 'chi' && activeCat === 'vocab_idiom') {
+            if (!UX.cePracticeSub[subKey]) UX.cePracticeSub[subKey] = 'idiom';
+            const mode = UX.cePracticeSub[subKey];
+            const modes = [
+              { id: 'vocab', label: '🀄 識字加油站詞語（不供詞填充・無選項框）' },
+              { id: 'idiom', label: `🏮 ${g === 'p3' ? 'P3' : 'P6'} 專屬躍思成語《法寶1–8》（供詞選填）` },
+              { id: 'pinyin', label: g === 'p3' ? '🗣️ 漢語拼音專項（20詞・防洩漏）' : '🗣️ 漢語拼音譯寫句子（5句・普通話朗讀）' }
+            ];
+            subBox.innerHTML = `<div class="text-[11px] font-bold text-slate-600">選擇專項類型：</div>
+              <div class="space-y-1.5">${modes.map(m => `
+                <button type="button" onclick="window.setCePracticeSubVal('${subKey}', '${m.id}')" class="w-full py-1.5 px-2.5 rounded-lg border text-left text-xs font-bold transition ${mode === m.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'}">${m.label}</button>`).join('')}</div>`;
+          } else if (s === 'eng' && activeCat === 'grammar') {
+            if (!UX.cePracticeSub[subKey]) UX.cePracticeSub[subKey] = g === 'p3' ? 'freq_timetable' : 'tenses_passive';
+            const curV = UX.cePracticeSub[subKey];
+            const opts = g === 'p3'
+              ? [
+                  { id: 'freq_timetable', label: 'Adverbs of Frequency (Timetable)' },
+                  { id: 'mixed_tenses', label: 'Mixed Tenses (Simple / Continuous / Past)' }
+                ]
+              : [
+                  { id: 'tenses_passive', label: 'Mixed Tenses & Passive Voice' },
+                  { id: 'proofreading', label: 'Proofreading 改錯專項' }
+                ];
+            subBox.innerHTML = `<div class="text-[11px] font-bold text-slate-600">Grammar Focus:</div>
+              <div class="space-y-1.5">${opts.map(o => `
+                <button type="button" onclick="window.setCePracticeSubVal('${subKey}', '${o.id}')" class="w-full py-1.5 px-2.5 rounded-lg border text-left text-xs font-bold transition ${curV === o.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'}">${o.label}</button>`).join('')}</div>`;
+          } else if (s === 'eng' && activeCat === 'cloze') {
+            if (!UX.cePracticeSub[subKey]) UX.cePracticeSub[subKey] = g === 'p3' ? 'unit_vocab' : 'p6_vocab';
+            const curV = UX.cePracticeSub[subKey];
+            const opts = g === 'p3'
+              ? [
+                  { id: 'unit_vocab', label: 'Unit 1–5 Vocabulary Cloze' },
+                  { id: 'num_unit_spell', label: 'Numbers & Units Spelling' }
+                ]
+              : [
+                  { id: 'p6_vocab', label: 'Unit 3 Vocabulary & Cloze' },
+                  { id: 'p6_sentence', label: 'Sentence Making & Connectives' }
+                ];
+            subBox.innerHTML = `<div class="text-[11px] font-bold text-slate-600">Vocabulary / Cloze Focus:</div>
+              <div class="space-y-1.5">${opts.map(o => `
+                <button type="button" onclick="window.setCePracticeSubVal('${subKey}', '${o.id}')" class="w-full py-1.5 px-2.5 rounded-lg border text-left text-xs font-bold transition ${curV === o.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'}">${o.label}</button>`).join('')}</div>`;
+          } else if (s === 'eng' && activeCat === 'writing') {
+            if (!UX.cePracticeSub[subKey]) UX.cePracticeSub[subKey] = 'letter';
+            const curV = UX.cePracticeSub[subKey];
+            const opts = [
+              { id: 'letter', label: '✉️ Letter / Email Writing Guide (書信指引)' },
+              { id: 'story', label: '📝 Picture / Narrative Composition Guide (作文指引)' }
+            ];
+            subBox.innerHTML = `<div class="text-[11px] font-bold text-slate-600">Writing Genre:</div>
+              <div class="space-y-1.5">${opts.map(o => `
+                <button type="button" onclick="window.setCePracticeSubVal('${subKey}', '${o.id}')" class="w-full py-1.5 px-2.5 rounded-lg border text-left text-xs font-bold transition ${curV === o.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'}">${o.label}</button>`).join('')}</div>`;
+          } else {
+            subBox.innerHTML = `<div class="text-[11px] text-slate-600">📖 將自動按 <strong>${g === 'p3' ? 'P3 小三' : 'P6 小六'}${s === 'chi' ? '中文' : '英文'}</strong> 輪播原創閱讀理解篇章（支援開放式長答題語意評核）。</div>`;
+          }
+        }
+
+        // Reading quick bar
+        const rBar = document.getElementById('cePracticeReadingBar');
+        if (rBar) rBar.classList.toggle('hidden', activeCat !== 'reading');
+
+        // Seen tracker bar
+        const { stats } = computePracticePoolMeta(g, s, activeCat);
+        const barEl = document.getElementById('ceTrackerProgressBar');
+        const txtEl = document.getElementById('ceTrackerStatusText');
+        const warnEl = document.getElementById('ceTrackerLowWarn');
+        const usedPct = stats.totalCount > 0 ? Math.round((stats.seenCount / stats.totalCount) * 100) : 0;
+        if (barEl) {
+          barEl.style.width = `${usedPct}%`;
+          barEl.className = `h-full transition-all duration-300 ${stats.isLow ? 'bg-amber-500' : 'bg-indigo-500'}`;
+        }
+        if (txtEl) txtEl.textContent = `已出 ${stats.seenCount} / ${stats.totalCount} 題（剩餘 ${stats.remPct}% 未出）`;
+        if (warnEl) warnEl.classList.toggle('hidden', !stats.isLow);
+      }
+
+      window.selectCePracticeCat = function(catId) {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        UX.cePracticeCat[`${g}_${s}`] = catId;
+        renderCePracticePanel();
+      };
+      window.setCePracticeSubVal = function(subKey, val) {
+        UX.cePracticeSub[subKey] = val;
+        renderCePracticePanel();
+      };
+      window.toggleCePracticeSubArr = function(subKey, id, checked) {
+        const arr = Array.isArray(UX.cePracticeSub[subKey]) ? UX.cePracticeSub[subKey] : [];
+        UX.cePracticeSub[subKey] = checked ? [...new Set([...arr, id])] : arr.filter(x => x !== id);
+        renderCePracticePanel();
+      };
+      window.resetCurrentPracticeTracker = function() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        const cat = UX.cePracticeCat[`${g}_${s}`] || 'rhetoric';
+        const db = loadTracker();
+        delete db[`${g}_${s}_${cat}`];
+        saveTracker(db);
+        renderCePracticePanel();
+        showToast('已重設此分類的已出題追蹤紀錄！', '🔄');
+      };
+      window.ceNextReadingStory = function() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        const track = `${g}_${s}`;
+        appState.readingTrack = track;
+        if (typeof READING_HUB_LIBRARY !== 'undefined' && READING_HUB_LIBRARY[track]?.length) {
+          appState.readingIdx[track] = ((appState.readingIdx[track] || 0) + 1) % READING_HUB_LIBRARY[track].length;
+        }
+        window.runCePracticeGenerate();
+      };
+
+      function generateChiExpositoryGuidePaper(g) {
+        const isP3 = g === 'p3';
+        const topics = isP3
+          ? [
+              { title: '《我最喜愛的動物》', focus: '外形特徵、生活習性、飲食習慣、與人類的關係', methods: '舉例子、列數字、作比較' },
+              { title: '《一種有趣的水果》', focus: '外觀顏色、氣味口感、營養價值、食用方法', methods: '打比方、列數字、舉例子' }
+            ]
+          : [
+              { title: '《人工智能與日常生活》', focus: '基本定義、日常應用場景、帶來的便利與注意事項', methods: '下定義、舉例子、作比較、列數字' },
+              { title: '《香港的濕地生態保護》', focus: '地理位置與面積、常見動植物、環保重要性與保育建議', methods: '列數字、分類別、舉例子、作比較' }
+            ];
+        const t = topics[appState.paperCount % topics.length];
+        const gridRows = Array.from({ length: 16 }, () => '<tr>' + '<td></td>'.repeat(20) + '</tr>').join('');
+        const guideHtml = `
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 space-y-2 text-sm">
+              <div class="font-black text-sky-900 text-base">🔍 說明文寫作題目：${t.title}</div>
+              <div><strong>寫作重點：</strong>${t.focus}</div>
+              <div><strong>建議運用說明方法：</strong><span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">${t.methods}</span></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl border border-slate-200 bg-white">
+                <div class="font-black text-indigo-700 mb-1">第一段：總起點題</div>
+                <p class="text-slate-600">用一兩句簡潔文字點明說明對象（可運用「下定義」或「設問」引入）。</p>
+              </div>
+              <div class="p-3 rounded-xl border border-slate-200 bg-white">
+                <div class="font-black text-indigo-700 mb-1">第二至三段：分項說明</div>
+                <p class="text-slate-600">每段集中說明一個特點，配合<strong>舉例子、列數字、作比較</strong>令內容具體可信。</p>
+              </div>
+              <div class="p-3 rounded-xl border border-slate-200 bg-white">
+                <div class="font-black text-indigo-700 mb-1">第四段：總結呼應</div>
+                <p class="text-slate-600">總結說明對象的價值、意義或個人感想，結構完整首尾呼應。</p>
+              </div>
+            </div>
+            <style>.exp-grid-table td { border: 1px solid #64748b; width: 5%; height: 26px; }</style>
+            <table class="exp-grid-table w-full border-collapse">${gridRows}</table>
+          </div>`;
+        appState.currentPaper = {
+          grade: 'chi_expository',
+          customTitle: `${isP3 ? '小學三年級' : '小學六年級'}中文科・說明文寫作指引工作坊`,
+          customSubtitle: `題目：${t.title}（附四大說明方法結構大綱＋320格列印稿紙）`,
+          maxMarks: 100,
+          durationMinutes: 45,
+          seedId: `#CHI-EXP-${String(appState.paperCount).padStart(2, '0')}`,
+          customSectionMeta: { 1: { title: '說明文寫作大綱與稿紙（100分）', gridCols: 'grid-cols-1' } },
+          questions: [{
+            no: '作文', part: 1, marks: 100, type: 'single', wideInput: true, openEnded: true,
+            sectionHeaderHtml: guideHtml,
+            prompt: `請按上方大綱與說明方法，完成說明文 ${t.title}（${isP3 ? '不少於 180 字' : '不少於 300 字'}）：`,
+            ans: '評分準則：內容具體準確 (40%)、妥善運用至少兩種說明方法 (25%)、結構清晰 (20%)、用詞標點正確 (15%)。',
+            explain: `建議檢查是否已運用：${t.methods}。`
+          }]
+        };
+      }
+
+      function generateEngWritingGuidePaper(g, genre) {
+        const isP3 = g === 'p3';
+        const isLetter = genre === 'letter';
+        const promptObj = isLetter
+          ? (isP3
+              ? { title: 'A Letter to Your Friend About Your Favourite Pet / Weekend', words: '50–70 words', outline: ['Greeting: Dear Amy,', 'Para 1: Say hello and introduce your pet or weekend activity.', 'Para 2: Describe what you always/sometimes do together.', 'Closing: Write back soon! / Best wishes, [Your Name]'], phrases: ['How are you?', 'I want to tell you about…', 'I always… / Sometimes I…', 'Please write back soon.'] }
+              : { title: 'An Email to Your Penfriend About Protecting the Environment', words: '90–120 words', outline: ['Subject & Greeting: Dear Alex,', 'Para 1: Explain why you are writing (Green School Week).', 'Para 2: Share 2–3 eco-friendly actions your school has taken (Present Perfect / Passive Voice).', 'Para 3: Invite your penfriend to share ideas & Closing.'], phrases: ['I am writing to tell you about…', 'In order to reduce waste, …', 'Not only…, but also…', 'I look forward to hearing from you.'] })
+          : (isP3
+              ? { title: 'An Unforgettable School Picnic', words: '60–80 words', outline: ['Para 1 (Beginning): When, where and who went on the picnic.', 'Para 2 (Middle): What food you brought and what fun games you played.', 'Para 3 (Ending): How you felt and why it was unforgettable.'], phrases: ['Last Sunday, …', 'First, … Then, … After that, …', 'We had a wonderful time!'] }
+              : { title: 'An Unusual Adventure in Nature', words: '100–130 words', outline: ['Para 1 (Setting): Where you went and who guided you.', 'Para 2 (Challenge): An unexpected problem that happened and how you solved it.', 'Para 3 (Reflection): What you learned from this successful experience.'], phrases: ['Although it was challenging, …', 'Suddenly, we noticed that…', 'Thanks to our teamwork, …', 'It was an experience I will never forget.'] });
+
+        const linesHtml = Array.from({ length: 12 }, () => '<div class="border-b border-slate-400 h-8"></div>').join('');
+        const guideHtml = `
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1.5 text-sm">
+              <div class="font-black text-indigo-900">✍️ Writing Task: ${promptObj.title}</div>
+              <div class="text-xs text-indigo-800">Target Length: <strong>${promptObj.words}</strong></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">
+                <div class="font-black text-slate-800">📋 Paragraph Plan (大綱指引)</div>
+                <ul class="list-disc pl-4 space-y-1 text-slate-600">${promptObj.outline.map(x => `<li>${x}</li>`).join('')}</ul>
+              </div>
+              <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">
+                <div class="font-black text-slate-800">💡 Useful Sentence Patterns (常用句式)</div>
+                <ul class="list-disc pl-4 space-y-1 text-slate-600">${promptObj.phrases.map(x => `<li>${x}</li>`).join('')}</ul>
+              </div>
+            </div>
+            <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1">${linesHtml}</div>
+          </div>`;
+
+        appState.currentPaper = {
+          grade: isP3 ? 'eng_p3u3' : 'eng_p6u3',
+          isEnglishPaper: true,
+          customTitle: `${isP3 ? 'Primary 3' : 'Primary 6'} English — ${isLetter ? 'Letter / Email Writing Guide' : 'Composition Writing Guide'}`,
+          customSubtitle: `${promptObj.title} (${promptObj.words})`,
+          maxMarks: 30,
+          durationMinutes: 30,
+          seedId: `#ENG-WRT-${String(appState.paperCount).padStart(2, '0')}`,
+          customSectionMeta: { 1: { title: 'Part A. Guided Writing & Self-Check (30 marks)', gridCols: 'grid-cols-1' } },
+          questions: [{
+            no: 'W-1', part: 1, marks: 30, type: 'single', wideInput: true, openEnded: true,
+            sectionHeaderHtml: guideHtml,
+            prompt: `Write ${promptObj.words} on the topic "${promptObj.title}". Check tense consistency, punctuation and spelling after writing.`,
+            ans: 'Marking Criteria: Content (12 marks), Language & Tenses (10 marks), Organization & Format (8 marks).',
+            explain: 'Self-check: 1. Correct format & paragraphs? 2. Consistent tenses? 3. Capital letters & full stops?'
+          }]
+        };
+      }
+
+      window.runCePracticeGenerate = function() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        const cat = UX.cePracticeCat[`${g}_${s}`] || (s === 'chi' ? 'rhetoric' : 'grammar');
+        const subKey = `${g}_${s}_${cat}`;
+        const bucketKey = `${g}_${s}_${cat}`;
+        const diff = appState.difficulty || 'advanced';
+        const P3 = window.CURRICULUM_P3;
+        const P6 = window.CURRICULUM_P6;
+
+        appState.customTitleEdited = false;
+        appState.showAnswers = false;
+        document.getElementById('scoreSummaryBanner')?.classList.add('hidden');
+        appState.paperCount++;
+
+        if (cat === 'reading') {
+          const track = `${g}_${s}`;
+          appState.examGenMode = 'template';
+          appState.selectedTemplateId = 'reading_hub';
+          appState.grade = 'reading_hub';
+          appState.readingTrack = track;
+          generateReadingHubPaper();
+          const idx = appState.readingIdx[track] || 0;
+          markItemsSeen(bucketKey, [`story_${idx}`]);
+          renderPaper();
+          renderCePracticePanel();
+          showToast(`已載入【${g === 'p3' ? '小三' : '小六'}${s === 'chi' ? '中文' : '英文'}閱讀理解】！`, '📖');
+          return;
+        }
+
+        if (s === 'chi' && cat === 'writing') {
+          const wType = UX.cePracticeSub[subKey] || 'letter';
+          markItemsSeen(bucketKey, [`${wType}_${appState.paperCount}`]);
+          if (wType === 'letter') {
+            appState.examGenMode = 'template'; appState.grade = 'chi_letter';
+            appState.letterIdx = (appState.letterIdx + 1) % CHI_LETTER_PROMPTS.length;
+            generateChiLetterPaper();
+          } else if (wType === 'narrative') {
+            appState.examGenMode = 'template'; appState.grade = 'chi_narrative';
+            appState.narrativeIdx = (appState.narrativeIdx + 1) % CHI_NARRATIVE_PROMPTS.length;
+            generateChiNarrativePaper();
+          } else {
+            generateChiExpositoryGuidePaper(g);
+          }
+          renderPaper();
+          renderCePracticePanel();
+          showToast('已生成中文作文寫作指引！', '✍️');
+          return;
+        }
+
+        if (s === 'chi' && cat === 'rhetoric') {
+          const wbs = g === 'p3' ? (P3?.chi?.workbook || []) : (P6?.chi?.workbook || []);
+          const pickedIds = Array.isArray(UX.cePracticeSub[subKey]) && UX.cePracticeSub[subKey].length
+            ? UX.cePracticeSub[subKey]
+            : wbs.slice(0, 2).map(w => w.id);
+          const chosen = wbs.filter(w => pickedIds.includes(w.id));
+          const questions = [];
+          const customSectionMeta = {};
+          const cnNums = ['一', '二', '三', '四', '五', '六', '七', '八'];
+          let partIdx = 0;
+          chosen.forEach(wb => {
+            const pool = filterByDifficulty(wb.items || [], diff, (wb.items || []).length);
+            const picked = pickWithTracker(bucketKey, pool, 4, it => `${wb.id}_${it.prompt}`);
+            if (!picked.length) return;
+            partIdx++;
+            const cn = cnNums[partIdx - 1] || String(partIdx);
+            const m = wb.marks || 3;
+            customSectionMeta[partIdx] = { title: `（${cn}）${wb.label}（${picked.length * m}% @${m}%）`, gridCols: 'grid-cols-1 gap-y-3' };
+            picked.forEach((it, idx) => questions.push({ ...it, no: `${cn}-${idx + 1}`, part: partIdx, marks: m }));
+          });
+          appState.examGenMode = 'scope';
+          appState.currentPaper = {
+            grade: g === 'p3' ? 'chi_p3' : 'chi_p6',
+            customTitle: `${g === 'p3' ? '小學三年級' : '小學六年級'}中文科・作業重點專項練習`,
+            customSubtitle: `共 ${questions.length} 題（已自動優先抽取未出過題目）`,
+            maxMarks: questions.reduce((a, q) => a + (q.marks || 0), 0) || 100,
+            durationMinutes: 25,
+            seedId: `#CHI-PRAC-${String(appState.paperCount).padStart(2, '0')}`,
+            customSectionMeta,
+            questions
+          };
+          renderPaper();
+          renderCePracticePanel();
+          showToast(`已生成中文修辭與語文專項練習（${questions.length} 題）！`, '✨');
+          return;
+        }
+
+        if (s === 'chi' && cat === 'vocab_idiom') {
+          const mode = UX.cePracticeSub[subKey] || 'idiom';
+          const questions = [];
+          const customSectionMeta = {};
+          if (mode === 'vocab') {
+            const bank = g === 'p3' ? P3_CHI_VOCAB_BANK : P6_CHI_VOCAB_BANK;
+            const picked = pickWithTracker(bucketKey, bank, 12, it => `v_${it.word}`);
+            customSectionMeta[1] = { title: `（一）不供詞填充：識字加油站專項（共 ${picked.length} 題・不設選項框）（${picked.length * 2}%）`, gridCols: 'grid-cols-1 gap-y-3' };
+            picked.forEach((v, idx) => questions.push({
+              no: `一-${idx + 1}`, part: 1, marks: 2, type: 'multi', clozeHandwrite: true,
+              catKey: 'vocab_cloze', sectionHeaderHtml: null,
+              prompt: window.pickClozeSentence ? window.pickClozeSentence(v.word, v.q, '[[0]]') : v.q,
+              ans: [v.word],
+              explain: `出處：單元${v.unit}・${v.lesson}｜正確詞語：<strong>${v.word}</strong>`
+            }));
+          } else if (mode === 'idiom') {
+            const groups = g === 'p3' ? (P3?.chi?.idiom || []) : (P6?.chi?.idiomsP6 || []);
+            const allItems = groups.flatMap(gr => (gr.items || []).map(it => ({ ...it, themeLabel: gr.label })));
+            const picked = pickWithTracker(bucketKey, allItems, 12, it => `i_${it.a}`);
+            const bankHtml = buildIdiomWordBankHtml(picked.map(x => x.a), 1);
+            customSectionMeta[1] = { title: `（一）${g === 'p3' ? 'P3' : 'P6'} 躍思成語填充（供詞選填・共 ${picked.length} 題）（${picked.length * 2}%）`, gridCols: 'grid-cols-1 gap-y-3' };
+            picked.forEach((it, idx) => questions.push({
+              no: `一-${idx + 1}`, part: 1, marks: 2, type: 'multi', clozeHandwrite: true,
+              catKey: 'idiom_cloze', sectionHeaderHtml: idx === 0 ? bankHtml : null,
+              prompt: window.pickClozeSentence ? window.pickClozeSentence(it.a, it.q, '[[0]]') : it.q,
+              ans: [it.a],
+              explain: `章節：${it.themeLabel}｜${it.exp}`
+            }));
+          } else {
+            if (g === 'p3' && P3?.chi?.pinyinBank) {
+              const picked = pickWithTracker(bucketKey, P3.chi.pinyinBank, 10, it => `py_${it.word}`);
+              customSectionMeta[1] = { title: `（一）小三漢語拼音專項（共 ${picked.length} 詞・防洩漏）（${picked.length * 2}%）`, gridCols: 'grid-cols-1 gap-y-3' };
+              picked.forEach((it, idx) => questions.push(buildP3PinyinQuestion(it, 'pinyin_mc', `一-${idx + 1}`, 1)));
+            } else if (P6?.chi?.pinyinSentences) {
+              const picked = P6.chi.pinyinSentences;
+              markItemsSeen(bucketKey, picked.map(it => `py_${it.id}`));
+              customSectionMeta[1] = { title: `（一）小六漢語拼音譯寫句子（共 ${picked.length} 題・附普通話朗讀）（${picked.length * 4}%）`, gridCols: 'grid-cols-1 gap-y-4' };
+              picked.forEach((it, idx) => questions.push(buildP6PinyinSentenceQuestion(it, `一-${idx + 1}`, 1)));
+            }
+          }
+          appState.examGenMode = 'scope';
+          appState.currentPaper = {
+            grade: g === 'p3' ? 'chi_p3' : 'chi_p6',
+            customTitle: `${g === 'p3' ? '小學三年級' : '小學六年級'}中文科・詞語／成語／拼音專項練習`,
+            customSubtitle: `共 ${questions.length} 題（嚴守不供詞無選項框・成語上方供詞・年級隔離）`,
+            maxMarks: questions.reduce((a, q) => a + (q.marks || 0), 0) || 100,
+            durationMinutes: 20,
+            seedId: `#CHI-VOC-${String(appState.paperCount).padStart(2, '0')}`,
+            customSectionMeta,
+            questions
+          };
+          renderPaper();
+          renderCePracticePanel();
+          showToast(`已生成中文專項練習（${questions.length} 題）！`, '🏮');
+          return;
+        }
+
+        // English Practice
+        if (s === 'eng' && cat === 'writing') {
+          const genre = UX.cePracticeSub[subKey] || 'letter';
+          markItemsSeen(bucketKey, [`eng_wrt_${genre}_${appState.paperCount}`]);
+          generateEngWritingGuidePaper(g, genre);
+          renderPaper();
+          renderCePracticePanel();
+          showToast('已生成英文書信／作文寫作指引！', '✉️');
+          return;
+        }
+
+        if (s === 'eng') {
+          const subV = UX.cePracticeSub[subKey] || '';
+          if (g === 'p3') {
+            appState.examGenMode = 'scope';
+            const sel = ensureScopeState('p3', 'eng');
+            sel.textbook = ['u1', 'u2', 'u3', 'u4', 'u5'];
+            sel.workbook = [subV || (cat === 'grammar' ? 'freq_timetable' : 'unit_vocab')];
+            sel.idiom = [];
+            window.generateScopedPaper();
+          } else {
+            appState.examGenMode = 'template';
+            appState.grade = subV === 'tenses_passive' ? 'eng_p6_term1_exam' : 'eng_p6u3';
+            generateMockPaper();
+          }
+          const qIds = (appState.currentPaper?.questions || []).slice(0, 6).map(q => q.prompt?.slice(0, 28) || q.no);
+          markItemsSeen(bucketKey, qIds);
+          renderPaper();
+          renderCePracticePanel();
+          showToast('已生成英文專項練習！', '🔤');
+        }
+      };
+
+      // ---------- Helper: Math Panel (Term 1 / Term 2 Topic Drill + Dynamic Equations + Mock Mode) ----------
+      function generateP6SimpleEquations(count, diff) {
+        const out = [];
+        const seen = new Set();
+        const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+        let tries = 0;
+        while (out.length < count && tries < count * 20) {
+          tries++;
+          let prompt, ans, exp;
+          if (diff === 'standard') {
+            const x = rand(3, 18), a = rand(2, 9), b = rand(4, 30);
+            const c = a * x + b;
+            prompt = `解簡易方程：${a}x + ${b} = ${c}，求 x 的值。`;
+            ans = String(x);
+            exp = `${a}x = ${c} - ${b} = ${c - b}，故 x = ${c - b} ÷ ${a} = ${x}。`;
+          } else if (diff === 'advanced') {
+            const x = rand(4, 20), a = rand(3, 8), b = rand(5, 25);
+            const rhs = a * x - b;
+            prompt = `小文買了 ${a} 本價錢相同的筆記簿，用了優惠券減去 \$${b} 後，共付了 \$${rhs}。設每本筆記簿原價為 x 元，求每本原價（\$）。`;
+            ans = String(x);
+            exp = `列方程：${a}x - ${b} = ${rhs} ⇒ ${a}x = ${rhs + b} ⇒ x = ${x}。`;
+          } else {
+            const x = rand(6, 24), k = rand(2, 5), d = rand(4, 16);
+            const total = x + (k * x - d);
+            prompt = `甲、乙兩數之和為 ${total}，其中乙數比甲數的 ${k} 倍少 ${d}。設甲數為 x，求甲數的值。`;
+            ans = String(x);
+            exp = `列方程：x + (${k}x - ${d}) = ${total} ⇒ ${k + 1}x = ${total + d} ⇒ x = ${x}。`;
+          }
+          if (!seen.has(prompt)) {
+            seen.add(prompt);
+            out.push({ type: 'single', marks: 4, prompt, ans, explain: exp });
+          }
+        }
+        return out;
+      }
+
+      function getMathTopics(g, term) {
+        const P3 = window.CURRICULUM_P3;
+        const P6 = window.CURRICULUM_P6;
+        if (g === 'p3' && P3?.math?.units) {
+          return term === 'term1' ? P3.math.units.slice(0, 4) : P3.math.units.slice(4);
+        }
+        if (g === 'p6' && P6?.math?.units) {
+          if (term === 'term1') {
+            return P6.math.units.filter(u => ['u5_pct_app', 'u_dec_avg', 'u_circle'].includes(u.id));
+          }
+          return [
+            { id: 'p6_equations', label: '6下 簡易方程與列方程解應用題（動態出題）', generate: generateP6SimpleEquations },
+            ...P6.math.units.filter(u => ['u_cap_vol', 'u_speed'].includes(u.id))
+          ];
+        }
+        return [];
+      }
+
+      function getMathMocks(g) {
+        if (g === 'p3') {
+          return [
+            { id: 'p3_mid', label: '📘 小三數學・上學期期中模擬卷（43題）', legacyGrade: 'p3', desc: '五位數・乘法・長度・非零量尺・雙鐘面時間推算' },
+            { id: 'p3_t1_dyn', label: '🎯 小三上學期綜合動態模擬卷（20題）', units: ['u1_5digit', 'u2_km_mm', 'u3_mul', 'u4_time'], desc: '動態出題：五位數、公里毫米、乘法、時間' },
+            { id: 'p3_t2_dyn', label: '🏆 小三下學期綜合動態模擬卷（20題）', units: ['u5_div', 'u6_weight', 'u7_quad', 'u8_24h'], desc: '動態出題：除法進一法、重量克公斤、平行線四邊形、24小時報時制' }
+          ];
+        }
+        return [
+          { id: 'p6_mid', label: '📗 小六數學・上學期期中範圍模擬卷（45題）', legacyGrade: 'p6', desc: '小數・平均數・圓周面積・百分率・體積' },
+          { id: 'p6_t2', label: '📙 小六數學・下學期單元模擬卷（28題）', legacyGrade: 'p6b', desc: '角和度・圓形圖・時間・速率・行程圖' },
+          { id: 'p6_dyn_all', label: '🏆 小六全學年重點動態模擬卷（20題）', units: ['u5_pct_app', 'u_cap_vol', 'u_dec_avg', 'u_circle', 'u_speed'], desc: '動態出題：百分數應用、容量體積排水法、小數平均數、圓與速率' }
+        ];
+      }
+
+      function renderMathPanel() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const isTopic = UX.mathSubMode !== 'mock';
+        const btnT = document.getElementById('mathModeBtnTopic');
+        const btnM = document.getElementById('mathModeBtnMock');
+        const act = 'py-2 px-2 rounded-lg text-xs font-bold transition bg-blue-600 text-white shadow-sm';
+        const inact = 'py-2 px-2 rounded-lg text-xs font-bold transition bg-transparent text-slate-600 hover:text-slate-900';
+        if (btnT) btnT.className = isTopic ? act : inact;
+        if (btnM) btnM.className = !isTopic ? act : inact;
+        document.getElementById('mathPaneTopic')?.classList.toggle('hidden', !isTopic);
+        document.getElementById('mathPaneMock')?.classList.toggle('hidden', isTopic);
+
+        const t1Btn = document.getElementById('mathTerm1Btn');
+        const t2Btn = document.getElementById('mathTerm2Btn');
+        const tAct = 'py-2 px-2 rounded-xl border text-xs font-bold transition bg-blue-600 text-white border-blue-600 shadow-sm';
+        const tInact = 'py-2 px-2 rounded-xl border text-xs font-bold transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        if (t1Btn) t1Btn.className = UX.mathTerm === 'term1' ? tAct : tInact;
+        if (t2Btn) t2Btn.className = UX.mathTerm === 'term2' ? tAct : tInact;
+
+        const topics = getMathTopics(g, UX.mathTerm);
+        const tKey = `${g}_${UX.mathTerm}`;
+        if (!UX.mathTopicId[tKey] || !topics.some(t => t.id === UX.mathTopicId[tKey])) {
+          UX.mathTopicId[tKey] = topics[0]?.id || '';
+        }
+        const tSel = document.getElementById('mathTopicSelect');
+        if (tSel) {
+          tSel.innerHTML = topics.map(t => `<option value="${t.id}" ${t.id === UX.mathTopicId[tKey] ? 'selected' : ''}>${t.label}</option>`).join('');
+          tSel.onchange = () => { UX.mathTopicId[tKey] = tSel.value; };
+        }
+
+        const mocks = getMathMocks(g);
+        if (!UX.mathMockId[g] || !mocks.some(m => m.id === UX.mathMockId[g])) {
+          UX.mathMockId[g] = mocks[0]?.id || '';
+        }
+        const mSel = document.getElementById('mathMockSelect');
+        const mHint = document.getElementById('mathMockHint');
+        if (mSel) {
+          mSel.innerHTML = mocks.map(m => `<option value="${m.id}" ${m.id === UX.mathMockId[g] ? 'selected' : ''}>${m.label}</option>`).join('');
+          mSel.onchange = () => {
+            UX.mathMockId[g] = mSel.value;
+            const found = mocks.find(x => x.id === mSel.value);
+            if (mHint && found) mHint.textContent = `📌 範圍說明：${found.desc}`;
+          };
+        }
+        const curM = mocks.find(x => x.id === UX.mathMockId[g]) || mocks[0];
+        if (mHint && curM) mHint.textContent = `📌 範圍說明：${curM.desc}`;
+      }
+
+      window.setMathSubMode = function(mode) { UX.mathSubMode = mode === 'mock' ? 'mock' : 'topic'; renderMathPanel(); };
+      window.setMathTerm = function(term) { UX.mathTerm = term === 'term2' ? 'term2' : 'term1'; renderMathPanel(); };
+      window.runMathGenerate = function() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const diff = appState.difficulty || 'advanced';
+        appState.customTitleEdited = false;
+        appState.showAnswers = false;
+        document.getElementById('scoreSummaryBanner')?.classList.add('hidden');
+        appState.paperCount++;
+
+        if (UX.mathSubMode === 'topic') {
+          const topics = getMathTopics(g, UX.mathTerm);
+          const selVal = document.getElementById('mathTopicSelect')?.value || topics[0]?.id;
+          const cnt = parseInt(document.getElementById('mathCountSelect')?.value || '10', 10) || 10;
+          const topic = topics.find(t => t.id === selVal) || topics[0];
+          if (topic && topic.id === 'p6_equations') {
+            const genQs = generateP6SimpleEquations(cnt, diff);
+            const totalMarks = genQs.reduce((a, q) => a + q.marks, 0);
+            appState.examGenMode = 'scope';
+            appState.currentPaper = {
+              grade: 'p6',
+              customTitle: '小學六年級數學科・簡易方程專項練習卷',
+              customSubtitle: `六下課題練習（共 ${genQs.length} 題・滿分 ${totalMarks} 分）`,
+              maxMarks: totalMarks,
+              durationMinutes: Math.max(15, Math.round(cnt * 2)),
+              seedId: `#P6EQ-${String(appState.paperCount).padStart(2, '0')}`,
+              customSectionMeta: { 1: { title: `（一）簡易方程與應用題（${genQs.length} 題・${totalMarks}%）`, gridCols: 'grid-cols-1 gap-y-4' } },
+              questions: genQs.map((q, i) => ({ ...q, no: `一-${i + 1}`, part: 1 }))
+            };
+          } else {
+            appState.examGenMode = 'scope';
+            appState.scopeCountMode = `total_${cnt}`;
+            const sel = ensureScopeState(g, 'math');
+            sel.textbook = [topic.id];
+            sel.workbook = [topic.id];
+            sel.idiom = [topic.id];
+            window.generateScopedPaper();
+          }
+          renderPaper();
+          if (typeof resetTimer === 'function') resetTimer();
+          showToast(`已生成數學課題練習【${topic?.label || ''}】（${cnt} 題）！`, '📐');
+        } else {
+          const mocks = getMathMocks(g);
+          const m = mocks.find(x => x.id === (document.getElementById('mathMockSelect')?.value || UX.mathMockId[g])) || mocks[0];
+          if (m.legacyGrade) {
+            appState.examGenMode = 'template';
+            appState.selectedTemplateId = m.legacyGrade;
+            appState.grade = m.legacyGrade;
+            generateMockPaper();
+          } else {
+            appState.examGenMode = 'scope';
+            appState.scopeCountMode = 'total_20';
+            const sel = ensureScopeState(g, 'math');
+            sel.textbook = m.units;
+            sel.workbook = m.units;
+            sel.idiom = m.units;
+            window.generateScopedPaper();
+          }
+          renderPaper();
+          if (typeof resetTimer === 'function') resetTimer();
+          showToast(`已生成【${m.label}】！`, '📝');
+        }
+      };
+
+      // ---------- Helper: Humanities Panel (資訊性填充消答案重做 vs Case Study 動態改背景及數值新題) ----------
+      function getHumTopics(g) {
+        if (g === 'p3' && window.CURRICULUM_P3?.hum?.topics) {
+          return window.CURRICULUM_P3.hum.topics.map(t => ({ id: t.id, label: t.label }));
+        }
+        return [
+          { id: 'p6_hum_geo', label: '中國地理與人口結構' },
+          { id: 'p6_hum_trade', label: '世界貿易與貧富差距' },
+          { id: 'p6_hum_dev', label: '國家發展與全球議題' }
+        ];
+      }
+
+      function getHumCaseOptions(g) {
+        if (g === 'p3') {
+          return [
+            { id: 'p3_smart_buy', label: '🛒 精明消費購物比較表（隨機商品・人數・預算・包裝）' },
+            { id: 'p3_waste_data', label: '♻️ 社區減廢與分類回收數據分析（隨機屋苑與重量數值）' }
+          ];
+        }
+        return [
+          { id: 'p6_pop_aging', label: '📊 城市人口結構與高齡化數據分析（隨機年份與百分比）' },
+          { id: 'p6_trade_gap', label: '🌍 國際貿易順逆差與貧富數據分析（隨機地區與金額）' }
+        ];
+      }
+
+      function generateHumCaseStudyPaper(g, caseId) {
+        const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+        const pick = (arr) => arr[rand(0, arr.length - 1)];
+        const hero = appState.protagonist || '小文';
+
+        if (g === 'p3' && caseId === 'p3_smart_buy') {
+          const themes = [
+            { evt: '班級秋日旅行', item: '橙汁', unit: '人份', aName: '陽光紙盒裝', bName: '皇室玻璃樽裝', aPkg: '輕便紙盒裝（不易碎）', bPkg: '重身玻璃樽（易打爛）' },
+            { evt: '學校聖誕聯歡會', item: '什錦餅乾', unit: '人份', aName: '快樂獨立包裝', bName: '豪華大鐵盒', aPkg: '獨立小包裝（衛生易分）', bPkg: '大鐵盒（較重不便攜）' },
+            { evt: '戶外自然考察', item: '運動飲品', unit: '支裝', aName: '活力輕巧裝', bName: '珍藏禮盒裝', aPkg: '輕便防漏膠樽', bPkg: '大型厚玻璃瓶' }
+          ];
+          const th = pick(themes);
+          const people = rand(8, 15);
+          const budget = rand(45, 70);
+          const priceA = rand(24, Math.min(38, budget - 8));
+          const priceB = priceA + rand(25, 45);
+          const portA = people + rand(1, 4);
+          const portB = Math.max(4, people - rand(1, 3));
+          const expA = rand(14, 30);
+          const expB = rand(2, 5);
+          const diffPrice = priceB - priceA;
+          const tableHtml = `
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm space-y-2">
+              <div class="font-bold text-amber-900">📰 個案背景（動態新題）：</div>
+              <p>${hero}明天參加<strong>${th.evt}</strong>，需要購買<strong>${th.item}</strong>與同學分享，合共 <strong>${people} 人</strong>，預算上限為 <strong>\$${budget}</strong>。請細閱以下兩種貨品資料並作答：</p>
+              <table class="w-full text-xs border-collapse bg-white mt-2">
+                <thead><tr class="bg-amber-100"><th class="border border-amber-300 p-2">比較項目</th><th class="border border-amber-300 p-2">${th.aName}（甲）</th><th class="border border-amber-300 p-2">${th.bName}（乙）</th></tr></thead>
+                <tbody>
+                  <tr><td class="border border-slate-300 p-2 font-bold">售價</td><td class="border border-slate-300 p-2">\$${priceA}</td><td class="border border-slate-300 p-2">\$${priceB}</td></tr>
+                  <tr><td class="border border-slate-300 p-2 font-bold">分量</td><td class="border border-slate-300 p-2">${portA} ${th.unit}</td><td class="border border-slate-300 p-2">${portB} ${th.unit}</td></tr>
+                  <tr><td class="border border-slate-300 p-2 font-bold">包裝</td><td class="border border-slate-300 p-2">${th.aPkg}</td><td class="border border-slate-300 p-2">${th.bPkg}</td></tr>
+                  <tr><td class="border border-slate-300 p-2 font-bold">有效期限</td><td class="border border-slate-300 p-2">${expA} 天</td><td class="border border-slate-300 p-2">${expB} 天</td></tr>
+                </tbody>
+              </table>
+            </div>`;
+          appState.currentPaper = {
+            grade: 'hum_p3_eval2',
+            customTitle: '小學三年級綜合人文科・Case Study 個案分析（動態新題）',
+            customSubtitle: `精明消費個案分析（隨機背景與數值・滿分 20 分）`,
+            maxMarks: 20, durationMinutes: 20,
+            seedId: `#P3HUM-CS-${String(appState.paperCount).padStart(2, '0')}`,
+            customSectionMeta: { 1: { title: '個案資料分析：精明消費（20%）', gridCols: 'grid-cols-1 gap-y-4' } },
+            questions: [
+              { no: 'CS-1', part: 1, marks: 4, type: 'single', sectionHeaderHtml: tableHtml, prompt: `${hero}應該選擇哪一款${th.item}？（填「甲」或「乙」）`, ans: '甲', explain: `${th.aName}（甲）符合 \$${budget} 預算且分量足夠 ${people} 人。` },
+              { no: 'CS-2', part: 1, marks: 4, type: 'single', prompt: `選擇較便宜的一款，可以比另一款節省多少元？（只需填數字）`, ans: String(diffPrice), explain: `\$${priceB} - \$${priceA} = \$${diffPrice}。` },
+              { no: 'CS-3', part: 1, marks: 4, type: 'single', prompt: `另一款貨品（乙）的分量比實際需要人數少了多少${th.unit}？（只需填數字）`, ans: String(people - portB), explain: `${people} - ${portB} = ${people - portB} ${th.unit}，不夠全部人分享。` },
+              { no: 'CS-4', part: 1, marks: 8, type: 'single', wideInput: true, openEnded: true, prompt: `綜合以上表格，請列出三個${hero}選擇該款貨品的理由（價錢、分量、包裝或保質期）。`, ans: `1. 價錢較便宜（\$${priceA}，符合預算且節省 \$${diffPrice}）；2. 分量足夠（${portA} ${th.unit} 足夠 ${people} 人）；3. ${th.aPkg}且有效期長達 ${expA} 天不易浪費。`, explain: '善用金錢原則：比較價錢、需要分量、安全輕便及有效期限。' }
+            ]
+          };
+          return;
+        }
+
+        if (g === 'p3') {
+          const estate = pick(['青松苑', '翠湖花園', '樂民邨', '海怡新邨']);
+          const paper = rand(40, 85), plastic = rand(20, 45), metal = rand(12, 30);
+          const total = paper + plastic + metal;
+          const prevTotal = total - rand(10, 28);
+          const headerHtml = `
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm space-y-2">
+              <div class="font-bold text-emerald-900">♻️ 個案背景（動態新題）：${estate}本月三色回收箱統計</div>
+              <p>${estate}本月共回收廢紙 <strong>${paper} 公斤</strong>、塑膠 <strong>${plastic} 公斤</strong>、金屬 <strong>${metal} 公斤</strong>；上月總回收量為 <strong>${prevTotal} 公斤</strong>。</p>
+            </div>`;
+          appState.currentPaper = {
+            grade: 'hum_p3_eval2',
+            customTitle: '小學三年級綜合人文科・社區減廢 Case Study（動態新題）',
+            customSubtitle: `廢物分類與環保數據分析（滿分 20 分）`,
+            maxMarks: 20, durationMinutes: 20,
+            seedId: `#P3HUM-ECO-${String(appState.paperCount).padStart(2, '0')}`,
+            customSectionMeta: { 1: { title: '個案資料分析：社區減廢與回收（20%）', gridCols: 'grid-cols-1 gap-y-4' } },
+            questions: [
+              { no: 'CS-1', part: 1, marks: 4, type: 'single', sectionHeaderHtml: headerHtml, prompt: `${estate}本月三類可回收物料的總重量是多少公斤？（只需填數字）`, ans: String(total), explain: `${paper} + ${plastic} + ${metal} = ${total} 公斤。` },
+              { no: 'CS-2', part: 1, marks: 4, type: 'single', prompt: `本月總回收量比上月增加了多少公斤？（只需填數字）`, ans: String(total - prevTotal), explain: `${total} - ${prevTotal} = ${total - prevTotal} 公斤。` },
+              { no: 'CS-3', part: 1, marks: 4, type: 'single', prompt: `要把「塑膠」放進三色回收箱，應該選擇哪種顏色的回收箱？（藍／黃／啡）`, ans: '啡', explain: '三色回收箱：藍色（廢紙）、黃色（鋁罐／金屬）、啡色（塑膠）。' },
+              { no: 'CS-4', part: 1, marks: 8, type: 'single', wideInput: true, openEnded: true, prompt: `除了「循環再造 (Recycle)」外，請列舉兩個日常實踐 4R 減廢原則的具體做法。`, ans: '例如：減少使用即棄餐具（Reduce 減少使用）、自備購物袋及重用水樽（Reuse 物盡其用）、以環保袋替代膠袋（Replace 替代使用）。', explain: '4R 原則：減少使用、物盡其用、循環再造、替代使用。' }
+            ]
+          };
+          return;
+        }
+
+        if (caseId === 'p6_pop_aging') {
+          const city = pick(['海濱市', '明珠城', '東華市', '康城特區']);
+          const y1 = 2015, y2 = 2025;
+          const old1 = rand(12, 16), old2 = old1 + rand(6, 10);
+          const child1 = rand(14, 18), child2 = child1 - rand(3, 5);
+          const adult1 = 100 - old1 - child1, adult2 = 100 - old2 - child2;
+          const headerHtml = `
+            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sm space-y-2">
+              <div class="font-bold text-sky-900">📊 個案背景（動態新題）：${city}人口年齡結構變化（${y1} 年 vs ${y2} 年）</div>
+              <table class="w-full text-xs border-collapse bg-white">
+                <thead><tr class="bg-sky-100"><th class="border border-sky-300 p-2">年齡組別</th><th class="border border-sky-300 p-2">${y1} 年比例</th><th class="border border-sky-300 p-2">${y2} 年比例</th></tr></thead>
+                <tbody>
+                  <tr><td class="border border-slate-300 p-2 font-bold">0–14 歲（幼年人口）</td><td class="border border-slate-300 p-2">${child1}%</td><td class="border border-slate-300 p-2">${child2}%</td></tr>
+                  <tr><td class="border border-slate-300 p-2 font-bold">15–64 歲（工作年齡人口）</td><td class="border border-slate-300 p-2">${adult1}%</td><td class="border border-slate-300 p-2">${adult2}%</td></tr>
+                  <tr><td class="border border-slate-300 p-2 font-bold">65 歲或以上（長者人口）</td><td class="border border-slate-300 p-2">${old1}%</td><td class="border border-slate-300 p-2">${old2}%</td></tr>
+                </tbody>
+              </table>
+            </div>`;
+          appState.currentPaper = {
+            grade: 'hum_p6_exam',
+            customTitle: '小學六年級綜合人文科・人口結構 Case Study（動態新題）',
+            customSubtitle: `${city}人口高齡化數據分析（滿分 20 分）`,
+            maxMarks: 20, durationMinutes: 25,
+            seedId: `#P6HUM-POP-${String(appState.paperCount).padStart(2, '0')}`,
+            customSectionMeta: { 1: { title: '資料回應題：人口結構與社會挑戰（20%）', gridCols: 'grid-cols-1 gap-y-4' } },
+            questions: [
+              { no: 'CS-1', part: 1, marks: 4, type: 'single', sectionHeaderHtml: headerHtml, prompt: `由 ${y1} 年至 ${y2} 年，${city}的 65 歲或以上長者人口比例上升了多少個百分點？（只需填數字）`, ans: String(old2 - old1), explain: `${old2}% - ${old1}% = ${old2 - old1} 個百分點。` },
+              { no: 'CS-2', part: 1, marks: 4, type: 'single', prompt: `同期 15–64 歲工作年齡人口比例下跌了多少個百分點？（只需填數字）`, ans: String(adult1 - adult2), explain: `${adult1}% - ${adult2}% = ${adult1 - adult2} 個百分點。` },
+              { no: 'CS-3', part: 1, marks: 4, type: 'single', prompt: `以上數據反映${city}正面臨哪種人口問題？（填四字詞語，例：人口＿＿）`, ans: '人口老化', explain: '幼年人口下降、長者比例顯著上升，屬於典型「人口老化」（或人口高齡化）。' },
+              { no: 'CS-4', part: 1, marks: 8, type: 'single', wideInput: true, openEnded: true, prompt: `針對上述人口變化，請提出兩項對社會帶來的挑戰，以及一項政府可採取的應對措施。`, ans: '挑戰：醫療及安老福利開支增加、勞動力減少與撫養比率上升。措施：鼓勵生育、延長退休年齡／推動銀髮就業、加強醫療及社區安老支援。', explain: '需同時扣緊「社會挑戰」與「具體政策建議」。' }
+            ]
+          };
+          return;
+        }
+
+        // P6 Trade & Wealth Gap Case Study
+        const region = pick(['甲國', '新陽地區', '海灣經濟體']);
+        const expVal = rand(420, 680), impVal = expVal + rand(60, 140);
+        const deficit = impVal - expVal;
+        const headerHtml = `
+          <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200 text-sm space-y-2">
+            <div class="font-bold text-purple-900">🌍 個案背景（動態新題）：${region}年度進出口貿易統計</div>
+            <p>${region}去年的商品<strong>出口總值為 ${expVal} 億美元</strong>，而<strong>進口總值為 ${impVal} 億美元</strong>，主要出口原材料及農產品，主要進口高科技電子產品與機械設備。</p>
+          </div>`;
+        appState.currentPaper = {
+          grade: 'hum_p6_exam',
+          customTitle: '小學六年級綜合人文科・國際貿易 Case Study（動態新題）',
+          customSubtitle: `${region}貿易收支與公平貿易分析（滿分 20 分）`,
+          maxMarks: 20, durationMinutes: 25,
+          seedId: `#P6HUM-TRD-${String(appState.paperCount).padStart(2, '0')}`,
+          customSectionMeta: { 1: { title: '資料回應題：國際貿易與貧富差距（20%）', gridCols: 'grid-cols-1 gap-y-4' } },
+          questions: [
+            { no: 'CS-1', part: 1, marks: 4, type: 'single', sectionHeaderHtml: headerHtml, prompt: `${region}去年出現貿易「順差」還是「逆差」？`, ans: '逆差', explain: `進口總值（${impVal} 億）大於出口總值（${expVal} 億），屬於貿易逆差。` },
+            { no: 'CS-2', part: 1, marks: 4, type: 'single', prompt: `該年的貿易差額是多少億美元？（只需填數字）`, ans: String(deficit), explain: `${impVal} - ${expVal} = ${deficit} 億美元。` },
+            { no: 'CS-3', part: 1, marks: 4, type: 'single', prompt: `若該地區農民長期以極低價格出售原材料而難以改善生活，這反映了國際貿易中的什麼現象？（填四字詞語）`, ans: '不公平貿易', explain: '發展中國家出口廉價原材料、進口昂貴製成品，反映「不公平貿易」。' },
+            { no: 'CS-4', part: 1, marks: 8, type: 'single', wideInput: true, openEnded: true, prompt: `請建議兩項可行方法，幫助${region}改善貿易逆差及縮窄貧富差距。`, ans: '1. 推動公平貿易認證，保障農民合理收入；2. 發展教育與科技產業，提升出口產品附加值；3. 拓展多元化市場。', explain: '言之成理並結合公平貿易或產業升級均可得分。' }
+          ]
+        };
+      }
+
+      function renderHumPanel() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const isFact = UX.humSubMode !== 'case';
+        const act = 'py-2 px-1.5 rounded-lg text-[11px] font-bold transition bg-blue-600 text-white shadow-sm';
+        const inact = 'py-2 px-1.5 rounded-lg text-[11px] font-bold transition bg-transparent text-slate-600 hover:text-slate-900';
+        const bF = document.getElementById('humModeBtnFact');
+        const bC = document.getElementById('humModeBtnCase');
+        if (bF) bF.className = isFact ? act : inact;
+        if (bC) bC.className = !isFact ? act : inact;
+        document.getElementById('humPaneFact')?.classList.toggle('hidden', !isFact);
+        document.getElementById('humPaneCase')?.classList.toggle('hidden', isFact);
+
+        const topics = getHumTopics(g);
+        if (!Array.isArray(UX.humTopics[g]) || !UX.humTopics[g].length) {
+          UX.humTopics[g] = topics.map(t => t.id);
+        }
+        const picked = new Set(UX.humTopics[g]);
+        const chips = document.getElementById('humTopicChips');
+        if (chips) {
+          chips.innerHTML = topics.map(t => `
+            <label class="scope-chip ${picked.has(t.id) ? 'is-checked' : ''}">
+              <input type="checkbox" class="accent-indigo-600" ${picked.has(t.id) ? 'checked' : ''} onchange="window.toggleHumTopic('${t.id}', this.checked)">
+              <span>${t.label}</span>
+            </label>`).join('');
+        }
+
+        const cases = getHumCaseOptions(g);
+        if (!UX.humCaseId[g] || !cases.some(c => c.id === UX.humCaseId[g])) {
+          UX.humCaseId[g] = cases[0]?.id || '';
+        }
+        const cSel = document.getElementById('humCaseSelect');
+        if (cSel) {
+          cSel.innerHTML = cases.map(c => `<option value="${c.id}" ${c.id === UX.humCaseId[g] ? 'selected' : ''}>${c.label}</option>`).join('');
+          cSel.onchange = () => { UX.humCaseId[g] = cSel.value; };
+        }
+      }
+
+      window.setHumSubMode = function(mode) { UX.humSubMode = mode === 'case' ? 'case' : 'fact'; renderHumPanel(); };
+      window.toggleHumTopic = function(id, checked) {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const arr = Array.isArray(UX.humTopics[g]) ? UX.humTopics[g] : [];
+        UX.humTopics[g] = checked ? [...new Set([...arr, id])] : arr.filter(x => x !== id);
+        renderHumPanel();
+      };
+      window.runHumGenerate = function() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        appState.customTitleEdited = false;
+        appState.showAnswers = false;
+        document.getElementById('scoreSummaryBanner')?.classList.add('hidden');
+        appState.paperCount++;
+        if (UX.humSubMode === 'case') {
+          appState.grade = g === 'p3' ? 'hum_p3_eval2' : 'hum_p6_exam';
+          const cid = document.getElementById('humCaseSelect')?.value || UX.humCaseId[g];
+          generateHumCaseStudyPaper(g, cid);
+          renderPaper();
+          showToast('已生成全新背景及數值的 Case Study 人文新題！', '📰');
+        } else {
+          appState.examGenMode = 'scope';
+          if (g === 'p3') {
+            appState.grade = 'hum_p3_eval2';
+            const sel = ensureScopeState('p3', 'hum');
+            sel.textbook = UX.humTopics.p3 || [];
+            window.generateScopedPaper();
+          } else {
+            appState.grade = 'hum_p6_exam';
+            generateP6HumExamPaper();
+            if (appState.currentPaper) {
+              appState.currentPaper.customTitle = '小學六年級綜合人文科・資訊性填充重溫卷（消答案重做）';
+              appState.currentPaper.customSubtitle = '六年級綜合人文科（隱藏舊試卷答案重做・滿分 60 分）';
+            }
+          }
+          renderPaper();
+          showToast('已生成人文科資訊性填充（隱藏答案重做）！', '📋');
+        }
+      };
+
+      // ---------- Helper: Science Panel (English Only — Past Paper Review with Answers Hidden) ----------
+      function getSciTopics(g) {
+        if (g === 'p3' && window.CURRICULUM_P3?.sci?.topics) {
+          return window.CURRICULUM_P3.sci.topics.map(t => ({ id: t.id, label: t.label }));
+        }
+        return [
+          { id: 'p6_sci_part1', label: 'Part A–B: Simple Machines & Inertia' },
+          { id: 'p6_sci_part2', label: 'Part C–D: Levers & Inclined Plane' },
+          { id: 'p6_sci_part3', label: 'Part E–F: Gears & Pulleys' }
+        ];
+      }
+
+      function renderSciPanel() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const topics = getSciTopics(g);
+        if (!Array.isArray(UX.sciTopics[g]) || !UX.sciTopics[g].length) {
+          UX.sciTopics[g] = topics.map(t => t.id);
+        }
+        const picked = new Set(UX.sciTopics[g]);
+        const chips = document.getElementById('sciTopicChips');
+        if (chips) {
+          chips.innerHTML = topics.map(t => `
+            <label class="scope-chip ${picked.has(t.id) ? 'is-checked' : ''}">
+              <input type="checkbox" class="accent-indigo-600" ${picked.has(t.id) ? 'checked' : ''} onchange="window.toggleSciTopic('${t.id}', this.checked)">
+              <span>${t.label}</span>
+            </label>`).join('');
+        }
+      }
+
+      window.toggleSciTopic = function(id, checked) {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        const arr = Array.isArray(UX.sciTopics[g]) ? UX.sciTopics[g] : [];
+        UX.sciTopics[g] = checked ? [...new Set([...arr, id])] : arr.filter(x => x !== id);
+        renderSciPanel();
+      };
+
+      window.runSciGenerate = function() {
+        const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
+        appState.customTitleEdited = false;
+        appState.showAnswers = false;
+        document.getElementById('scoreSummaryBanner')?.classList.add('hidden');
+        appState.paperCount++;
+        appState.examGenMode = 'scope';
+        if (g === 'p3') {
+          appState.grade = 'sci_p5_term2_exam';
+          const sel = ensureScopeState('p3', 'sci');
+          sel.textbook = UX.sciTopics.p3 || [];
+          window.generateScopedPaper();
+        } else {
+          appState.grade = 'sci_p6_exam';
+          generateP6SciExamPaper();
+          if (appState.currentPaper) {
+            const picked = new Set(UX.sciTopics.p6 || ['p6_sci_part1', 'p6_sci_part2', 'p6_sci_part3']);
+            const allowedParts = new Set();
+            if (picked.has('p6_sci_part1')) { allowedParts.add(1); allowedParts.add(2); }
+            if (picked.has('p6_sci_part2')) { allowedParts.add(3); allowedParts.add(4); }
+            if (picked.has('p6_sci_part3')) { allowedParts.add(5); allowedParts.add(6); }
+            if (allowedParts.size > 0 && allowedParts.size < 6) {
+              appState.currentPaper.questions = appState.currentPaper.questions.filter(q => allowedParts.has(Number(q.part)));
+              appState.currentPaper.maxMarks = appState.currentPaper.questions.reduce((a, q) => a + (Number(q.marks) || 0), 0) || 30;
+            }
+            appState.currentPaper.isEnglishPaper = true;
+            appState.currentPaper.customTitle = 'Primary 6 Science — Past Paper Review (Answers Hidden)';
+            appState.currentPaper.customSubtitle = `P.6 Science Review (${appState.currentPaper.questions.length} questions・${appState.currentPaper.maxMarks} marks・25 mins)`;
+          }
+        }
+        renderPaper();
+        showToast('Science review paper generated (answers hidden)!', '🔬');
+      };
+
+      // ---------- Top-Level Mode & Tab Switchers ----------
+      window.setCeSubMode = function(sub) {
+        UX.ceSubMode = (sub === 'dictation' || sub === 'practice') ? sub : 'mock';
+        window.syncWizardUI();
+        if (UX.ceSubMode === 'dictation') renderCeDictationPanel();
+        else if (UX.ceSubMode === 'practice') renderCePracticePanel();
+        else renderCeMockPanel();
+      };
+
       window.wizardSelectGrade = function(pid) {
         const cleanPid = pid === 'p3' ? 'p3' : 'p6';
         appState.wizardGrade = cleanPid;
@@ -18056,105 +19855,55 @@ ${blocks}
           window.switchStudentProfile(cleanPid, true);
         }
         window.syncWizardUI();
-        window.renderScopeSelectors();
-        window.syncTemplateDropdownForWizard();
-
-        appState.paperCount++;
-        if (appState.examGenMode === 'template' && appState.selectedTemplateId && !appState.selectedTemplateId.startsWith('cur:')) {
-          setGrade(appState.selectedTemplateId, false);
+        if (appState.wizardSubject === 'chi' || appState.wizardSubject === 'eng') {
+          if (UX.ceSubMode === 'dictation') window.runCeDictationMerged();
+          else if (UX.ceSubMode === 'practice') window.runCePracticeGenerate();
+          else window.runCeMockGenerate();
+        } else if (appState.wizardSubject === 'math') {
+          window.runMathGenerate();
+        } else if (appState.wizardSubject === 'hum') {
+          window.runHumGenerate();
+        } else {
+          window.runSciGenerate();
         }
-        generateMockPaper();
-        renderPaper();
         showToast(`已切換至【${cleanPid === 'p3' ? 'P3 小三' : 'P6 小六'}】！`, cleanPid === 'p3' ? '🎒' : '🎓');
       };
 
-      // Step 1: Subject Selection (Chi / Eng / Math / Hum / Sci)
       window.wizardSelectSubject = function(subj) {
         appState.wizardSubject = subj;
         window._activeSubjectTab = subj;
         appState.customTitleEdited = false;
         appState.selectedTemplateId = null;
         appState.chiExamPresetActive = false;
-        if (appState.examGenMode === 'voice') {
-          if (subj === 'eng') appState.voiceDictLang = 'eng';
-          else if (subj === 'chi') appState.voiceDictLang = 'chi';
-        }
         window.syncWizardUI();
-        window.renderScopeSelectors();
-        window.syncTemplateDropdownForWizard();
-
-        appState.paperCount++;
-        if (appState.examGenMode === 'template' && appState.selectedTemplateId && !appState.selectedTemplateId.startsWith('cur:')) {
-          setGrade(appState.selectedTemplateId, false);
+        if (subj === 'chi' || subj === 'eng') {
+          if (UX.ceSubMode === 'dictation') window.runCeDictationMerged();
+          else if (UX.ceSubMode === 'practice') window.runCePracticeGenerate();
+          else window.runCeMockGenerate();
+        } else if (subj === 'math') {
+          window.runMathGenerate();
+        } else if (subj === 'hum') {
+          window.runHumGenerate();
+        } else {
+          window.runSciGenerate();
         }
-        generateMockPaper();
-        renderPaper();
-        const sNames = { chi: '中文科', eng: '英文科', math: '數學科', hum: '綜合人文科', sci: '科學科' };
-        showToast(`已切換至【${appState.wizardGrade === 'p3' ? 'P3' : 'P6'} ${sNames[subj] || subj}】！`, '📘');
       };
 
-      // Step 2: Mode Switch (Mode A: Scope vs Mode B: Template vs Mode C: Voice Dictation)
       window.setExamGenMode = function(mode) {
-        appState.examGenMode = (mode === 'template' || mode === 'voice') ? mode : 'scope';
-        appState.customTitleEdited = false;
-        if (appState.examGenMode === 'voice') {
-          appState.voiceDictLang = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
-        }
-        window.syncWizardUI();
-
-        if (appState.examGenMode === 'template') {
-          window.syncTemplateDropdownForWizard();
-          const val = appState.selectedTemplateId;
-          if (val && !val.startsWith('cur:')) {
-            setGrade(val, true);
-          } else {
-            appState.paperCount++;
-            generateMockPaper();
-            renderPaper();
-            showToast('已切換為「模式 B：舊試卷範本仿寫」', '📄');
-          }
-        } else if (appState.examGenMode === 'voice') {
-          appState.paperCount++;
-          generateMockPaper();
-          renderPaper();
-          showToast(`已進入「語音默書練習室（${appState.voiceDictLang === 'eng' ? '英語' : '普通話'}）」`, '🎙️');
-        } else {
-          window.renderScopeSelectors();
-          appState.paperCount++;
-          generateMockPaper();
-          renderPaper();
-          showToast('已切換為「模式 A：按教學範圍組卷」', '🎯');
-        }
+        if (mode === 'voice') window.setCeSubMode('dictation');
+        else if (mode === 'template') window.setCeSubMode('mock');
+        else window.setCeSubMode('practice');
       };
 
       window.onTemplateSelectChange = function(val) {
         appState.examGenMode = 'template';
         appState.selectedTemplateId = val;
-        appState.customTitleEdited = false;
-        if (val === 'reading_hub') {
-          const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
-          const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
-          appState.readingTrack = `${g}_${s}`;
-        }
-        window.syncWizardUI();
-        window.syncTemplateDropdownForWizard(val);
-
-        if (val && val.startsWith('cur:')) {
-          appState.paperCount++;
-          appState.showAnswers = false;
-          document.getElementById('scoreSummaryBanner')?.classList.add('hidden');
-          generateMockPaper();
-          renderPaper();
-          const sel = document.getElementById('moduleSelectMenu');
-          const lbl = sel?.options[sel.selectedIndex]?.text || '歷屆藍本';
-          showToast(`已載入藍本【${lbl}】並生成全新模擬卷！`, '📄');
-        } else if (val) {
-          setGrade(val, true);
-        }
+        if (val) setGrade(val, true);
       };
 
       window.syncWizardUI = function() {
         const isP3 = appState.wizardGrade === 'p3';
+        const subj = ['chi', 'eng', 'math', 'hum', 'sci'].includes(appState.wizardSubject) ? appState.wizardSubject : 'chi';
         const p3Btn = document.getElementById('wizardGradeP3Btn');
         const p6Btn = document.getElementById('wizardGradeP6Btn');
         const gAct = 'py-2.5 px-3 rounded-xl border text-sm font-bold transition bg-blue-600 text-white border-blue-600 shadow-sm flex items-center justify-center gap-1.5';
@@ -18177,32 +19926,57 @@ ${blocks}
           { k: 'sci', id: 'subjTabSci' }
         ].forEach(it => {
           const el = document.getElementById(it.id);
-          if (el) el.className = appState.wizardSubject === it.k ? sAct : sInact;
+          if (el) el.className = subj === it.k ? sAct : sInact;
         });
 
-        const mode = appState.examGenMode || 'scope';
-        const mScopeBtn = document.getElementById('examModeScopeBtn');
-        const mTplBtn = document.getElementById('examModeTemplateBtn');
-        const mVoiceBtn = document.getElementById('examModeVoiceBtn');
-        const mAct = 'py-2 px-1.5 rounded-lg text-[11px] font-bold transition bg-blue-600 text-white shadow-sm';
-        const mInact = 'py-2 px-1.5 rounded-lg text-[11px] font-bold transition bg-transparent text-slate-500 hover:text-indigo-400';
-        if (mScopeBtn) mScopeBtn.className = mode === 'scope' ? mAct : mInact;
-        if (mTplBtn) mTplBtn.className = mode === 'template' ? mAct : mInact;
-        if (mVoiceBtn) mVoiceBtn.className = mode === 'voice' ? mAct : mInact;
+        const headingMap = {
+          chi: '中文科・默書／練習／模擬試',
+          eng: '英文科・默書／練習／模擬試',
+          math: '數學科・學期課題與模擬試',
+          hum: '綜合人文科（全中文）',
+          sci: 'Science Review (English Only)'
+        };
+        const hEl = document.getElementById('step2SectionHeading');
+        if (hEl) hEl.textContent = headingMap[subj] || '選擇模式與範圍';
 
-        const scopePanel = document.getElementById('modeAScopePanel');
-        const tplPanel = document.getElementById('modeBTemplatePanel');
-        const voicePanel = document.getElementById('modeCVoicePanel');
-        if (scopePanel) scopePanel.classList.toggle('hidden', mode !== 'scope');
-        if (tplPanel) tplPanel.classList.toggle('hidden', mode !== 'template');
-        if (voicePanel) voicePanel.classList.toggle('hidden', mode !== 'voice');
+        const isCE = subj === 'chi' || subj === 'eng';
+        document.getElementById('panelChiEng')?.classList.toggle('hidden', !isCE);
+        document.getElementById('panelMath')?.classList.toggle('hidden', subj !== 'math');
+        document.getElementById('panelHum')?.classList.toggle('hidden', subj !== 'hum');
+        document.getElementById('panelSci')?.classList.toggle('hidden', subj !== 'sci');
 
-        const vChi = document.getElementById('voiceLangChiBtn');
-        const vEng = document.getElementById('voiceLangEngBtn');
-        const vAct = 'py-2 px-2.5 rounded-xl border text-xs font-bold transition bg-indigo-600 text-white border-indigo-600 shadow-sm';
-        const vInact = 'py-2 px-2.5 rounded-xl border text-xs font-bold transition bg-white text-indigo-700 border-indigo-300 hover:bg-indigo-50';
-        if (vChi) vChi.className = appState.voiceDictLang !== 'eng' ? vAct : vInact;
-        if (vEng) vEng.className = appState.voiceDictLang === 'eng' ? vAct : vInact;
+        if (isCE) {
+          const sub = UX.ceSubMode || 'mock';
+          const tAct = 'py-2 px-1.5 rounded-lg text-xs font-bold transition bg-blue-600 text-white shadow-sm';
+          const tInact = 'py-2 px-1.5 rounded-lg text-xs font-bold transition bg-transparent text-slate-500 hover:text-indigo-400';
+          const bD = document.getElementById('ceTabBtnDictation');
+          const bP = document.getElementById('ceTabBtnPractice');
+          const bM = document.getElementById('ceTabBtnMock');
+          if (bD) bD.className = sub === 'dictation' ? tAct : tInact;
+          if (bP) bP.className = sub === 'practice' ? tAct : tInact;
+          if (bM) bM.className = sub === 'mock' ? tAct : tInact;
+          document.getElementById('cePaneDictation')?.classList.toggle('hidden', sub !== 'dictation');
+          document.getElementById('cePanePractice')?.classList.toggle('hidden', sub !== 'practice');
+          document.getElementById('cePaneMock')?.classList.toggle('hidden', sub !== 'mock');
+          renderCeDictationPanel();
+          renderCePracticePanel();
+          renderCeMockPanel();
+        } else if (subj === 'math') {
+          renderMathPanel();
+        } else if (subj === 'hum') {
+          renderHumPanel();
+        } else if (subj === 'sci') {
+          renderSciPanel();
+        }
+
+        // Sync all difficulty buttons across panels
+        const curDiff = appState.difficulty || 'advanced';
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+          const d = btn.getAttribute('data-diff');
+          btn.className = d === curDiff
+            ? 'diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-blue-600 bg-blue-50 text-blue-700 ring-2 ring-blue-500/20'
+            : 'diff-btn px-2 py-1.5 rounded-xl border text-[11px] font-bold transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100';
+        });
       };
 
       // Print Font Size Switcher (14pt / 16pt Default / 18pt)
@@ -18275,14 +20049,10 @@ ${blocks}
         const activePid = window.getActiveProfileId ? window.getActiveProfileId() : 'p3';
         appState.wizardGrade = activePid === 'p3' ? 'p3' : 'p6';
         appState.wizardSubject = 'chi';
-        appState.examGenMode = 'scope';
+        UX.ceSubMode = 'mock';
         window.setPrintFontSize(appState.printFontSize || '16pt', true);
         window.syncWizardUI();
-        window.renderScopeSelectors();
-        window.syncTemplateDropdownForWizard();
-        appState.customTitleEdited = false;
-        generateMockPaper();
-        renderPaper();
+        window.runCeMockGenerate();
       };
     })();
   </script>
