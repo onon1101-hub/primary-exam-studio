@@ -199,10 +199,23 @@ export function validateQuestionItem(item, sourceLabel) {
     }
   }
 
-  if (item.subject === 'chi' && item.type !== 'mc' && typeof item.ans === 'string' && item.ans.length >= 2) {
+  if (item.rhetoricTags !== undefined && item.rhetoricTags !== null) {
+    const validTags = Array.isArray(item.rhetoricTags)
+      && item.rhetoricTags.every((t) => typeof t === 'string' && t.trim().length > 0);
+    if (!validTags) {
+      errs.push(`${sourceLabel} [${item.id}]: optional "rhetoricTags" must be an array of non-empty strings`);
+    }
+  }
+
+  if (item.subject === 'chi' && item.type !== 'mc') {
     const cleanPrompt = String(item.prompt || '').replace(/<[^>]+>/g, '');
-    if (cleanPrompt.includes(item.ans)) {
-      errs.push(`${sourceLabel} [${item.id}]: SPOILER — answer "${item.ans}" appears verbatim in prompt`);
+    const ansArr = Array.isArray(item.ans) ? item.ans : [item.ans];
+    for (const rawAns of ansArr) {
+      if (typeof rawAns === 'string' && rawAns.trim().length >= 2) {
+        if (cleanPrompt.includes(rawAns.trim())) {
+          errs.push(`${sourceLabel} [${item.id}]: SPOILER — answer "${rawAns}" appears verbatim in prompt`);
+        }
+      }
     }
   }
 
@@ -222,6 +235,24 @@ export function validateQuestionItem(item, sourceLabel) {
     errs.push(`${sourceLabel} [${item.id}]: contains NaN or undefined artifact`);
   }
   return errs;
+}
+
+// 4b. Check curriculum_p3.js & curriculum_p6.js syntax and no "原校" leakage in index.html
+for (const curRel of ['data/curriculum_p3.js', 'data/curriculum_p6.js']) {
+  const curPath = path.join(ROOT, curRel);
+  if (fs.existsSync(curPath)) {
+    try {
+      new vm.Script(fs.readFileSync(curPath, 'utf8'), { filename: curRel });
+    } catch (e) {
+      fail(`${curRel} syntax error: ${e.message}`);
+    }
+  }
+}
+if (fs.existsSync(indexPath)) {
+  const indexContent = fs.readFileSync(indexPath, 'utf8');
+  if (/原校/.test(indexContent)) {
+    fail('index.html still contains "原校" wording — must use generic mock titles/descriptions');
+  }
 }
 
 const seenIds = new Set();

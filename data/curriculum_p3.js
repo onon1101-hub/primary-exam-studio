@@ -383,12 +383,25 @@
       ]
     },
     {
+      id: 'rhetoric_p3', label: '修辭手法辨析（明喻／暗喻・擬人・誇張・排比・反問・設問）', defaultChecked: true, marks: 3,
+      items: [
+        { diff: 'standard', type: 'mc', rhetoricTags: ['明喻／暗喻'], prompt: '「彎彎的月亮像一艘金色的小船，靜靜地浮在夜空中。」這句運用了哪種修辭手法？', options: { A: '明喻／暗喻', B: '擬人', C: '反問', D: '設問' }, ans: 'A', explain: '句中把「彎彎的月亮」比作「金色的小船」，用喻詞「像」連接，屬於明喻（比喻）。' },
+        { diff: 'advanced', type: 'mc', rhetoricTags: ['明喻／暗喻'], prompt: '「大樹是小鳥溫暖的家，為牠們遮風擋雨。」這句運用了哪種修辭手法？', options: { A: '誇張', B: '暗喻（比喻）', C: '排比', D: '設問' }, ans: 'B', explain: '句中用「是」直接把「大樹」比作「溫暖的家」，屬於暗喻。' },
+        { diff: 'standard', type: 'mc', rhetoricTags: ['擬人'], prompt: '「春風輕輕吹過，河畔的柳條跳起優美的舞蹈，花兒也露出了燦爛的笑臉。」這句運用了哪種修辭手法？', options: { A: '誇張', B: '設問', C: '擬人', D: '反問' }, ans: 'C', explain: '賦予柳條「跳舞」、花兒「露出笑臉」等人的動作和神態，屬於擬人。' },
+        { diff: 'advanced', type: 'mc', rhetoricTags: ['誇張'], prompt: '「教室裏安靜極了，連一根針掉在地上的聲音都能聽得一清二楚。」這句運用了哪種修辭手法？', options: { A: '誇張', B: '明喻', C: '設問', D: '排比' }, ans: 'A', explain: '刻意誇大教室安靜的程度（連針掉地也聽得清），屬於誇張。' },
+        { diff: 'standard', type: 'mc', rhetoricTags: ['排比'], prompt: '「花園裏的花兒真多，有紅的，有黃的，有紫的，令人目不暇給。」這句運用了哪種修辭手法？', options: { A: '反問', B: '排比', C: '誇張', D: '設問' }, ans: 'B', explain: '三個結構相同的短語「有紅的，有黃的，有紫的」並列，屬於排比。' },
+        { diff: 'advanced', type: 'mc', rhetoricTags: ['反問'], prompt: '「同學之間互相幫助，難道不是一件非常快樂的事嗎？」這句運用了哪種修辭手法？', options: { A: '設問', B: '擬人', C: '反問', D: '誇張' }, ans: 'C', explain: '只問不答，用疑問語氣加強「互相幫助很快樂」的肯定意思，屬於反問。' },
+        { diff: 'advanced', type: 'mc', rhetoricTags: ['設問'], prompt: '「是誰每天清晨在馬路上辛勤打掃，保持街道清潔？原來是默默付出的清潔工人。」這句運用了哪種修辭手法？', options: { A: '反問', B: '設問', C: '排比', D: '明喻' }, ans: 'B', explain: '先提出問題再緊接着自己回答「原來是……」，屬於設問（自問自答）。' },
+        { diff: 'olympiad', type: 'mc', rhetoricTags: ['明喻／暗喻'], prompt: '【尖子比喻辨析】下列哪一句<strong>沒有</strong>運用「明喻／暗喻」修辭？', options: { A: '雪白的雲朵像鬆軟的棉花糖。', B: '書籍是人類進步的階梯。', C: '弟弟的眉眼長得很像媽媽。', D: '平靜的湖面像一面大鏡子。' }, ans: 'C', explain: '比喻必須比較兩種不同類別的事物；「弟弟像媽媽」是同類外貌相似，不屬比喻。' }
+      ]
+    },
+    {
       id: 'rhetorical', label: '反問句改寫', defaultChecked: true, marks: 3,
       items: [
-        { diff: 'standard', type: 'single', wideInput: true, prompt: '請將以下陳述句改寫成【反問句】（意思不變）：<br>「我們應該愛護公物，保持校園清潔。」', ans: '難道我們不應該愛護公物，保持校園清潔嗎？', explain: '反問句改寫要領：加上「難道……不……嗎？」或「怎能不……呢？」，並把句號改為問號。' },
-        { diff: 'advanced', type: 'single', wideInput: true, prompt: '請將以下反問句改寫成【陳述句】（意思不變）：<br>「這麼美麗的維多利亞港夜景，怎能不令人讚嘆呢？」', ans: '這麼美麗的維多利亞港夜景，真令人讚嘆。', explain: '去掉反問詞「怎能不……呢？」並改為肯定陳述句與句號。' },
-        { diff: 'advanced', type: 'single', wideInput: true, prompt: '請將以下陳述句改寫成【反問句】（意思不變）：<br>「浪費食物是非常可惜的行為。」', ans: '難道浪費食物不是非常可惜的行為嗎？', explain: '用否定反問「難道……不是……嗎？」加強肯定語氣。' },
-        { diff: 'olympiad', type: 'mc', prompt: '【尖子語氣辨析】把「誰說小學生不能為環保出一分力呢？」改寫成意思完全相同的陳述句，以下哪一項最準確？', options: { A: '小學生不能為環保出一分力。', B: '小學生也能為環保出一分力。', C: '沒有人說小學生可以做環保。', D: '小學生一定要做環保工作。' }, ans: 'B', explain: '「誰說……不能……呢？」雙重否定反問，表達肯定意思：「小學生也能為環保出一分力。」' }
+        { diff: 'standard', type: 'single', wideInput: true, rhetoricTags: ['反問'], prompt: '請將以下陳述句改寫成【反問句】（意思不變）：<br>「我們應該愛護公物，保持校園清潔。」', ans: '難道我們不應該愛護公物，保持校園清潔嗎？', explain: '反問句改寫要領：加上「難道……不……嗎？」或「怎能不……呢？」，並把句號改為問號。' },
+        { diff: 'advanced', type: 'single', wideInput: true, rhetoricTags: ['反問'], prompt: '請將以下反問句改寫成【陳述句】（意思不變）：<br>「這麼美麗的維多利亞港夜景，怎能不令人讚嘆呢？」', ans: '這麼美麗的維多利亞港夜景，真令人讚嘆。', explain: '去掉反問詞「怎能不……呢？」並改為肯定陳述句與句號。' },
+        { diff: 'advanced', type: 'single', wideInput: true, rhetoricTags: ['反問'], prompt: '請將以下陳述句改寫成【反問句】（意思不變）：<br>「浪費食物是非常可惜的行為。」', ans: '難道浪費食物不是非常可惜的行為嗎？', explain: '用否定反問「難道……不是……嗎？」加強肯定語氣。' },
+        { diff: 'olympiad', type: 'mc', rhetoricTags: ['反問'], prompt: '【尖子語氣辨析】把「誰說小學生不能為環保出一分力呢？」改寫成意思完全相同的陳述句，以下哪一項最準確？', options: { A: '小學生不能為環保出一分力。', B: '小學生也能為環保出一分力。', C: '沒有人說小學生可以做環保。', D: '小學生一定要做環保工作。' }, ans: 'B', explain: '「誰說……不能……呢？」雙重否定反問，表達肯定意思：「小學生也能為環保出一分力。」' }
       ]
     },
     {
@@ -409,11 +422,11 @@
       ]
     },
     {
-      id: 'sentence_order', label: '排句成段', defaultChecked: true, marks: 3,
+      id: 'sentence_order', label: '排句成段（全對才給分）', defaultChecked: true, marks: 3,
       items: [
-        { diff: 'standard', type: 'single', catKey: 'sentence_order', prompt: '請排列以下句子成一段通順的文字（填寫英文字母順序）：<br>A. 最後，我們依依不捨地乘校車回校。<br>B. 今天早上，全級同學興高采烈地出發前往濕地公園。<br>C. 午餐後，我們還到觀鳥屋用望遠鏡觀察候鳥。<br>D. 到達後，導賞員先帶我們認識紅樹林裏的招潮蟹。', ans: 'BDCA', explain: '按時間順序：早上出發(B) → 到達後先看招潮蟹(D) → 午餐後觀鳥(C) → 最後回校(A)。' },
-        { diff: 'advanced', type: 'single', catKey: 'sentence_order', prompt: '請排列以下句子成一段通順的文字（填寫英文字母順序）：<br>A. 過了幾天，花盆裏終於冒出了一株嫩綠的小芽。<br>B. 我小心翼翼地把綠豆放進濕潤的泥土裏。<br>C. 每天放學後，我都會定時給它澆水和曬太陽。<br>D. 看到它健康成長，我心裏充滿了成功感。', ans: 'BCAD', explain: '播種(B) → 每天照料(C) → 冒出小芽(A) → 感受成功感(D)。' },
-        { diff: 'olympiad', type: 'single', catKey: 'sentence_order', prompt: '【尖子五句排序】請排列以下句子成一段通順的文字（填寫英文字母順序）：<br>A. 可是，當他把竹竿橫着拿時，城門還是太窄進不去。<br>B. 最後他聽信旁人愚蠢的建議，把好端端的竹竿鋸成兩段。<br>C. 古時候有一個人扛着一根長竹竿準備進城。<br>D. 他先豎着拿竹竿，卻發現城門不夠高。<br>E. 其實只要把竹竿放平直着拿，便能輕鬆進城了。', ans: 'CDABE', explain: '起因扛竹竿(C) → 先豎拿失敗(D) → 轉折橫拿也失敗(A) → 鋸斷竹竿(B) → 總結正確方法(E)。' }
+        { diff: 'standard', type: 'single', catKey: 'sentence_order', prompt: '請排列以下句子成一段通順的文字（填寫英文字母順序，全對才給分）：<br>A. 最後，我們依依不捨地乘校車回校。<br>B. 今天早上，全級同學興高采烈地出發前往濕地公園。<br>C. 午餐後，我們還到觀鳥屋用望遠鏡觀察候鳥。<br>D. 到達後，導賞員先帶我們認識紅樹林裏的招潮蟹。', ans: 'BDCA', explain: '按時間順序：早上出發(B) → 到達後先看招潮蟹(D) → 午餐後觀鳥(C) → 最後回校(A)。' },
+        { diff: 'advanced', type: 'single', catKey: 'sentence_order', prompt: '請排列以下句子成一段通順的文字（填寫英文字母順序，全對才給分）：<br>A. 過了幾天，花盆裏終於冒出了一株嫩綠的小芽。<br>B. 我小心翼翼地把綠豆放進濕潤的泥土裏。<br>C. 每天放學後，我都會定時給它澆水和曬太陽。<br>D. 看到它健康成長，我心裏充滿了成功感。', ans: 'BCAD', explain: '播種(B) → 每天照料(C) → 冒出小芽(A) → 感受成功感(D)。' },
+        { diff: 'olympiad', type: 'single', catKey: 'sentence_order', prompt: '【尖子五句排序】請排列以下句子成一段通順的文字（填寫英文字母順序，全對才給分）：<br>A. 可是，當他把竹竿橫着拿時，城門還是太窄進不去。<br>B. 最後他聽信旁人愚蠢的建議，把好端端的竹竿鋸成兩段。<br>C. 古時候有一個人扛着一根長竹竿準備進城。<br>D. 他先豎着拿竹竿，卻發現城門不夠高。<br>E. 其實只要把竹竿放平直着拿，便能輕鬆進城了。', ans: 'CDABE', explain: '起因扛竹竿(C) → 先豎拿失敗(D) → 轉折橫拿也失敗(A) → 鋸斷竹竿(B) → 總結正確方法(E)。' }
       ]
     },
     {
