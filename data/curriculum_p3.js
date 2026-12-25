@@ -2039,7 +2039,7 @@
     { word: '海灘', pinyin: 'hǎi tān', numAlts: ['hai3 tan1', 'hai3tan1'], mc: ['hǎi tāng', 'hāi tān', 'hǎi tān', 'hǎi tán'], ansIdx: 2, tip: '「灘」為前鼻音一聲 tān（非後鼻音 tāng）。' },
     { word: '寶物', pinyin: 'bǎo wù', numAlts: ['bao3 wu4', 'bao3wu4'], mc: ['bǎo wù', 'bào wù', 'bǎo wú', 'pǎo wù'], ansIdx: 0, tip: '「寶」為三聲 bǎo，「物」為四聲 wù。' },
     { word: '神祕', pinyin: 'shén mì', numAlts: ['shen2 mi4', 'shen2mi4'], mc: ['sén mì', 'shéng mì', 'shén mì', 'shén bì'], ansIdx: 2, tip: '「神」為翹舌前鼻音 shén（非平舌 sén 或後鼻音 shéng）。' },
-    { word: '告訴', pinyin: 'gào su', numAlts: ['gao4 su', 'gao4su', 'gao4 su4', 'gào sù'], mc: ['gào sù', 'gào shù', 'gào su', 'kào su'], ansIdx: 2, tip: '「訴」在「告訴」中讀輕聲 su（不標聲調）。' },
+    { word: '告訴', pinyin: 'gào su', numAlts: ['gao4 su', 'gao4 su5', 'gao4su', 'gao4su5', 'gao4 su4', 'gào sù'], mc: ['gào sù', 'gào shù', 'gào su', 'kào su'], ansIdx: 2, tip: '「訴」在「告訴」中讀輕聲 su（不標聲調或數字標 5）。' },
     { word: '佈滿', pinyin: 'bù mǎn', numAlts: ['bu4 man3', 'bu4man3'], mc: ['bù mǎng', 'bù mǎn', 'pù mǎn', 'bú mǎn'], ansIdx: 1, tip: '「滿」為前鼻音三聲 mǎn（非後鼻音 mǎng）。' },
     { word: '立即', pinyin: 'lì jí', numAlts: ['li4 ji2', 'li4ji2'], mc: ['lì jí', 'lì jì', 'nì jí', 'lì jī'], ansIdx: 0, tip: '「即」讀第二聲 jí（切勿誤讀為四聲 jì）。' },
     { word: '等待', pinyin: 'děng dài', numAlts: ['deng3 dai4', 'deng3dai4'], mc: ['děn dài', 'děng dāi', 'děng dài', 'dēng dài'], ansIdx: 2, tip: '「等」為後鼻音三聲 děng（非前鼻音 děn）。' },
@@ -2048,8 +2048,8 @@
     { word: '苦惱', pinyin: 'kǔ nǎo', numAlts: ['ku3 nao3', 'ku3nao3'], mc: ['kǔ lǎo', 'kǔ nǎo', 'gǔ nǎo', 'kū nǎo'], ansIdx: 1, tip: '「惱」聲母為鼻音 n（nǎo，非邊音 lǎo）。' },
     { word: '嘗試', pinyin: 'cháng shì', numAlts: ['chang2 shi4', 'chang2shi4'], mc: ['cáng shì', 'chán shì', 'cháng sì', 'cháng shì'], ansIdx: 3, tip: '「嘗」為翹舌後鼻音 cháng，「試」為翹舌音 shì。' },
     { word: '距離', pinyin: 'jù lí', numAlts: ['ju4 li2', 'ju4li2'], mc: ['jù lí', 'jǔ lí', 'jù ní', 'jù lì'], ansIdx: 0, tip: '「距」為四聲 jù，「離」為邊音二聲 lí。' },
-    { word: '考慮', pinyin: 'kǎo lǜ', numAlts: ['kao3 lv4', 'kao3lv4', 'kao3 lu4', 'kao3v4'], mc: ['kǎo lù', 'kǎo lǜ', 'kǎo nǜ', 'kào lǜ'], ansIdx: 1, tip: '「慮」韻母為 ü（lǜ，不可省去兩點寫成 lù）。' },
-    { word: '買賣', pinyin: 'mǎi mai', numAlts: ['mai3 mai', 'mai3mai', 'mai3 mai4', 'mǎi mài'], mc: ['mǎi mài', 'mài mǎi', 'mǎi mai', 'mái mai'], ansIdx: 2, tip: '「買賣」作名詞（生意）時第二字讀輕聲 mǎi mai。' },
+    { word: '考慮', pinyin: 'kǎo lǜ', numAlts: ['kao3 lv4', 'kao3lv4', 'kao3 lu:4'], mc: ['kǎo lù', 'kǎo lǜ', 'kǎo nǜ', 'kào lǜ'], ansIdx: 1, tip: '「慮」韻母為 ü（lǜ，可用 lv4 或 lu:4 輸入，不可省去兩點寫成 lù）。' },
+    { word: '買賣', pinyin: 'mǎi mai', numAlts: ['mai3 mai', 'mai3 mai5', 'mai3mai', 'mai3mai5', 'mai3 mai4', 'mǎi mài'], mc: ['mǎi mài', 'mài mǎi', 'mǎi mai', 'mái mai'], ansIdx: 2, tip: '「買賣」作名詞（生意）時第二字讀輕聲 mǎi mai。' },
     { word: '安裝', pinyin: 'ān zhuāng', numAlts: ['an1 zhuang1', 'an1zhuang1'], mc: ['āng zhuāng', 'ān zuāng', 'ān zhuān', 'ān zhuāng'], ansIdx: 3, tip: '「安」為前鼻音 ān，「裝」為翹舌後鼻音 zhuāng。' }
   ];
 
@@ -2109,9 +2109,9 @@
         { id: 'u5', unit: 5, label: '單元五（14詞・第13–14課）', defaultChecked: false }
       ],
       pinyinModes: [
-        { id: 'pinyin_mc', label: '🗣️ 漢語拼音：看詞選拼音（4選1・防洩漏）', defaultChecked: false },
-        { id: 'pinyin_fill', label: '✍️ 漢語拼音：看詞填拼音（兼容聲調與數字標調）', defaultChecked: false },
-        { id: 'pinyin_write', label: '🔊 漢語拼音：看拼音寫詞語（附普通話朗讀）', defaultChecked: false }
+        { id: 'pinyin_write', label: '🔊 漢語拼音：看拼音寫白話文（原模式・附朗讀）', defaultChecked: false },
+        { id: 'pinyin_fill', label: '✍️ 漢語拼音：看白話文寫拼音（逆向・兼容數字標調）', defaultChecked: false },
+        { id: 'pinyin_mc', label: '🗣️ 漢語拼音：看白話文選拼音（逆向・4選1防洩漏）', defaultChecked: false }
       ],
       pinyinBank: P3_CHI_PINYIN_BANK,
       termExamPreset: P3_TERM_EXAM_PRESET,

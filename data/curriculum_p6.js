@@ -752,13 +752,18 @@
     }
   ];
 
-  // P6 漢語拼音譯寫句子（5題，支援普通話語音朗讀與拼音翻譯成漢字）
+  // P6 漢語拼音譯寫句子（5題，支援正向看拼音寫白話文、逆向看白話文寫／選拼音及雙向混合）
   const P6_CHI_PINYIN_SENTENCES = [
     {
       id: 'p6_py_1',
       pinyin: 'yáng guāng sǎ zài wǒ de liǎn páng, xīn zhōng bù jīn fàn qǐ yī zhèn nuǎn yì.',
+      revAcceptAlts: [
+        'yáng guāng sǎ zài wǒ de liǎn páng, xīn zhōng bù jīn fàn qǐ yí zhèn nuǎn yì.',
+        'yáng guāng sǎ zài wǒ de liǎn páng, xīn zhōng bú jīn fàn qǐ yí zhèn nuǎn yì.'
+      ],
       ans: '陽光灑在我的臉龐，心中不禁泛起一陣暖意。',
       acceptAlts: ['陽光灑在我的臉龐,心中不禁泛起一陣暖意。', '陽光灑在我的臉龐，心中不禁泛起一陣暖意'],
+      tip: '留意平舌音「灑 sǎ／在 zài」、輕聲「的 de」、後鼻音「光 guāng／龐 páng／中 zhōng」及前鼻音「禁 jīn／泛 fàn／陣 zhèn／暖 nuǎn」。',
       exp: 'yáng guāng（陽光）sǎ zài（灑在）wǒ de liǎn páng（我的臉龐），xīn zhōng（心中）bù jīn（不禁）fàn qǐ（泛起）yī zhèn nuǎn yì（一陣暖意）。'
     },
     {
@@ -766,6 +771,7 @@
       pinyin: 'fán mì de yǔ diǎn sǎ luò zài hú miàn.',
       ans: '繁密的雨點灑落在湖面。',
       acceptAlts: ['繁密的雨點灑落在湖面'],
+      tip: '留意前鼻音「繁 fán／點 diǎn／面 miàn」、輕聲「的 de」、平舌音「灑 sǎ／在 zài」及複韻母標調位置（diǎn、luò、miàn）。',
       exp: 'fán mì（繁密）de yǔ diǎn（的雨點）sǎ luò（灑落）zài hú miàn（在湖面）。'
     },
     {
@@ -773,13 +779,16 @@
       pinyin: 'wēi ruò de dēng guāng zhào shè zhe lěng qīng de jiē dào.',
       ans: '微弱的燈光照射着冷清的街道。',
       acceptAlts: ['微弱的燈光照射著冷清的街道。', '微弱的燈光照射着冷清的街道', '微弱的燈光照射著冷清的街道'],
+      tip: '留意翹舌音「弱 ruò／照 zhào／射 shè」、輕聲「的 de／着 zhe」及後鼻音「燈 dēng／光 guāng／冷 lěng／清 qīng」。',
       exp: 'wēi ruò（微弱）de dēng guāng（的燈光）zhào shè zhe（照射着）lěng qīng（冷清）de jiē dào（的街道）。'
     },
     {
       id: 'p6_py_4',
       pinyin: 'dān jīng shòu pà de rì zi zǒng suàn guò qù le.',
+      revAcceptAlts: ['dān jīng shòu pà de rì zi zǒng suàn guò qu le.'],
       ans: '擔驚受怕的日子總算過去了。',
       acceptAlts: ['擔驚受怕的日子總算過去了'],
+      tip: '留意前後鼻音對比「擔 dān／驚 jīng」、翹舌音「受 shòu／日 rì」、平舌音「總 zǒng／算 suàn」及輕聲「的 de／子 zi／了 le」。',
       exp: 'dān jīng shòu pà（擔驚受怕）de rì zi（的日子）zǒng suàn（總算）guò qù le（過去了）。'
     },
     {
@@ -787,8 +796,33 @@
       pinyin: 'jū mín de tīng jué gōng néng hé xīn lǐ jiàn kāng.',
       ans: '居民的聽覺功能和心理健康。',
       acceptAlts: ['居民的聽覺功能和心理健康'],
+      tip: '留意 j 拼 ü 省去兩點「居 jū／覺 jué」、輕聲「的 de」、後鼻音「聽 tīng／功 gōng／能 néng／康 kāng」及前鼻音「民 mín／心 xīn／健 jiàn」。',
       exp: 'jū mín（居民）de tīng jué gōng néng（的聽覺功能）hé xīn lǐ jiàn kāng（和心理健康）。'
     }
+  ];
+
+  // P6 漢語拼音詞庫（20詞，重用既有 P6 課文必考詞與期考拼音重點詞，嚴格與 P3 隔離）
+  const P6_CHI_PINYIN_BANK = [
+    { word: '繁密', pinyin: 'fán mì', numAlts: ['fan2 mi4', 'fan2mi4'], tip: '「繁」為前鼻音第二聲 fán（非後鼻音 fáng），「密」為第四聲 mì。' },
+    { word: '湖面', pinyin: 'hú miàn', numAlts: ['hu2 mian4', 'hu2mian4'], tip: '「面」為前鼻音 miàn，聲調須標在主要元音 a 上（非 i 上）。' },
+    { word: '灑落', pinyin: 'sǎ luò', numAlts: ['sa3 luo4', 'sa3luo4'], tip: '「灑」為平舌音第三聲 sǎ（非翹舌 shǎ），「落」luò 聲調標在 o 上。' },
+    { word: '陽光', pinyin: 'yáng guāng', numAlts: ['yang2 guang1', 'yang2guang1'], tip: '兩字皆為後鼻音 ang / uang，「光」guāng 聲調標在 a 上。' },
+    { word: '臉龐', pinyin: 'liǎn páng', numAlts: ['lian3 pang2', 'lian3pang2'], tip: '「臉」為前鼻音 liǎn，「龐」為後鼻音 páng。' },
+    { word: '暖意', pinyin: 'nuǎn yì', numAlts: ['nuan3 yi4', 'nuan3yi4'], tip: '「暖」聲母為鼻音 n（nuǎn，非邊音 luǎn），聲調標在 a 上。' },
+    { word: '微弱', pinyin: 'wēi ruò', numAlts: ['wei1 ruo4', 'wei1ruo4'], tip: '「微」wēi 聲調標在 e 上，「弱」為翹舌音 ruò。' },
+    { word: '照射', pinyin: 'zhào shè', numAlts: ['zhao4 she4', 'zhao4she4'], tip: '「照」與「射」皆為翹舌音第四聲 zhào shè（非平舌 zào sè）。' },
+    { word: '冷清', pinyin: 'lěng qīng', numAlts: ['leng3 qing1', 'leng3qing1'], tip: '「冷」為邊音後鼻音 lěng，「清」為後鼻音 qīng（非前鼻音 qīn）。' },
+    { word: '日子', pinyin: 'rì zi', numAlts: ['ri4 zi', 'ri4 zi5', 'ri4zi', 'ri4zi5'], tip: '「日」為翹舌整體認讀音節 rì，「子」在「日子」中讀輕聲 zi（不標調或標 5）。' },
+    { word: '總算', pinyin: 'zǒng suàn', numAlts: ['zong3 suan4', 'zong3suan4'], tip: '兩字皆為平舌音 z / s（非翹舌 zh / sh），「算」suàn 聲調標在 a 上。' },
+    { word: '居民', pinyin: 'jū mín', numAlts: ['ju1 min2', 'ju1min2'], tip: '「居」j 拼 ü 須省去兩點寫作 jū，「民」為前鼻音 mín。' },
+    { word: '聽覺', pinyin: 'tīng jué', numAlts: ['ting1 jue2', 'ting1jue2'], tip: '「聽」為後鼻音 tīng，「覺」j 拼 üe 省去兩點寫作 jué，聲調標在 e 上。' },
+    { word: '健康', pinyin: 'jiàn kāng', numAlts: ['jian4 kang1', 'jian4kang1'], tip: '「健」為前鼻音 jiàn，「康」為後鼻音 kāng。' },
+    { word: '徘徊', pinyin: 'pái huái', numAlts: ['pai2 huai2', 'pai2huai2'], tip: '兩字皆讀第二聲，「徊」huái 聲調標在 a 上。' },
+    { word: '澄清', pinyin: 'chéng qīng', numAlts: ['cheng2 qing1', 'cheng2qing1'], tip: '「澄」在此讀翹舌後鼻音 chéng，「清」為後鼻音 qīng。' },
+    { word: '持續', pinyin: 'chí xù', numAlts: ['chi2 xu4', 'chi2xu4'], tip: '「持」為翹舌音 chí，「續」x 拼 ü 須省去兩點寫作 xù。' },
+    { word: '嚴格', pinyin: 'yán gé', numAlts: ['yan2 ge2', 'yan2ge2'], tip: '「嚴」為前鼻音第二聲 yán，「格」讀第二聲 gé。' },
+    { word: '遮蔽', pinyin: 'zhē bì', numAlts: ['zhe1 bi4', 'zhe1bi4'], tip: '「遮」為翹舌音第一聲 zhē（非平舌 zē），「蔽」讀第四聲 bì。' },
+    { word: '率領', pinyin: 'shuài lǐng', numAlts: ['shuai4 ling3', 'shuai4ling3'], tip: '多音字重點：「率領」讀翹舌音 shuài（在「效率」中才讀 lǜ），「領」為後鼻音 lǐng。' }
   ];
 
   // P6 一鍵預設組合：【六上中文期考全真範圍（20詞＋30成語＋5句拼音）】
@@ -839,6 +873,7 @@
       textbook: P6_CHI_TEXTBOOK_LESSONS,
       workbook: P6_CHI_WORKBOOK,
       idiomsP6: P6_CHI_IDIOMS,
+      pinyinBank: P6_CHI_PINYIN_BANK,
       pinyinSentences: P6_CHI_PINYIN_SENTENCES,
       termExamPreset: P6_TERM_EXAM_PRESET
     },

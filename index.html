@@ -853,15 +853,30 @@
               <!-- Readonly Scope Preview Window (NO confusing exclusion list by default) -->
               <div id="ceMockPreviewBox" class="ux-readonly-box space-y-2 max-h-56 overflow-y-auto pr-1"></div>
 
-              <!-- P3 Chinese Pinyin Type Switcher (only shown when P3 Chinese mock includes pinyin) -->
-              <div id="ceMockPinyinModeRow" class="hidden flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs">
-                <span class="font-bold text-indigo-900">🗣️ 拼音考題形式</span>
-                <select id="presetP3PinyinType" onchange="window.onChiPresetPartChange()" class="px-2 py-1 rounded-lg border border-indigo-300 bg-white text-indigo-800 text-[11px] font-bold">
-                  <option value="mc">看詞選拼音 (4選1)</option>
-                  <option value="fill">看詞填拼音</option>
-                  <option value="write">看拼音寫詞語</option>
-                  <option value="mix">三種題型混合</option>
-                </select>
+              <!-- P3 / P6 Universal Chinese Pinyin Bidirectional Mode Switcher -->
+              <div id="ceMockPinyinModeRow" class="ux-subcard hidden p-2.5 rounded-xl bg-indigo-50/75 border border-indigo-200 text-xs space-y-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="font-bold text-slate-700">🗣️ 漢語拼音模式</span>
+                  <select id="presetP3PinyinType" onchange="window.setPinyinDirection(this.value, 'mock')" class="px-2 py-1 rounded-lg border border-indigo-300 bg-white text-indigo-800 text-[11px] font-bold">
+                    <option value="forward">看拼音寫白話文（原模式）</option>
+                    <option value="reverse">看白話文寫／選拼音（逆向模式）</option>
+                    <option value="mixed">雙向混合</option>
+                  </select>
+                </div>
+                <div id="ceMockPinyinRevSubRow" class="hidden pt-1.5 border-t border-slate-300/50 space-y-1.5">
+                  <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                    <span class="text-[11px] font-bold text-slate-700">逆向題型：</span>
+                    <div class="inline-flex rounded-lg bg-white border border-indigo-200 p-0.5 gap-0.5">
+                      <button type="button" data-py-rev-fmt="fill" onclick="window.setPinyinReverseFormat('fill', 'mock')" class="py-rev-fmt-btn px-2 py-0.5 rounded-md text-[11px] font-bold transition bg-indigo-600 text-white">✍️ 寫拼音</button>
+                      <button type="button" data-py-rev-fmt="mc" onclick="window.setPinyinReverseFormat('mc', 'mock')" class="py-rev-fmt-btn px-2 py-0.5 rounded-md text-[11px] font-bold transition text-slate-600 hover:bg-indigo-50">🔘 選拼音 (4選1)</button>
+                      <button type="button" data-py-rev-fmt="mix" onclick="window.setPinyinReverseFormat('mix', 'mock')" class="py-rev-fmt-btn px-2 py-0.5 rounded-md text-[11px] font-bold transition text-slate-600 hover:bg-indigo-50">🔀 寫＋選混合</button>
+                    </div>
+                  </div>
+                  <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer select-none">
+                    <input type="checkbox" id="mockPinyinIgnoreToneChk" onchange="window.setPinyinIgnoreTone(this.checked)" class="accent-indigo-600">
+                    <span>忽略聲調寬容批改（初學適用・只核對聲韻母）</span>
+                  </label>
+                </div>
               </div>
 
               <!-- Workbook Focus Checkboxes (e.g. 排比／誇張手法、時態等) -->
@@ -1050,6 +1065,13 @@
           <div class="flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-black">3</span>
             <h2 class="font-bold text-slate-800 text-sm sm:text-base">批改與答案詳解</h2>
+          </div>
+
+          <div id="step3PinyinToleranceBox" class="ux-subcard hidden px-2.5 py-2 rounded-xl bg-indigo-50/80 border border-indigo-200">
+            <label class="flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="step3PinyinIgnoreToneChk" onchange="window.setPinyinIgnoreTone(this.checked)" class="accent-indigo-600">
+              <span>🗣️ 拼音批改忽略聲調（初學寬容模式）</span>
+            </label>
           </div>
 
           <button id="generateNewPaperBtn" class="hidden" type="button">重新生成試卷</button>
@@ -1403,6 +1425,10 @@
       chiUnits: [1, 2, 3, 4, 5],
       drillConfig: null,
       chiShowWordBank: false,
+      pinyinDirection: 'forward',     // 'forward' (看拼音寫白話文) | 'reverse' (看白話文寫／選拼音) | 'mixed' (雙向混合)
+      pinyinReverseFormat: 'fill',    // 'fill' (寫拼音) | 'mc' (選拼音 4選1) | 'mix' (寫＋選混合)
+      pinyinP6Scope: 'all',           // 'all' (5句期考句子＋必考詞語) | 'sentences' (僅5句期考句子) | 'words' (僅必考詞語)
+      pinyinIgnoreTone: false,        // 忽略聲調寬容批改開關（初學階段適用）
       difficulty: 'advanced', // 'standard' | 'advanced' | 'olympiad'
       schoolTitle: '小學模擬練習卷',
       chiRhetoricTags: null,
@@ -1593,23 +1619,499 @@
       return s || fallback;
     };
 
+    // =========================================================================
+    // HANYU PINYIN BIDIRECTIONAL ENGINE (音節解析・數字/符號標調容錯・香港小學生四大易錯干擾項生成・防洩漏)
+    // =========================================================================
+    window.PinyinEngine = (function() {
+      const TONE_VOWEL_MAP = {
+        'ā': ['a', 1], 'á': ['a', 2], 'ǎ': ['a', 3], 'ă': ['a', 3], 'à': ['a', 4],
+        'ē': ['e', 1], 'é': ['e', 2], 'ě': ['e', 3], 'ĕ': ['e', 3], 'è': ['e', 4], 'ê': ['e', 0],
+        'ī': ['i', 1], 'í': ['i', 2], 'ǐ': ['i', 3], 'ĭ': ['i', 3], 'ì': ['i', 4],
+        'ō': ['o', 1], 'ó': ['o', 2], 'ǒ': ['o', 3], 'ŏ': ['o', 3], 'ò': ['o', 4],
+        'ū': ['u', 1], 'ú': ['u', 2], 'ǔ': ['u', 3], 'ŭ': ['u', 3], 'ù': ['u', 4],
+        'ǖ': ['v', 1], 'ǘ': ['v', 2], 'ǚ': ['v', 3], 'ǜ': ['v', 4], 'ü': ['v', 0]
+      };
+      const VOWEL_TO_TONED = {
+        a: ['a', 'ā', 'á', 'ǎ', 'à'],
+        e: ['e', 'ē', 'é', 'ě', 'è'],
+        i: ['i', 'ī', 'í', 'ǐ', 'ì'],
+        o: ['o', 'ō', 'ó', 'ǒ', 'ò'],
+        u: ['u', 'ū', 'ú', 'ǔ', 'ù'],
+        v: ['ü', 'ǖ', 'ǘ', 'ǚ', 'ǜ']
+      };
+
+      const VALID_PINYIN_BASES = new Set((
+        'a o e ai ei ao ou an en ang eng er ' +
+        'ba bo bai bei bao ban ben bang beng bi bie biao bian bin bing bu ' +
+        'pa po pai pei pao pou pan pen pang peng pi pie piao pian pin ping pu ' +
+        'ma mo me mai mei mao mou man men mang meng mi mie miao miu mian min ming mu ' +
+        'fa fo fei fou fan fen fang feng fu ' +
+        'da de dai dei dao dou dan den dang deng dong di dia die diao diu dian ding du duo dui duan dun ' +
+        'ta te tai tei tao tou tan tang teng tong ti tie tiao tian ting tu tuo tui tuan tun ' +
+        'na ne nai nei nao nou nan nen nang neng nong ni nie niao niu nian nin niang ning nu nuo nuan nun nv nve ' +
+        'la le lo lai lei lao lou lan lang leng long li lia lie liao liu lian lin liang ling lu luo luan lun lv lve ' +
+        'ga ge gai gei gao gou gan gen gang geng gong gu gua guo guai gui guan gun guang ' +
+        'ka ke kai kei kao kou kan ken kang keng kong ku kua kuo kuai kui kuan kun kuang ' +
+        'ha he hai hei hao hou han hen hang heng hong hu hua huo huai hui huan hun huang ' +
+        'ji jia jie jiao jiu jian jin jiang jing jiong ju jue juan jun ' +
+        'qi qia qie qiao qiu qian qin qiang qing qiong qu que quan qun ' +
+        'xi xia xie xiao xiu xian xin xiang xing xiong xu xue xuan xun ' +
+        'zha zhe zhi zhai zhei zhao zhou zhan zhen zhang zheng zhong zhu zhua zhuo zhuai zhui zhuan zhun zhuang ' +
+        'cha che chi chai chao chou chan chen chang cheng chong chu chua chuo chuai chui chuan chun chuang ' +
+        'sha she shi shai shei shao shou shan shen shang sheng shu shua shuo shuai shui shuan shun shuang ' +
+        'ra re ri rao rou ran ren rang reng rong ru rua ruo rui ruan run ' +
+        'za ze zi zai zei zao zou zan zen zang zeng zong zu zuo zui zuan zun ' +
+        'ca ce ci cai cao cou can cen cang ceng cong cu cuo cui cuan cun ' +
+        'sa se si sai sao sou san sen sang seng song su suo sui suan sun ' +
+        'ya yo ye yai yao you yan yin yang ying yong yu yue yuan yun ' +
+        'wa wo wai wei wan wen wang weng wu hm hng m n ng'
+      ).split(/\s+/));
+
+      function findStandardToneIndex(base) {
+        if (!base) return -1;
+        const aIdx = base.indexOf('a');
+        if (aIdx !== -1) return aIdx;
+        const oIdx = base.indexOf('o');
+        if (oIdx !== -1) return oIdx;
+        const eIdx = base.indexOf('e');
+        if (eIdx !== -1) return eIdx;
+        const iIdx = base.indexOf('i');
+        const uIdx = base.indexOf('u');
+        if (iIdx !== -1 && uIdx !== -1) return Math.max(iIdx, uIdx); // i u 並列標在後
+        for (let i = 0; i < base.length; i++) {
+          if ('aeiouv'.includes(base[i])) return i;
+        }
+        return -1;
+      }
+
+      function applyToneMark(base, tone) {
+        const cleanBase = String(base || '').toLowerCase();
+        const t = (tone >= 1 && tone <= 4) ? tone : 0;
+        if (t === 0) return cleanBase.replace(/v/g, 'ü');
+        const idx = findStandardToneIndex(cleanBase);
+        if (idx === -1) return cleanBase.replace(/v/g, 'ü');
+        let out = '';
+        for (let i = 0; i < cleanBase.length; i++) {
+          const ch = cleanBase[i];
+          if (i === idx && VOWEL_TO_TONED[ch]) out += VOWEL_TO_TONED[ch][t];
+          else out += (ch === 'v' ? 'ü' : ch);
+        }
+        return out;
+      }
+
+      function applyWrongTonePos(base, tone) {
+        const cleanBase = String(base || '').toLowerCase();
+        const t = (tone >= 1 && tone <= 4) ? tone : 0;
+        if (t === 0) return null;
+        const vowelIndices = [];
+        for (let i = 0; i < cleanBase.length; i++) {
+          if ('aeiouv'.includes(cleanBase[i])) vowelIndices.push(i);
+        }
+        if (vowelIndices.length < 2) return null;
+        const stdIdx = findStandardToneIndex(cleanBase);
+        const wrongIdx = vowelIndices.find(i => i !== stdIdx);
+        if (wrongIdx === undefined) return null;
+        let out = '';
+        for (let i = 0; i < cleanBase.length; i++) {
+          const ch = cleanBase[i];
+          if (i === wrongIdx && VOWEL_TO_TONED[ch]) out += VOWEL_TO_TONED[ch][t];
+          else out += (ch === 'v' ? 'ü' : ch);
+        }
+        return out;
+      }
+
+      function toCharsWithTone(token) {
+        const arr = [];
+        for (const ch of token) {
+          if (TONE_VOWEL_MAP[ch]) {
+            arr.push({ baseCh: TONE_VOWEL_MAP[ch][0], tone: TONE_VOWEL_MAP[ch][1], origCh: ch });
+          } else {
+            arr.push({ baseCh: ch, tone: 0, origCh: ch });
+          }
+        }
+        return arr;
+      }
+
+      function buildSyllableFromCharSlice(slice) {
+        const base = slice.map(c => c.baseCh).join('');
+        const toned = slice.filter(c => c.tone > 0);
+        const tone = toned.length ? toned[0].tone : 0;
+        let tonePosOk = toned.length <= 1;
+        if (tonePosOk && tone > 0) {
+          const origRendered = slice.map(c => (c.origCh === 'v' ? 'ü' : c.origCh)).join('');
+          const stdRendered = applyToneMark(base, tone);
+          if (VALID_PINYIN_BASES.has(base)) {
+            tonePosOk = (origRendered === stdRendered);
+          }
+        }
+        return { base, tone, tonePosOk };
+      }
+
+      function segmentConnectedChars(chars) {
+        const n = chars.length;
+        // best[i] = { count, onsetScore, segs }
+        const best = new Array(n + 1).fill(null);
+        best[n] = { count: 0, onsetScore: 0, segs: [] };
+        for (let i = n - 1; i >= 0; i--) {
+          let tonesSeen = 0;
+          let baseAcc = '';
+          for (let j = i + 1; j <= Math.min(n, i + 7); j++) {
+            const c = chars[j - 1];
+            if (c.tone > 0) tonesSeen++;
+            if (tonesSeen > 1) break;
+            baseAcc += c.baseCh;
+            if (VALID_PINYIN_BASES.has(baseAcc) && best[j]) {
+              const startsWithConsonant = !'aeiouv'.includes(baseAcc[0]) ? 1 : 0;
+              const candCount = 1 + best[j].count;
+              const candOnset = startsWithConsonant + best[j].onsetScore;
+              if (
+                !best[i] ||
+                candCount < best[i].count ||
+                (candCount === best[i].count && candOnset > best[i].onsetScore)
+              ) {
+                best[i] = {
+                  count: candCount,
+                  onsetScore: candOnset,
+                  segs: [[i, j], ...best[j].segs]
+                };
+              }
+            }
+          }
+        }
+        return best[0] ? best[0].segs : null;
+      }
+
+      function parseSyllables(raw) {
+        if (raw == null) return [];
+        let s = String(raw).normalize('NFC').trim();
+        if (!s) return [];
+        // Fullwidth ASCII -> halfwidth
+        s = s.replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+        s = s.toLowerCase().replace(/u:/g, 'ü');
+        // Replace all punctuation / apostrophes / separators with space
+        s = s.replace(/[^a-z0-5āáǎăàēéěĕèīíǐĭìōóǒŏòūúǔŭùǖǘǚǜüê]+/g, ' ').trim();
+        if (!s) return [];
+
+        const out = [];
+        const rawChunks = s.split(/\s+/).filter(Boolean);
+        for (const chunk of rawChunks) {
+          const subTokens = chunk.match(/[a-zāáǎăàēéěĕèīíǐĭìōóǒŏòūúǔŭùǖǘǚǜüê]+[0-5]?|[0-5]+/g) || [];
+          for (const sub of subTokens) {
+            if (/^[0-5]+$/.test(sub)) continue;
+            const digitMatch = sub.match(/^(.+?)([0-5])$/);
+            if (digitMatch) {
+              const letters = digitMatch[1];
+              const d = Number(digitMatch[2]);
+              const tone = (d >= 1 && d <= 4) ? d : 0; // 0 or 5 -> neutral tone 0
+              const chars = toCharsWithTone(letters);
+              const baseAll = chars.map(c => c.baseCh).join('');
+              const preToned = chars.filter(c => c.tone > 0);
+              if (!VALID_PINYIN_BASES.has(baseAll) && chars.length > 2) {
+                const segs = segmentConnectedChars(chars);
+                if (segs && segs.length > 1) {
+                  segs.forEach(([a, b], idx) => {
+                    const sl = chars.slice(a, b);
+                    if (idx === segs.length - 1) {
+                      out.push({ base: sl.map(x => x.baseCh).join(''), tone, tonePosOk: true });
+                    } else {
+                      out.push(buildSyllableFromCharSlice(sl));
+                    }
+                  });
+                  continue;
+                }
+              }
+              out.push({ base: baseAll, tone: tone || (preToned[0]?.tone || 0), tonePosOk: true });
+            } else {
+              const chars = toCharsWithTone(sub);
+              const baseAll = chars.map(c => c.baseCh).join('');
+              const tonedCount = chars.filter(c => c.tone > 0).length;
+              if (tonedCount <= 1 && VALID_PINYIN_BASES.has(baseAll)) {
+                out.push(buildSyllableFromCharSlice(chars));
+              } else {
+                const segs = segmentConnectedChars(chars);
+                if (segs && segs.length >= 1) {
+                  segs.forEach(([a, b]) => out.push(buildSyllableFromCharSlice(chars.slice(a, b))));
+                } else {
+                  out.push(buildSyllableFromCharSlice(chars));
+                }
+              }
+            }
+          }
+        }
+        return out;
+      }
+
+      function toNumericPinyin(pinyinStr) {
+        const syls = parseSyllables(pinyinStr);
+        if (!syls.length) return String(pinyinStr || '');
+        return syls.map(sy => `${sy.base}${sy.tone > 0 ? sy.tone : ''}`).join(' ');
+      }
+
+      function isMatch(rawUser, expectedPinyin, options = {}) {
+        const uRaw = String(rawUser == null ? '' : rawUser).trim();
+        const eRaw = String(expectedPinyin == null ? '' : expectedPinyin).trim();
+        if (!uRaw || !eRaw) return false;
+        if (/[\u4E00-\u9FFF\u3400-\u4DBF]/.test(uRaw)) return false;
+        // Reject stray digits 6-9 which are invalid pinyin tones
+        if (/[6-9]/.test(uRaw.replace(/[\uFF10-\uFF19]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)))) return false;
+
+        const ignoreTone = Boolean(options.ignoreTone);
+        const uSyls = parseSyllables(uRaw);
+        const eSyls = parseSyllables(eRaw);
+        if (!uSyls.length || uSyls.length !== eSyls.length) return false;
+
+        for (let i = 0; i < eSyls.length; i++) {
+          if (uSyls[i].base !== eSyls[i].base) return false;
+          if (!ignoreTone) {
+            if (uSyls[i].tone !== eSyls[i].tone) return false;
+            if (!uSyls[i].tonePosOk) return false;
+          }
+        }
+        return true;
+      }
+
+      function getSafeExample(targetPinyin, isSentence = false) {
+        const targetBases = new Set(parseSyllables(targetPinyin).map(s => s.base));
+        const wordCandidates = [
+          { marked: 'hǎo rén', num: 'hao3 ren2', bases: ['hao', 'ren'] },
+          { marked: 'dà xué', num: 'da4 xue2', bases: ['da', 'xue'] },
+          { marked: 'péng you', num: 'peng2 you5', bases: ['peng', 'you'] },
+          { marked: 'kàn shū', num: 'kan4 shu1', bases: ['kan', 'shu'] },
+          { marked: 'chàng gē', num: 'chang4 ge1', bases: ['chang', 'ge'] }
+        ];
+        const sentCandidates = [
+          { marked: 'tā ài dú shū', num: 'ta1 ai4 du2 shu1', bases: ['ta', 'ai', 'du', 'shu'] },
+          { marked: 'gē ge hē chá', num: 'ge1 ge5 he1 cha2', bases: ['ge', 'he', 'cha'] },
+          { marked: 'mèi mei huà huà', num: 'mei4 mei5 hua4 hua4', bases: ['mei', 'hua'] }
+        ];
+        const list = isSentence ? sentCandidates : wordCandidates;
+        const safe = list.find(c => c.bases.every(b => !targetBases.has(b))) || list[0];
+        return `<code>${safe.marked}</code> 或 <code>${safe.num}</code>`;
+      }
+
+      // Auto-generate 3 high-realism distractors targeting HK primary student error hotspots:
+      // 1) 平翹舌音 (zh/ch/sh <-> z/c/s, or n/l, x/sh)
+      // 2) 前後鼻音 (an<->ang, en<->eng, in<->ing)
+      // 3) 輕聲誤標調／ü 去點規則 (de/zhe/le/zi/su/mai -> 4th tone, lv<->lu, ju/qu/xu -> jü/qü/xü)
+      // 4) 聲調位置標錯／調值混淆 (miàn->mìan, guāng->gūang, diǎn->dǐan, luò->lùo)
+      function tokenizePreservingDelims(pinyinStr) {
+        const str = String(pinyinStr || '').normalize('NFC');
+        const re = /([a-zA-Zāáǎăàēéěĕèīíǐĭìōóǒŏòūúǔŭùǖǘǚǜüê]+)/g;
+        const parts = [];
+        let lastIdx = 0;
+        let m;
+        while ((m = re.exec(str)) !== null) {
+          if (m.index > lastIdx) parts.push({ isSyl: false, text: str.slice(lastIdx, m.index) });
+          const parsed = parseSyllables(m[1])[0] || { base: m[1].toLowerCase(), tone: 0 };
+          parts.push({ isSyl: true, text: m[1], base: parsed.base, tone: parsed.tone });
+          lastIdx = re.lastIndex;
+        }
+        if (lastIdx < str.length) parts.push({ isSyl: false, text: str.slice(lastIdx) });
+        return parts;
+      }
+
+      function mutateRetroflexOrInitial(base, tone) {
+        let nb = null;
+        if (/^(zh|ch|sh)/.test(base)) nb = base.replace(/^(zh|ch|sh)/, m => m[0]);
+        else if (/^[zcs](?!h)/.test(base)) nb = base[0] + 'h' + base.slice(1);
+        else if (/^n/.test(base)) nb = 'l' + base.slice(1);
+        else if (/^l/.test(base) && !base.startsWith('lv')) nb = 'n' + base.slice(1);
+        else if (/^x(i|u)/.test(base)) nb = 'sh' + base.slice(1);
+        else if (/^r/.test(base)) nb = 'l' + base.slice(1);
+        if (!nb || nb === base) return null;
+        return applyToneMark(nb, tone);
+      }
+
+      function mutateNasal(base, tone) {
+        let nb = null;
+        if (base.endsWith('ang')) nb = base.slice(0, -3) + 'an';
+        else if (base.endsWith('an') && !base.endsWith('van') && !(base.startsWith('y') && base === 'yan' && false)) nb = base.slice(0, -2) + 'ang';
+        else if (base.endsWith('eng')) nb = base.slice(0, -3) + 'en';
+        else if (base.endsWith('en')) nb = base.slice(0, -2) + 'eng';
+        else if (base.endsWith('ing')) nb = base.slice(0, -3) + 'in';
+        else if (base.endsWith('in')) nb = base.slice(0, -2) + 'ing';
+        if (!nb || nb === base) return null;
+        return applyToneMark(nb, tone);
+      }
+
+      function mutateNeutralOrUmlaut(base, tone) {
+        if (tone === 0) {
+          const neutralWrongTone = { de: 4, zhe: 4, le: 4, zi: 3, su: 4, mai: 4, me: 2, men: 2 };
+          return applyToneMark(base, neutralWrongTone[base] || 4);
+        }
+        if (base.includes('v')) {
+          return applyToneMark(base.replace(/v/g, 'u'), tone); // e.g. lǜ -> lù
+        }
+        if (/^[jqx]u/.test(base)) {
+          // HK student classic mistake: forgetting to drop dots on ü after j/q/x
+          const vBase = base[0] + 'v' + base.slice(2);
+          return applyToneMark(vBase, tone);
+        }
+        return null;
+      }
+
+      function mutateTonePosOrValue(base, tone) {
+        const wrongPos = applyWrongTonePos(base, tone);
+        if (wrongPos) return wrongPos;
+        if (tone > 0) {
+          const altToneMap = { 1: 4, 2: 3, 3: 2, 4: 2 };
+          return applyToneMark(base, altToneMap[tone] || 1);
+        }
+        return null;
+      }
+
+      function applyCategoryMutation(parts, mutFn, maxChanges) {
+        const cloned = parts.map(p => ({ ...p }));
+        let changed = 0;
+        for (let i = 0; i < cloned.length; i++) {
+          if (!cloned[i].isSyl) continue;
+          const mutated = mutFn(cloned[i].base, cloned[i].tone);
+          if (mutated && mutated !== cloned[i].text) {
+            cloned[i].text = mutated;
+            changed++;
+            if (changed >= maxChanges) break;
+          }
+        }
+        return changed > 0 ? cloned.map(p => p.text).join('') : null;
+      }
+
+      function generateMcChoices(correctPinyin, seedList = []) {
+        const cleanCorrect = String(correctPinyin || '').normalize('NFC').trim();
+        const parts = tokenizePreservingDelims(cleanCorrect);
+        const sylCount = parts.filter(p => p.isSyl).length;
+        const maxChanges = sylCount >= 6 ? 2 : 1;
+
+        const seenCompact = new Set([cleanCorrect.replace(/\s+/g, '')]);
+        const distractors = [];
+        const trapTags = [];
+
+        const pushUnique = (str, tag) => {
+          if (!str) return false;
+          const trimmed = str.trim();
+          const key = trimmed.replace(/\s+/g, '');
+          if (!trimmed || seenCompact.has(key)) return false;
+          seenCompact.add(key);
+          distractors.push(trimmed);
+          if (tag && !trapTags.includes(tag)) trapTags.push(tag);
+          return true;
+        };
+
+        // Priority 1: Four HK Primary Student Hotspot Categories
+        const strategies = [
+          { fn: mutateRetroflexOrInitial, tag: '平翹舌／聲母混淆' },
+          { fn: mutateNasal, tag: '前後鼻音混淆' },
+          { fn: mutateNeutralOrUmlaut, tag: '輕聲／ü 去點規則' },
+          { fn: mutateTonePosOrValue, tag: '聲調位置／調值混淆' }
+        ];
+
+        for (const st of strategies) {
+          if (distractors.length >= 3) break;
+          const cand = applyCategoryMutation(parts, st.fn, maxChanges);
+          pushUnique(cand, st.tag);
+        }
+
+        // Priority 2: Single-syllable targeted mutations if fewer than 3 distractors so far
+        if (distractors.length < 3) {
+          const sylIndices = parts.map((p, idx) => (p.isSyl ? idx : -1)).filter(idx => idx >= 0);
+          for (const st of strategies) {
+            for (const sIdx of sylIndices) {
+              if (distractors.length >= 3) break;
+              const mutated = st.fn(parts[sIdx].base, parts[sIdx].tone);
+              if (mutated && mutated !== parts[sIdx].text) {
+                const copy = parts.map((p, idx) => (idx === sIdx ? mutated : p.text)).join('');
+                pushUnique(copy, st.tag);
+              }
+            }
+          }
+        }
+
+        // Priority 3: Seed distractors from bank or fallback aspiration / tone-shift mutations
+        for (const sd of (seedList || [])) {
+          if (distractors.length >= 3) break;
+          pushUnique(sd, '聲韻調辨析');
+        }
+
+        const fallbackShifts = [
+          (b, t) => applyToneMark(b, ((t || 1) % 4) + 1),
+          (b, t) => applyToneMark(b, ((t + 1) % 4) + 1),
+          (b, t) => {
+            const asp = { b: 'p', p: 'b', d: 't', t: 'd', g: 'k', k: 'g', j: 'q', q: 'j' };
+            return asp[b[0]] ? applyToneMark(asp[b[0]] + b.slice(1), t || 1) : applyToneMark(b, ((t + 2) % 4) + 1);
+          }
+        ];
+        let fbRound = 0;
+        while (distractors.length < 3 && fbRound < 12) {
+          const fn = fallbackShifts[fbRound % fallbackShifts.length];
+          const sylIndices = parts.map((p, idx) => (p.isSyl ? idx : -1)).filter(idx => idx >= 0);
+          if (!sylIndices.length) break;
+          const targetIdx = sylIndices[fbRound % sylIndices.length];
+          const mut = fn(parts[targetIdx].base, parts[targetIdx].tone);
+          const copy = parts.map((p, idx) => (idx === targetIdx ? mut : p.text)).join('');
+          pushUnique(copy, '聲調辨析');
+          fbRound++;
+        }
+
+        const allChoices = shuffle([cleanCorrect, ...distractors.slice(0, 3)]);
+        const letters = ['A', 'B', 'C', 'D'];
+        const options = {};
+        let ans = 'A';
+        allChoices.forEach((txt, i) => {
+          options[letters[i]] = txt;
+          if (txt.replace(/\s+/g, '') === cleanCorrect.replace(/\s+/g, '')) ans = letters[i];
+        });
+
+        return {
+          options,
+          ans,
+          trapSummary: trapTags.length ? `干擾項涵蓋：${trapTags.join('、')}。` : ''
+        };
+      }
+
+      return {
+        parseSyllables,
+        applyToneMark,
+        toNumericPinyin,
+        isMatch,
+        getSafeExample,
+        generateMcChoices
+      };
+    })();
+
     // Runtime anti-leak guard for Hanyu Pinyin prompts (never show answers next to question text)
     window.sanitizePinyinPromptAntiLeak = function(q) {
       if (!q || typeof q.prompt !== 'string') return '';
       let p = q.prompt;
-      const isPinyinQ = q.catKey === 'pinyin_mix' || q.catKey === 'pinyin'
+      const isPinyinQ = Boolean(q.isPinyinAnswer) || q.catKey === 'pinyin_mix' || q.catKey === 'pinyin'
         || /拼音|聲母|韻母/.test(`${q.catTag || ''} ${p}`);
-      if (!isPinyinQ || q.type === 'mc') return p;
-      const ansList = (Array.isArray(q.ans) ? q.ans : [q.ans])
+      if (!isPinyinQ) return p;
+
+      // Strip explicit "(答案：...)" or "（答：...）" accidentally embedded in prompts
+      p = p.replace(/[（(]\s*(?:標準)?答案\s*[:：][^）)]*[）)]/g, '');
+
+      if (q.type === 'mc') {
+        // For reverse MC ("看白話文選拼音"), ensure standard pinyin answer never leaks in prompt stem
+        const correctOpt = q.options && q.ans ? String(q.options[q.ans] || '').trim() : '';
+        if (correctOpt && correctOpt.length >= 2 && !/[\u4E00-\u9FFF]/.test(correctOpt)) {
+          const escOpt = correctOpt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          p = p.replace(new RegExp(escOpt, 'gi'), '____');
+        }
+        return p;
+      }
+
+      const rawAnsArr = (Array.isArray(q.ans) ? q.ans : [q.ans])
         .map(a => String(a == null ? '' : a).trim())
         .filter(a => a.length >= 2);
-      // Strip explicit "(答案：...)" or "（答：...）" accidentally embedded in imported JSON prompts
-      p = p.replace(/[（(]\s*(?:標準)?答案\s*[:：][^）)]*[）)]/g, '');
-      // Strip parenthetical examples or trailing hints that accidentally contain the exact answer
-      for (const ans of ansList) {
+      const expandedAns = [...rawAnsArr];
+      for (const a of rawAnsArr) {
+        if (!/[\u4E00-\u9FFF]/.test(a) && window.PinyinEngine) {
+          const numForm = window.PinyinEngine.toNumericPinyin(a);
+          if (numForm && numForm.length >= 2) expandedAns.push(numForm);
+        }
+      }
+
+      for (const ans of expandedAns) {
         const esc = ans.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        // Never strip the target pinyin in "看拼音寫詞語" where prompt displays pinyin and ans is Chinese word (ans is Chinese, won't match pinyin)
-        // Strip parenthetical note like "(ju4 li2)" or "（如 ju4）" if it leaks the exact answer
+        // Strip parenthetical note like "(ju4 li2)" or "（如 fan2 mi4）" if it leaks the exact answer
         const leakParenRe = new RegExp(`[（(][^）)]*\\b${esc}\\b[^）)]*[）)]`, 'gi');
         p = p.replace(leakParenRe, (match) => {
           if (/\[\[0\]\]|\[\[1\]\]|_{4,}/.test(match)) return match;
@@ -12838,6 +13340,7 @@ function generateChiUpperEvalPaper() {
       updateAiPromptHelper();
       window.invalidateCachedPdf?.();
       if (window.syncPrintAnswerVisibility) window.syncPrintAnswerVisibility();
+      if (window.syncPinyinControlsUI) window.syncPinyinControlsUI();
     }
 
     function isSentenceOrderQuestion(q) {
@@ -12924,13 +13427,16 @@ function generateChiUpperEvalPaper() {
       if (q.type === 'single') {
         const dynEm = (!isOrderQ && !q.wideInput) ? calcBlankWidthEm(q.ans, false, isClozeHandwrite) : null;
         const dynStyle = dynEm ? ` style="width:${dynEm}em;"` : '';
-        const widthClass = isOrderQ ? 'w-full max-w-md mt-1.5 font-mono tracking-wider font-bold' : (q.wideInput ? 'w-full max-w-xl mt-1' : clozeCls);
+        const pinyinMonoCls = q.isPinyinAnswer ? ' font-mono tracking-wide' : '';
+        const widthClass = (isOrderQ ? 'w-full max-w-md mt-1.5 font-mono tracking-wider font-bold' : (q.wideInput ? 'w-full max-w-xl mt-1' : clozeCls)) + pinyinMonoCls;
         const placeholderAttr = isOrderQ
           ? ' placeholder="點按下方字母排序，或自由輸入如 CEABD / C→E→A→B→D"'
-          : (isOpenQ ? ' placeholder="請用自己文筆完整作答（支援同義詞分點給分＋家長／AI 語意批改）"' : '');
+          : (isOpenQ
+              ? ' placeholder="請用自己文筆完整作答（支援同義詞分點給分＋家長／AI 語意批改）"'
+              : (q.isPinyinAnswer ? ' placeholder="輸入漢語拼音（支援聲調符號或數字標調 1-5）"' : ''));
         const onInputAttr = isOrderQ ? ' oninput="window.syncOrderPillsFromInput(this)"' : '';
         const inputHtml = `<input type="text" data-qno="${qNoAttr}" data-sub="0"${placeholderAttr}${onInputAttr}${dynStyle} class="blank-input ${widthClass}">`;
-        const inlineInputHtml = `<input type="text" data-qno="${qNoAttr}" data-sub="0"${placeholderAttr}${onInputAttr}${q.wideInput ? '' : dynStyle} class="blank-input ${q.wideInput ? 'w-64' : clozeCls}">`;
+        const inlineInputHtml = `<input type="text" data-qno="${qNoAttr}" data-sub="0"${placeholderAttr}${onInputAttr}${q.wideInput ? '' : dynStyle} class="blank-input ${q.wideInput ? 'w-64' : clozeCls}${pinyinMonoCls}">`;
         const blankMatches = safePrompt.match(/_{4,}/g) || [];
         const isMcText = /\bA\.[ \u3000]?/.test(safePrompt) && /\bB\.[ \u3000]?/.test(safePrompt);
         const renderUnit = (q.unit && !promptAlreadyHasUnit(safePrompt, q.unit)) ? `<span>${q.unit}</span>` : '';
@@ -12970,12 +13476,16 @@ function generateChiUpperEvalPaper() {
         });
         bodyHtml = `<span>${formatted}</span>`;
       } else if (q.type === 'mc') {
-        let optsHtml = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2.5 max-w-2xl">';
+        const optValues = Object.values(q.options || {});
+        const isLongOpt = Boolean(q.fullWidthOptions || optValues.some(v => String(v || '').length > 26));
+        const gridCls = isLongOpt ? 'grid grid-cols-1 gap-2 mt-2.5 max-w-3xl' : 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2.5 max-w-2xl';
+        const optTextCls = q.isPinyinMc ? 'font-mono tracking-wide' : '';
+        let optsHtml = `<div class="${gridCls}">`;
         Object.entries(q.options).forEach(([letter, text]) => {
           optsHtml += `
             <label class="flex items-center gap-2 p-1.5 rounded-lg border border-slate-200 hover:bg-blue-50 cursor-pointer">
               <input type="radio" name="mc_q_${qNoAttr}" value="${letter}" data-qno="${qNoAttr}" data-sub="0" class="accent-blue-600">
-              <span><strong>${letter}.</strong> ${text}</span>
+              <span class="${optTextCls}"><strong>${letter}.</strong> ${text}</span>
             </label>`;
         });
         optsHtml += '</div>';
@@ -13218,7 +13728,22 @@ function generateChiUpperEvalPaper() {
       return `${hh}:${String(mm).padStart(2, '0')}`;
     }
 
-    function isSmartAnswerMatch(rawUser, expected, unit) {
+    function isPinyinAnswerItem(qMeta, expected) {
+      const expStr = String(expected == null ? '' : expected).trim();
+      if (!expStr || /[\u4E00-\u9FFF\u3400-\u4DBF]/.test(expStr)) return false;
+      if (/^[-+]?\d+(\.\d+)?%?$/.test(expStr)) return false;
+      if (!qMeta) return false;
+      if (qMeta.isPinyinAnswer) return true;
+      if (qMeta.catKey === 'pinyin_mix' || qMeta.catKey === 'pinyin') return true;
+      return /拼音|聲母|韻母/.test(`${qMeta.catTag || ''} ${qMeta.prompt || ''}`);
+    }
+
+    function isSmartAnswerMatch(rawUser, expected, unit, qMeta) {
+      if (window.PinyinEngine && isPinyinAnswerItem(qMeta, expected)) {
+        return window.PinyinEngine.isMatch(rawUser, expected, {
+          ignoreTone: Boolean(appState.pinyinIgnoreTone)
+        });
+      }
       const uNorm = normalizeAnsStr(rawUser);
       const eNorm = normalizeAnsStr(expected);
       if (!uNorm) return false;
@@ -13914,7 +14439,7 @@ ${blocks}
             if (resultObj.status === 'needs_review') needsReviewCount++;
           } else {
             const acceptedRaw = [q.ans, ...(q.acceptAlts || [])];
-            isCorrect = acceptedRaw.some(exp => isSmartAnswerMatch(rawVal, exp, q.unit));
+            isCorrect = acceptedRaw.some(exp => isSmartAnswerMatch(rawVal, exp, q.unit, q));
             if (isCorrect) earnedQ = q.marks;
           }
         } else if (q.type === 'multi') {
@@ -13922,7 +14447,7 @@ ${blocks}
             let correctCount = 0;
             q.ans.forEach((expected, idx) => {
               const inputEl = findPaperInput(q.no, idx);
-              if (isSmartAnswerMatch(inputEl ? inputEl.value : '', expected, q.unit)) correctCount++;
+              if (isSmartAnswerMatch(inputEl ? inputEl.value : '', expected, q.unit, q)) correctCount++;
             });
             const rawScore = correctCount * (q.perBlankMarks || 1);
             earnedQ = q.maxCapMarks ? Math.min(q.maxCapMarks, rawScore) : rawScore;
@@ -13930,7 +14455,7 @@ ${blocks}
           } else {
             isCorrect = q.ans.every((expected, idx) => {
               const inputEl = findPaperInput(q.no, idx);
-              return isSmartAnswerMatch(inputEl ? inputEl.value : '', expected, q.unit);
+              return isSmartAnswerMatch(inputEl ? inputEl.value : '', expected, q.unit, q);
             });
             if (isCorrect) earnedQ = q.marks;
           }
@@ -13989,7 +14514,9 @@ ${blocks}
       if (window.onPaperGradedProfileHook) {
         extraNote = window.onPaperGradedProfileHook(paper, earned, maxM, _wrongQs, _correctQs) || '';
       }
-      showToast(`批改完成！總得分：${earned} / ${maxM} 分${extraNote}`, '🎉');
+      const hasPyInput = paper.questions.some(q => q.type !== 'mc' && (q.isPinyinAnswer || isPinyinAnswerItem(q, Array.isArray(q.ans) ? q.ans[0] : q.ans)));
+      const toneNote = (hasPyInput && appState.pinyinIgnoreTone) ? '（已啟用拼音忽略聲調寬容批改）' : '';
+      showToast(`批改完成！總得分：${earned} / ${maxM} 分${toneNote}${extraNote}`, '🎉');
     }
 
     function updateAiPromptHelper() {
@@ -17118,12 +17645,16 @@ ${blocks}
         const i = document.getElementById('presetPartIdiom');
         const p = document.getElementById('presetPartPinyin');
         const t = document.getElementById('presetP3PinyinType');
+        if (t && ['forward', 'reverse', 'mixed'].includes(t.value)) {
+          appState.pinyinDirection = t.value;
+        }
         appState.chiPresetParts = {
           vocab: v ? v.checked : true,
           idiom: i ? i.checked : true,
           pinyin: p ? p.checked : true,
-          p3PinyinMode: t ? t.value : 'mc'
+          p3PinyinMode: appState.pinyinDirection || 'forward'
         };
+        if (window.syncPinyinControlsUI) window.syncPinyinControlsUI();
         if (appState.chiExamPresetActive) {
           window.renderChiFineTunePanel();
           appState.paperCount++;
@@ -17137,11 +17668,14 @@ ${blocks}
         const i = document.getElementById('presetPartIdiom');
         const p = document.getElementById('presetPartPinyin');
         const t = document.getElementById('presetP3PinyinType');
+        if (t && ['forward', 'reverse', 'mixed'].includes(t.value)) {
+          appState.pinyinDirection = t.value;
+        }
         appState.chiPresetParts = {
           vocab: v ? v.checked : true,
           idiom: i ? i.checked : true,
           pinyin: p ? p.checked : true,
-          p3PinyinMode: t ? t.value : 'mc'
+          p3PinyinMode: appState.pinyinDirection || 'forward'
         };
         if (!appState.chiPresetParts.vocab && !appState.chiPresetParts.idiom && !appState.chiPresetParts.pinyin) {
           appState.chiPresetParts.vocab = true;
@@ -17378,7 +17912,7 @@ ${blocks}
             if (vLbl) vLbl.textContent = isP3 ? '甲・20詞' : '一・20詞';
             if (iLbl) iLbl.textContent = isP3 ? '乙・30成語' : '二・30成語';
             if (pLbl) pLbl.textContent = isP3 ? '丙・20拼音' : '三・5句拼音';
-            if (p3Sel) p3Sel.classList.toggle('hidden', !isP3);
+            if (p3Sel) p3Sel.classList.remove('hidden');
             const activeBanner = document.getElementById('chiPresetActiveBanner');
             if (activeBanner) activeBanner.classList.toggle('hidden', !appState.chiExamPresetActive);
             window.renderChiSavedPresetsSelect();
@@ -17582,46 +18116,152 @@ ${blocks}
       };
 
       // =======================================================================
-      // PINYIN QUESTION BUILDERS (防洩漏紅線：看詞選／填拼音題面絕不顯示標準拼音)
+      // PINYIN BIDIRECTIONAL CONTROLLERS & QUESTION BUILDERS
+      // (防洩漏紅線：看白話文寫／選拼音題面嚴禁洩漏標準拼音，統一收在參考答案及解析)
       // =======================================================================
+      window.syncPinyinControlsUI = function() {
+        const dir = ['forward', 'reverse', 'mixed'].includes(appState.pinyinDirection) ? appState.pinyinDirection : 'forward';
+        const revFmt = ['fill', 'mc', 'mix'].includes(appState.pinyinReverseFormat) ? appState.pinyinReverseFormat : 'fill';
+        const ignTone = Boolean(appState.pinyinIgnoreTone);
+
+        const mockDirSel = document.getElementById('presetP3PinyinType');
+        if (mockDirSel && mockDirSel.value !== dir) mockDirSel.value = dir;
+
+        const mockRevSub = document.getElementById('ceMockPinyinRevSubRow');
+        if (mockRevSub) mockRevSub.classList.toggle('hidden', dir === 'forward');
+
+        document.querySelectorAll('.py-rev-fmt-btn').forEach(btn => {
+          const f = btn.getAttribute('data-py-rev-fmt');
+          btn.className = f === revFmt
+            ? 'py-rev-fmt-btn px-2 py-0.5 rounded-md text-[11px] font-bold transition bg-indigo-600 text-white'
+            : 'py-rev-fmt-btn px-2 py-0.5 rounded-md text-[11px] font-bold transition text-slate-600 hover:bg-indigo-50';
+        });
+
+        ['mockPinyinIgnoreToneChk', 'pracPinyinIgnoreToneChk', 'step3PinyinIgnoreToneChk'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.checked = ignTone;
+        });
+
+        const step3Box = document.getElementById('step3PinyinToleranceBox');
+        if (step3Box) {
+          const qs = appState.currentPaper && Array.isArray(appState.currentPaper.questions) ? appState.currentPaper.questions : [];
+          const hasPinyinInput = qs.some(q => q && q.type !== 'mc' && (q.isPinyinAnswer || isPinyinAnswerItem(q, Array.isArray(q.ans) ? q.ans[0] : q.ans)));
+          step3Box.classList.toggle('hidden', !hasPinyinInput);
+        }
+      };
+
+      window.setPinyinDirection = function(dir, source) {
+        appState.pinyinDirection = ['forward', 'reverse', 'mixed'].includes(dir) ? dir : 'forward';
+        window.syncPinyinControlsUI();
+        if (source === 'practice' && typeof renderCePracticePanel === 'function') {
+          renderCePracticePanel();
+        } else if (source === 'mock' && typeof window.runCeMockGenerate === 'function') {
+          window.runCeMockGenerate();
+        }
+      };
+
+      window.setPinyinReverseFormat = function(fmt, source) {
+        appState.pinyinReverseFormat = ['fill', 'mc', 'mix'].includes(fmt) ? fmt : 'fill';
+        window.syncPinyinControlsUI();
+        if (source === 'practice' && typeof renderCePracticePanel === 'function') {
+          renderCePracticePanel();
+        } else if (source === 'mock' && typeof window.runCeMockGenerate === 'function') {
+          window.runCeMockGenerate();
+        }
+      };
+
+      window.setPinyinP6Scope = function(sc) {
+        appState.pinyinP6Scope = ['all', 'sentences', 'words'].includes(sc) ? sc : 'all';
+        if (typeof renderCePracticePanel === 'function') renderCePracticePanel();
+      };
+
+      window.setPinyinIgnoreTone = function(checked) {
+        appState.pinyinIgnoreTone = Boolean(checked);
+        window.syncPinyinControlsUI();
+        showToast(
+          appState.pinyinIgnoreTone
+            ? '已開啟「忽略聲調」寬容批改（初學適用・只核對聲母韻母拼寫）！'
+            : '已切換為標準聲調批改（支援聲調符號或數字標調 1–5）！',
+          '🗣️'
+        );
+      };
+
+      function resolveBidirectionalSubMode(idx, dir, revFmt, isSentence) {
+        const cleanDir = ['forward', 'reverse', 'mixed'].includes(dir) ? dir : 'forward';
+        const cleanFmt = ['fill', 'mc', 'mix'].includes(revFmt) ? revFmt : 'fill';
+        const getRev = (k) => {
+          const useFill = cleanFmt === 'fill' || (cleanFmt === 'mix' && k % 2 === 0);
+          if (isSentence) return useFill ? 'reverse_fill' : 'reverse_mc';
+          return useFill ? 'pinyin_fill' : 'pinyin_mc';
+        };
+        const getFwd = () => (isSentence ? 'forward' : 'pinyin_write');
+
+        if (cleanDir === 'forward') return getFwd();
+        if (cleanDir === 'reverse') return getRev(idx);
+        // mixed: alternate reverse and forward so every paper contains both directions
+        const parity = (idx + (appState.paperCount % 2)) % 2;
+        return parity === 0 ? getRev(Math.floor(idx / 2)) : getFwd();
+      }
+
+      function getPinyinModeSectionTitle(dir, revFmt, isSentence) {
+        const cleanDir = ['forward', 'reverse', 'mixed'].includes(dir) ? dir : 'forward';
+        const cleanFmt = ['fill', 'mc', 'mix'].includes(revFmt) ? revFmt : 'fill';
+        const unitName = isSentence ? '句子' : '詞語';
+        if (cleanDir === 'forward') {
+          return `看拼音寫白話文${unitName}（原模式・附普通話朗讀）`;
+        }
+        if (cleanDir === 'reverse') {
+          if (cleanFmt === 'fill') return `看白話文${unitName}寫漢語拼音（逆向模式・兼容聲調符號與數字標調）`;
+          if (cleanFmt === 'mc') return `看白話文${unitName}選漢語拼音（逆向模式・4選1防洩漏）`;
+          return `看白話文${unitName}寫／選漢語拼音（逆向模式・防洩漏）`;
+        }
+        return `漢語拼音${unitName}雙向混合（看拼音寫白話文＋看白話文寫／選拼音）`;
+      }
+
       function buildP3PinyinQuestion(item, mode, qNo, partIdx) {
-        const letters = ['A', 'B', 'C', 'D'];
+        const eng = window.PinyinEngine;
+        const numForm = eng ? eng.toNumericPinyin(item.pinyin) : ((item.numAlts && item.numAlts[0]) || item.pinyin);
         if (mode === 'pinyin_mc') {
-          const opts = {};
-          (item.mc || []).slice(0, 4).forEach((optText, i) => { opts[letters[i]] = optText; });
-          const ansLetter = letters[item.ansIdx] || 'A';
+          const mcSet = eng
+            ? eng.generateMcChoices(item.pinyin, item.mc || [])
+            : (() => {
+                const letters = ['A', 'B', 'C', 'D'];
+                const opts = {};
+                (item.mc || []).slice(0, 4).forEach((t, i) => { opts[letters[i]] = t; });
+                return { options: opts, ans: letters[item.ansIdx] || 'A', trapSummary: '' };
+              })();
           return {
             no: qNo,
             part: partIdx,
             marks: 2,
             type: 'mc',
+            isPinyinMc: true,
             catKey: 'pinyin_mix',
-            catTag: '看詞選拼音',
+            catTag: '看白話文選拼音',
             prompt: `選出詞語「<strong>${item.word}</strong>」的正確漢語拼音：`,
-            options: opts,
-            ans: ansLetter,
-            explain: `「${item.word}」的正確拼音為 <strong>${item.pinyin}</strong>（答案：${ansLetter}）。${item.tip || ''}`
+            options: mcSet.options,
+            ans: mcSet.ans,
+            explain: `「${item.word}」的正確拼音為 <strong class="font-mono">${item.pinyin}</strong>（數字標調：<code>${numForm}</code>，答案：${mcSet.ans}）。${mcSet.trapSummary ? mcSet.trapSummary + ' ' : ''}${item.tip || ''}`
           };
         }
         if (mode === 'pinyin_fill') {
-          const exHint = /媽|ma/i.test(`${item.word} ${item.pinyin}`)
-            ? '<code>hǎo rén</code> 或 <code>hao3 ren2</code>'
-            : '<code>mā ma</code> 或 <code>ma1 ma</code>';
+          const exHint = eng ? eng.getSafeExample(item.pinyin, false) : '<code>hǎo rén</code> 或 <code>hao3 ren2</code>';
           return {
             no: qNo,
             part: partIdx,
             marks: 2,
             type: 'single',
             clozeHandwrite: true,
+            isPinyinAnswer: true,
             catKey: 'pinyin_mix',
-            catTag: '看詞填拼音',
-            prompt: `寫出詞語「<strong>${item.word}</strong>」的漢語拼音（兼容聲調符號或數字標調，例：${exHint}）：[[0]]`,
+            catTag: '看白話文寫拼音',
+            prompt: `請寫出詞語「<strong>${item.word}</strong>」的漢語拼音（兼容聲調符號或數字標調，例：${exHint}）：[[0]]`,
             ans: item.pinyin,
-            acceptAlts: [item.pinyin.replace(/\s+/g, ''), ...(item.numAlts || [])],
-            explain: `「${item.word}」的標準拼音為 <strong>${item.pinyin}</strong>（數字標調：${(item.numAlts && item.numAlts[0]) || item.pinyin}）。${item.tip || ''}`
+            acceptAlts: [numForm, item.pinyin.replace(/\s+/g, ''), ...(item.numAlts || [])],
+            explain: `「${item.word}」的標準拼音為 <strong class="font-mono">${item.pinyin}</strong>（數字標調：<code>${numForm}</code>）。${item.tip || ''}`
           };
         }
-        // pinyin_write: 看拼音寫詞語（附普通話朗讀，使用記憶體註冊表避免答案出現在 HTML 屬性）
+        // pinyin_write: 看拼音寫白話文詞語（原模式，附普通話朗讀，使用記憶體註冊表避免答案出現在 HTML 屬性）
         const ttsId = window.registerTtsSpeech ? window.registerTtsSpeech(item.word || '') : '';
         const ttsBtn = ttsId
           ? `<button type="button" onclick="window.speakMandarinById('${ttsId}')" class="no-print inline-flex items-center gap-1 mr-2 px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold align-middle">🔊 朗讀</button>`
@@ -17633,14 +18273,55 @@ ${blocks}
           type: 'single',
           clozeHandwrite: true,
           catKey: 'pinyin_mix',
-          catTag: '看拼音寫詞語',
+          catTag: '看拼音寫白話文',
           prompt: `${ttsBtn}看拼音寫出正確詞語：<span class="font-mono font-bold text-indigo-700 text-base tracking-wide">${item.pinyin}</span> → [[0]]`,
           ans: item.word,
-          explain: `${item.pinyin} → <strong>${item.word}</strong>（${item.tip || ''}）`
+          explain: `<span class="font-mono">${item.pinyin}</span> → <strong>${item.word}</strong>。${item.tip || ''}`
         };
       }
 
-      function buildP6PinyinSentenceQuestion(item, qNo, partIdx) {
+      function buildP6PinyinSentenceQuestion(item, qNo, partIdx, sentMode = 'forward') {
+        const eng = window.PinyinEngine;
+        const numForm = eng ? eng.toNumericPinyin(item.pinyin) : item.pinyin;
+
+        if (sentMode === 'reverse_fill') {
+          const exHint = eng ? eng.getSafeExample(item.pinyin, true) : '<code>tā ài dú shū</code> 或 <code>ta1 ai4 du2 shu1</code>';
+          return {
+            no: qNo,
+            part: partIdx,
+            marks: 4,
+            type: 'single',
+            wideInput: true,
+            clozeHandwrite: true,
+            isPinyinAnswer: true,
+            catKey: 'pinyin_mix',
+            catTag: '看白話文寫拼音',
+            prompt: `請把以下白話文句子轉寫成漢語拼音（可用聲調符號或數字標調，例：${exHint}）：<div class="mt-1.5 mb-2 px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-200 font-bold text-sm sm:text-base text-slate-900 tracking-wide">${item.ans}</div>漢語拼音：`,
+            ans: item.pinyin,
+            acceptAlts: [numForm, ...(item.revAcceptAlts || [])],
+            explain: `白話文原句：<strong>${item.ans}</strong><br/>標準拼音：<strong class="font-mono">${item.pinyin}</strong><br/>數字標調：<code class="font-mono">${numForm}</code><br/>逐詞對照：${item.exp || ''}${item.tip ? '<br/>易錯提示：' + item.tip : ''}`
+          };
+        }
+
+        if (sentMode === 'reverse_mc') {
+          const mcSet = eng ? eng.generateMcChoices(item.pinyin) : { options: { A: item.pinyin, B: item.pinyin, C: item.pinyin, D: item.pinyin }, ans: 'A', trapSummary: '' };
+          return {
+            no: qNo,
+            part: partIdx,
+            marks: 4,
+            type: 'mc',
+            isPinyinMc: true,
+            fullWidthOptions: true,
+            catKey: 'pinyin_mix',
+            catTag: '看白話文選拼音',
+            prompt: `選出白話文句子「<strong>${item.ans}</strong>」的正確漢語拼音：`,
+            options: mcSet.options,
+            ans: mcSet.ans,
+            explain: `原句「${item.ans}」的正確拼音為 <strong class="font-mono">${item.pinyin}</strong>（答案：${mcSet.ans}；數字標調：<code>${numForm}</code>）。<br/>${mcSet.trapSummary ? mcSet.trapSummary + ' ' : ''}${item.tip || ''}`
+          };
+        }
+
+        // forward: 原模式（看拼音寫白話文句子，附普通話朗讀）
         const ttsId = window.registerTtsSpeech ? window.registerTtsSpeech(item.ans || '') : '';
         const ttsBtn = ttsId
           ? `<button type="button" onclick="window.speakMandarinById('${ttsId}')" class="no-print inline-flex items-center gap-1 mr-2 px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold align-middle">🔊 普通話朗讀</button>`
@@ -17653,11 +18334,11 @@ ${blocks}
           wideInput: true,
           clozeHandwrite: true,
           catKey: 'pinyin_mix',
-          catTag: '拼音譯寫句子',
+          catTag: '看拼音寫白話文',
           prompt: `${ttsBtn}請把以下漢語拼音譯寫成完整的繁體中文句子：<div class="mt-1.5 mb-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 font-mono text-sm sm:text-base text-indigo-800 tracking-wide">${item.pinyin}</div>譯寫句子：`,
           ans: item.ans,
           acceptAlts: item.acceptAlts || [],
-          explain: `標準譯寫：<strong>${item.ans}</strong><br/>逐詞對照：${item.exp || ''}`
+          explain: `標準譯寫：<strong>${item.ans}</strong><br/>逐詞對照：${item.exp || ''}${item.tip ? '<br/>拼音重點：' + item.tip : ''}`
         };
       }
 
@@ -17841,25 +18522,19 @@ ${blocks}
             }
           }
 
-          // 丙、漢語拼音（20詞）
+          // 丙、漢語拼音（20詞，支援正向、逆向寫／選及雙向混合）
           if (parts.pinyin && Array.isArray(P3.chi.pinyinBank)) {
             const pyList = P3.chi.pinyinBank.filter(p => !exclSet.has(chiKey('pinyin', p.word)));
             if (pyList.length) {
               partIdx++;
-              const pyMode = parts.p3PinyinMode || 'mc';
-              const modeLabelMap = {
-                mc: '看詞選拼音（4選1）',
-                fill: '看詞填拼音（兼容數字標調）',
-                write: '看拼音寫詞語（附普通話朗讀）',
-                mix: '混合三種拼音題型'
-              };
+              const dir = ['forward', 'reverse', 'mixed'].includes(appState.pinyinDirection) ? appState.pinyinDirection : 'forward';
+              const revFmt = appState.pinyinReverseFormat || 'fill';
               customSectionMeta[partIdx] = {
-                title: `（丙）漢語拼音專項：${modeLabelMap[pyMode] || '看詞選拼音'}（共 ${pyList.length} 詞）（${pyList.length * 2}% @2%）`,
+                title: `（丙）漢語拼音專項：${getPinyinModeSectionTitle(dir, revFmt, false)}（共 ${pyList.length} 詞）（${pyList.length * 2}% @2%）`,
                 gridCols: 'grid-cols-1 gap-y-3'
               };
-              const mixModes = ['pinyin_mc', 'pinyin_fill', 'pinyin_write'];
               pyList.forEach((item, idx) => {
-                const effMode = pyMode === 'mix' ? mixModes[idx % 3] : `pinyin_${pyMode}`;
+                const effMode = resolveBidirectionalSubMode(idx, dir, revFmt, false);
                 questions.push(buildP3PinyinQuestion(item, effMode, `丙-${idx + 1}`, partIdx));
               });
             }
@@ -17937,17 +18612,20 @@ ${blocks}
             }
           }
 
-          // 三、漢語拼音譯寫句子（5題）
+          // 三、漢語拼音句子專項（5題，支援正向看拼音寫白話文、逆向看白話文寫／選拼音及雙向混合）
           if (parts.pinyin && Array.isArray(preset.pinyin5)) {
             const pyList = preset.pinyin5.filter(p => !exclSet.has(chiKey('pinyin', p.id)));
             if (pyList.length) {
               partIdx++;
+              const dir = ['forward', 'reverse', 'mixed'].includes(appState.pinyinDirection) ? appState.pinyinDirection : 'forward';
+              const revFmt = appState.pinyinReverseFormat || 'fill';
               customSectionMeta[partIdx] = {
-                title: `（三）漢語拼音譯寫句子（共 ${pyList.length} 題・支援普通話語音朗讀）（${pyList.length * 4}% @4%）`,
+                title: `（三）漢語拼音專項：${getPinyinModeSectionTitle(dir, revFmt, true)}（共 ${pyList.length} 題）（${pyList.length * 4}% @4%）`,
                 gridCols: 'grid-cols-1 gap-y-4'
               };
               pyList.forEach((item, idx) => {
-                questions.push(buildP6PinyinSentenceQuestion(item, `三-${idx + 1}`, partIdx));
+                const sMode = resolveBidirectionalSubMode(idx, dir, revFmt, true);
+                questions.push(buildP6PinyinSentenceQuestion(item, `三-${idx + 1}`, partIdx, sMode));
               });
             }
           }
@@ -17956,7 +18634,7 @@ ${blocks}
           appState.currentPaper = {
             grade: 'chi_p6',
             customTitle: '小學六年級中文科・上學期期考全真範圍模擬卷',
-            customSubtitle: `六上中文期考全真範圍（共 ${questions.length} 題・滿分 ${totalMarks} 分・一不供詞／二供詞選填／三拼音譯寫）`,
+            customSubtitle: `六上中文期考全真範圍（共 ${questions.length} 題・滿分 ${totalMarks} 分・一不供詞／二供詞選填／三拼音防洩漏）`,
             maxMarks: totalMarks,
             durationMinutes: Math.max(35, Math.min(60, Math.round(questions.length * 0.9))),
             seedId: `#P6CHI-EXAM-${String(appState.paperCount).padStart(2, '0')}`,
@@ -18090,31 +18768,55 @@ ${blocks}
             }
           }
 
-          // 4. 漢語拼音專項（看詞選拼音 / 看詞填拼音 / 看拼音寫詞語）
+          // 4. 漢語拼音專項（支援模擬試統一雙向模式 + 切片範圍，及自訂範圍單項勾選）
           const selectedPinyinModes = ['pinyin_mc', 'pinyin_fill', 'pinyin_write'].filter(m => sel.workbook.includes(m));
-          if (selectedPinyinModes.length && Array.isArray(P3.chi.pinyinBank)) {
-            const filteredPy = P3.chi.pinyinBank.filter(p => !exclSet.has(chiKey('pinyin', p.word)));
-            selectedPinyinModes.forEach(pm => {
+          if ((sel.workbook.includes('pinyin_bidir') || selectedPinyinModes.length) && Array.isArray(P3.chi.pinyinBank)) {
+            const rawBank = Array.isArray(sel._pinyinSlice)
+              ? P3.chi.pinyinBank.slice(sel._pinyinSlice[0], sel._pinyinSlice[1])
+              : P3.chi.pinyinBank;
+            const filteredPy = rawBank.filter(p => !exclSet.has(chiKey('pinyin', p.word)));
+            if (sel.workbook.includes('pinyin_bidir')) {
               const targetN = fullChi
                 ? filteredPy.length
-                : (cntCfg.kind === 'per_unit' ? Math.min(filteredPy.length, cntCfg.value) : Math.min(filteredPy.length, Math.max(4, Math.round(cntCfg.value * 0.35))));
+                : (cntCfg.kind === 'per_unit' ? Math.min(filteredPy.length, cntCfg.value) : Math.min(filteredPy.length, Math.max(5, Math.round(cntCfg.value * 0.4))));
               const picked = fullChi ? shuffle(filteredPy) : shuffle(filteredPy).slice(0, targetN);
-              if (!picked.length) return;
-              partIdx++;
-              const cn = cnNums[partIdx - 1] || String(partIdx);
-              const pmTitles = {
-                pinyin_mc: '漢語拼音專項：看詞選拼音（4選1・防洩漏）',
-                pinyin_fill: '漢語拼音專項：看詞填拼音（兼容聲調與數字標調）',
-                pinyin_write: '漢語拼音專項：看拼音寫詞語（附普通話朗讀）'
-              };
-              customSectionMeta[partIdx] = {
-                title: `（${cn}）${pmTitles[pm]}（共 ${picked.length} 題）（${picked.length * 2}% @2%）`,
-                gridCols: 'grid-cols-1 gap-y-3'
-              };
-              picked.forEach((item, idx) => {
-                questions.push(buildP3PinyinQuestion(item, pm, `${cn}-${idx + 1}`, partIdx));
+              if (picked.length) {
+                partIdx++;
+                const cn = cnNums[partIdx - 1] || String(partIdx);
+                const dir = ['forward', 'reverse', 'mixed'].includes(appState.pinyinDirection) ? appState.pinyinDirection : 'forward';
+                const revFmt = appState.pinyinReverseFormat || 'fill';
+                customSectionMeta[partIdx] = {
+                  title: `（${cn}）漢語拼音專項：${getPinyinModeSectionTitle(dir, revFmt, false)}（共 ${picked.length} 題）（${picked.length * 2}% @2%）`,
+                  gridCols: 'grid-cols-1 gap-y-3'
+                };
+                picked.forEach((item, idx) => {
+                  const effMode = resolveBidirectionalSubMode(idx, dir, revFmt, false);
+                  questions.push(buildP3PinyinQuestion(item, effMode, `${cn}-${idx + 1}`, partIdx));
+                });
+              }
+            } else {
+              selectedPinyinModes.forEach(pm => {
+                const targetN = fullChi
+                  ? filteredPy.length
+                  : (cntCfg.kind === 'per_unit' ? Math.min(filteredPy.length, cntCfg.value) : Math.min(filteredPy.length, Math.max(4, Math.round(cntCfg.value * 0.35))));
+                const picked = fullChi ? shuffle(filteredPy) : shuffle(filteredPy).slice(0, targetN);
+                if (!picked.length) return;
+                partIdx++;
+                const cn = cnNums[partIdx - 1] || String(partIdx);
+                const pmTitles = {
+                  pinyin_mc: '漢語拼音專項：看白話文選拼音（逆向・4選1防洩漏）',
+                  pinyin_fill: '漢語拼音專項：看白話文寫拼音（逆向・兼容聲調與數字標調）',
+                  pinyin_write: '漢語拼音專項：看拼音寫白話文（原模式・附普通話朗讀）'
+                };
+                customSectionMeta[partIdx] = {
+                  title: `（${cn}）${pmTitles[pm]}（共 ${picked.length} 題）（${picked.length * 2}% @2%）`,
+                  gridCols: 'grid-cols-1 gap-y-3'
+                };
+                picked.forEach((item, idx) => {
+                  questions.push(buildP3PinyinQuestion(item, pm, `${cn}-${idx + 1}`, partIdx));
+                });
               });
-            });
+            }
           }
 
           // 5. 作業語文知識與難度分層題
@@ -18494,16 +19196,19 @@ ${blocks}
             }
           }
 
-          // 4. 六上漢語拼音譯寫句子（5題，支援普通話語音朗讀）
+          // 4. 六上漢語拼音句子專項（5題，支援正向看拼音寫白話文、逆向看白話文寫／選拼音及雙向混合）
           if (sel.workbook.includes('p6_pinyin_sent') && p6Chi && Array.isArray(p6Chi.pinyinSentences)) {
             const pyList = p6Chi.pinyinSentences.filter(p => !exclSet.has(chiKey('pinyin', p.id)));
             const pickedPy = fullChi ? pyList : pyList.slice(0, Math.min(pyList.length, cntCfg.kind === 'per_unit' ? cntCfg.value : 5));
             if (pickedPy.length) {
               partIdx++;
               const cn = cnNums[partIdx - 1] || String(partIdx);
-              customSectionMeta[partIdx] = { title: `（${cn}）漢語拼音譯寫句子（共 ${pickedPy.length} 題・支援普通話語音朗讀）（${pickedPy.length * 4}% @4%）`, gridCols: 'grid-cols-1 gap-y-4' };
+              const dir = ['forward', 'reverse', 'mixed'].includes(appState.pinyinDirection) ? appState.pinyinDirection : 'forward';
+              const revFmt = appState.pinyinReverseFormat || 'fill';
+              customSectionMeta[partIdx] = { title: `（${cn}）漢語拼音專項：${getPinyinModeSectionTitle(dir, revFmt, true)}（共 ${pickedPy.length} 題）（${pickedPy.length * 4}% @4%）`, gridCols: 'grid-cols-1 gap-y-4' };
               pickedPy.forEach((item, idx) => {
-                questions.push(buildP6PinyinSentenceQuestion(item, `${cn}-${idx + 1}`, partIdx));
+                const sMode = resolveBidirectionalSubMode(idx, dir, revFmt, true);
+                questions.push(buildP6PinyinSentenceQuestion(item, `${cn}-${idx + 1}`, partIdx, sMode));
               });
             }
           }
@@ -19184,7 +19889,8 @@ ${blocks}
         }
 
         const pyRow = document.getElementById('ceMockPinyinModeRow');
-        if (pyRow) pyRow.classList.toggle('hidden', !(g === 'p3' && s === 'chi' && cur && cur.hasPinyin && !cur.legacyGrade));
+        if (pyRow) pyRow.classList.toggle('hidden', !(s === 'chi' && cur && cur.hasPinyin && !cur.legacyGrade));
+        if (window.syncPinyinControlsUI) window.syncPinyinControlsUI();
 
         const wbOpts = getMockWbOptions(g, s);
         if (!Array.isArray(UX.ceMockWb[key])) UX.ceMockWb[key] = [];
@@ -19268,6 +19974,10 @@ ${blocks}
         appState.paperCount++;
 
         const extraWb = Array.isArray(UX.ceMockWb[key]) ? UX.ceMockWb[key] : [];
+        const domPyDir = document.getElementById('presetP3PinyinType')?.value;
+        if (domPyDir && ['forward', 'reverse', 'mixed'].includes(domPyDir)) {
+          appState.pinyinDirection = domPyDir;
+        }
 
         if (cur.isTermPreset && s === 'chi') {
           appState.examGenMode = 'scope';
@@ -19275,7 +19985,7 @@ ${blocks}
           appState.chiExcludedWords = new Set();
           appState.chiPresetParts = {
             vocab: true, idiom: true, pinyin: true,
-            p3PinyinMode: document.getElementById('presetP3PinyinType')?.value || 'mc'
+            p3PinyinMode: appState.pinyinDirection || 'forward'
           };
           generateTermExamPresetPaper(g);
           appendWorkbookQuestionsToCurrentPaper(g, s, extraWb);
@@ -19296,12 +20006,11 @@ ${blocks}
           sel.textbook = (cur.units || []).map(u => `u${u}`);
           sel.idiom = cur.idiomIds || [];
           sel.lessons = [];
-          const p3PyMode = document.getElementById('presetP3PinyinType')?.value || 'mc';
-          const pyWb = g === 'p3'
-            ? (p3PyMode === 'mix' ? ['pinyin_mc', 'pinyin_fill', 'pinyin_write'] : [`pinyin_${p3PyMode}`])
-            : ['p6_pinyin_sent'];
+          sel._pinyinSlice = Array.isArray(cur.pinyinSlice) ? cur.pinyinSlice : null;
+          const pyWb = g === 'p3' ? ['pinyin_bidir'] : ['p6_pinyin_sent'];
           sel.workbook = [...(cur.hasPinyin ? pyWb : []), ...extraWb];
           window.generateScopedPaper();
+          sel._pinyinSlice = null;
           if (appState.currentPaper) {
             appState.currentPaper.customTitle = `${g === 'p3' ? '小學三年級' : '小學六年級'}中文科・${cur.label.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '').split('（')[0]}`;
           }
@@ -19383,7 +20092,10 @@ ${blocks}
             const iLen = g === 'p3'
               ? (P3?.chi?.idiom || []).reduce((a, x) => a + (x.items?.length || 0), 0)
               : (P6?.chi?.idiomsP6 || []).reduce((a, x) => a + (x.items?.length || 0), 0);
-            total = vLen + iLen;
+            const pyLen = g === 'p3'
+              ? (P3?.chi?.pinyinBank?.length || 0)
+              : ((P6?.chi?.pinyinBank?.length || 0) + (P6?.chi?.pinyinSentences?.length || 0));
+            total = vLen + iLen + pyLen;
           }
         } else {
           if (cat === 'grammar') total = g === 'p3' ? 24 : 30;
@@ -19447,11 +20159,59 @@ ${blocks}
             const modes = [
               { id: 'vocab', label: '🀄 識字加油站詞語（不供詞填充・無選項框）' },
               { id: 'idiom', label: `🏮 ${g === 'p3' ? 'P3' : 'P6'} 專屬躍思成語《法寶1–8》（供詞選填）` },
-              { id: 'pinyin', label: g === 'p3' ? '🗣️ 漢語拼音專項（20詞・防洩漏）' : '🗣️ 漢語拼音譯寫句子（5句・普通話朗讀）' }
+              { id: 'pinyin', label: g === 'p3' ? '🗣️ 漢語拼音專項（20詞・雙向練習・防洩漏）' : '🗣️ 漢語拼音專項（5句期考句子＋20詞・雙向練習）' }
             ];
+            const dir = ['forward', 'reverse', 'mixed'].includes(appState.pinyinDirection) ? appState.pinyinDirection : 'forward';
+            const revFmt = ['fill', 'mc', 'mix'].includes(appState.pinyinReverseFormat) ? appState.pinyinReverseFormat : 'fill';
+            const p6Sc = ['all', 'sentences', 'words'].includes(appState.pinyinP6Scope) ? appState.pinyinP6Scope : 'all';
+            const dirOpts = [
+              { id: 'forward', label: '看拼音寫白話文（原模式）' },
+              { id: 'reverse', label: '看白話文寫／選拼音（逆向模式）' },
+              { id: 'mixed', label: '雙向混合' }
+            ];
+            const revFmtOpts = [
+              { id: 'fill', label: '✍️ 寫拼音' },
+              { id: 'mc', label: '🔘 選拼音 (4選1)' },
+              { id: 'mix', label: '🔀 寫＋選混合' }
+            ];
+            const p6ScopeOpts = [
+              { id: 'all', label: '5句期考＋詞語' },
+              { id: 'sentences', label: '僅5句期考句子' },
+              { id: 'words', label: '僅P6必考詞語' }
+            ];
+            const pinyinExtraHtml = mode === 'pinyin' ? `
+              <div class="ux-subcard mt-2 p-2.5 rounded-xl bg-indigo-50/80 border border-indigo-200 space-y-2">
+                <div class="text-[11px] font-bold text-slate-700">🔄 拼音練習方向切換：</div>
+                <div class="space-y-1">
+                  ${dirOpts.map(d => `
+                    <button type="button" data-py-dir="${d.id}" onclick="window.setPinyinDirection('${d.id}', 'practice')" class="w-full py-1.5 px-2.5 rounded-lg border text-left text-[11px] font-bold transition ${dir === d.id ? 'bg-blue-600 text-white border-blue-600 shadow-2xs' : 'bg-white text-slate-700 border-indigo-200 hover:bg-indigo-100/60'}">${d.label}</button>`).join('')}
+                </div>
+                ${dir !== 'forward' ? `
+                  <div class="pt-1.5 border-t border-slate-300/50 space-y-1.5">
+                    <div class="text-[11px] font-bold text-slate-700">逆向作答形式：</div>
+                    <div class="grid grid-cols-3 gap-1">
+                      ${revFmtOpts.map(f => `
+                        <button type="button" data-py-rev-fmt="${f.id}" onclick="window.setPinyinReverseFormat('${f.id}', 'practice')" class="py-1 px-1.5 rounded-lg border text-center text-[10.5px] font-bold transition ${revFmt === f.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-indigo-200 hover:bg-indigo-100/60'}">${f.label}</button>`).join('')}
+                    </div>
+                  </div>` : ''}
+                ${g === 'p6' ? `
+                  <div class="pt-1.5 border-t border-slate-300/50 space-y-1">
+                    <div class="text-[11px] font-bold text-slate-700">小六拼音範圍：</div>
+                    <div class="grid grid-cols-3 gap-1">
+                      ${p6ScopeOpts.map(so => `
+                        <button type="button" onclick="window.setPinyinP6Scope('${so.id}')" class="py-1 px-1 rounded-lg border text-center text-[10px] font-bold transition ${p6Sc === so.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-indigo-200 hover:bg-indigo-100/60'}">${so.label}</button>`).join('')}
+                    </div>
+                  </div>` : ''}
+                ${dir !== 'forward' ? `
+                  <label class="flex items-center gap-1.5 pt-1 border-t border-slate-300/50 text-[11px] font-bold text-slate-700 cursor-pointer select-none">
+                    <input type="checkbox" id="pracPinyinIgnoreToneChk" ${appState.pinyinIgnoreTone ? 'checked' : ''} onchange="window.setPinyinIgnoreTone(this.checked)" class="accent-indigo-600">
+                    <span>忽略聲調寬容批改（初學適用・只核對聲韻母）</span>
+                  </label>` : ''}
+              </div>` : '';
+
             subBox.innerHTML = `<div class="text-[11px] font-bold text-slate-600">選擇專項類型：</div>
               <div class="space-y-1.5">${modes.map(m => `
-                <button type="button" onclick="window.setCePracticeSubVal('${subKey}', '${m.id}')" class="w-full py-1.5 px-2.5 rounded-lg border text-left text-xs font-bold transition ${mode === m.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'}">${m.label}</button>`).join('')}</div>`;
+                <button type="button" onclick="window.setCePracticeSubVal('${subKey}', '${m.id}')" class="w-full py-1.5 px-2.5 rounded-lg border text-left text-xs font-bold transition ${mode === m.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'}">${m.label}</button>`).join('')}</div>${pinyinExtraHtml}`;
           } else if (s === 'eng' && activeCat === 'grammar') {
             if (!UX.cePracticeSub[subKey]) UX.cePracticeSub[subKey] = g === 'p3' ? 'freq_timetable' : 'tenses_passive';
             const curV = UX.cePracticeSub[subKey];
@@ -19778,22 +20538,64 @@ ${blocks}
               explain: `章節：${it.themeLabel}｜${it.exp}`
             }));
           } else {
+            const dir = ['forward', 'reverse', 'mixed'].includes(appState.pinyinDirection) ? appState.pinyinDirection : 'forward';
+            const revFmt = ['fill', 'mc', 'mix'].includes(appState.pinyinReverseFormat) ? appState.pinyinReverseFormat : 'fill';
             if (g === 'p3' && P3?.chi?.pinyinBank) {
               const picked = pickWithTracker(bucketKey, P3.chi.pinyinBank, 10, it => `py_${it.word}`);
-              customSectionMeta[1] = { title: `（一）小三漢語拼音專項（共 ${picked.length} 詞・防洩漏）（${picked.length * 2}%）`, gridCols: 'grid-cols-1 gap-y-3' };
-              picked.forEach((it, idx) => questions.push(buildP3PinyinQuestion(it, 'pinyin_mc', `一-${idx + 1}`, 1)));
-            } else if (P6?.chi?.pinyinSentences) {
-              const picked = P6.chi.pinyinSentences;
-              markItemsSeen(bucketKey, picked.map(it => `py_${it.id}`));
-              customSectionMeta[1] = { title: `（一）小六漢語拼音譯寫句子（共 ${picked.length} 題・附普通話朗讀）（${picked.length * 4}%）`, gridCols: 'grid-cols-1 gap-y-4' };
-              picked.forEach((it, idx) => questions.push(buildP6PinyinSentenceQuestion(it, `一-${idx + 1}`, 1)));
+              customSectionMeta[1] = {
+                title: `（一）小三漢語拼音專項：${getPinyinModeSectionTitle(dir, revFmt, false)}（共 ${picked.length} 詞）（${picked.length * 2}% @2%）`,
+                gridCols: 'grid-cols-1 gap-y-3'
+              };
+              picked.forEach((it, idx) => {
+                const effMode = resolveBidirectionalSubMode(idx, dir, revFmt, false);
+                questions.push(buildP3PinyinQuestion(it, effMode, `一-${idx + 1}`, 1));
+              });
+            } else if (P6?.chi) {
+              const p6Sc = ['all', 'sentences', 'words'].includes(appState.pinyinP6Scope) ? appState.pinyinP6Scope : 'all';
+              let pIdx = 0;
+              const cnArr = ['一', '二'];
+              if ((p6Sc === 'all' || p6Sc === 'words') && Array.isArray(P6.chi.pinyinBank) && P6.chi.pinyinBank.length) {
+                const wCount = p6Sc === 'words' ? 10 : 8;
+                const pickedW = pickWithTracker(bucketKey, P6.chi.pinyinBank, wCount, it => `p6pyw_${it.word}`);
+                pIdx++;
+                const cn = cnArr[pIdx - 1];
+                customSectionMeta[pIdx] = {
+                  title: `（${cn}）小六必考詞語拼音：${getPinyinModeSectionTitle(dir, revFmt, false)}（共 ${pickedW.length} 詞）（${pickedW.length * 2}% @2%）`,
+                  gridCols: 'grid-cols-1 gap-y-3'
+                };
+                pickedW.forEach((it, idx) => {
+                  const effMode = resolveBidirectionalSubMode(idx, dir, revFmt, false);
+                  questions.push(buildP3PinyinQuestion(it, effMode, `${cn}-${idx + 1}`, pIdx));
+                });
+              }
+              if ((p6Sc === 'all' || p6Sc === 'sentences') && Array.isArray(P6.chi.pinyinSentences) && P6.chi.pinyinSentences.length) {
+                const pickedS = P6.chi.pinyinSentences;
+                markItemsSeen(bucketKey, pickedS.map(it => `py_${it.id}`));
+                pIdx++;
+                const cn = cnArr[pIdx - 1] || String(pIdx);
+                customSectionMeta[pIdx] = {
+                  title: `（${cn}）小六期考漢語拼音句子：${getPinyinModeSectionTitle(dir, revFmt, true)}（共 ${pickedS.length} 題）（${pickedS.length * 4}% @4%）`,
+                  gridCols: 'grid-cols-1 gap-y-4'
+                };
+                pickedS.forEach((it, idx) => {
+                  const sMode = resolveBidirectionalSubMode(idx, dir, revFmt, true);
+                  questions.push(buildP6PinyinSentenceQuestion(it, `${cn}-${idx + 1}`, pIdx, sMode));
+                });
+              }
             }
           }
+          const dirLabelMap = {
+            forward: '看拼音寫白話文',
+            reverse: '看白話文寫／選拼音',
+            mixed: '雙向混合'
+          };
           appState.examGenMode = 'scope';
           appState.currentPaper = {
             grade: g === 'p3' ? 'chi_p3' : 'chi_p6',
-            customTitle: `${g === 'p3' ? '小學三年級' : '小學六年級'}中文科・詞語／成語／拼音專項練習`,
-            customSubtitle: `共 ${questions.length} 題（嚴守不供詞無選項框・成語上方供詞・年級隔離）`,
+            customTitle: `${g === 'p3' ? '小學三年級' : '小學六年級'}中文科・${mode === 'pinyin' ? `漢語拼音專項練習（${dirLabelMap[appState.pinyinDirection] || '雙向'}）` : '詞語／成語／拼音專項練習'}`,
+            customSubtitle: mode === 'pinyin'
+              ? `共 ${questions.length} 題（模式：${dirLabelMap[appState.pinyinDirection] || '看拼音寫白話文'}・嚴守防洩漏紅線・年級隔離）`
+              : `共 ${questions.length} 題（嚴守不供詞無選項框・成語上方供詞・年級隔離）`,
             maxMarks: questions.reduce((a, q) => a + (q.marks || 0), 0) || 100,
             durationMinutes: 20,
             seedId: `#CHI-VOC-${String(appState.paperCount).padStart(2, '0')}`,
