@@ -9498,65 +9498,84 @@ function generateMathCustomDrillPaper() {
     // =========================================================================
     // CHINESE LETTER WRITING WORKSHOP (實用文・書信，滿分 30 分，對齊高小工作紙)
     // =========================================================================
+    function isP3WritingGrade() {
+      if (appState.wizardGrade === 'p3') return true;
+      if (appState.wizardGrade === 'p6') return false;
+      return Boolean(window.getActiveProfileId && window.getActiveProfileId() === 'p3');
+    }
+
     const CHI_LETTER_PROMPTS = [
       {
-        title: '給海外舅舅的信（升學近況與心事）',
+        title: '給海外舅舅的信（學習近況與心事）',
         targetRole: '長輩',
         recipient: '舅舅',
         selfRole: '外甥／外甥女',
-        minChars: 220,
-        scenario: '你的舅舅剛移居到外國生活，媽媽吩咐你寫一封信給他，問候他的近況。另外，你已升上高年級，請分享一下你在學校的學習情況及一件最近困擾你的心事。（220 字或以上，包括標點符號）',
-        checklist: ['格式位置正確（上款頂格、祝字入2格、階梯式下款）', '對長輩恰當使用敬稱「您」及合適祝頌語', '具體分享了學校的學習情況', '真誠寫出了自己的心事'],
+        minChars: 200,
+        scenarioP3: '你的舅舅剛移居到外國生活，媽媽吩咐你寫一封信給他，問候他的近況。另外，你已升上三年級，請分享一下你在學校的學習情況及一件最近在校園發生的事。（200–250 字，包括標點符號）',
+        scenario: '你的舅舅剛移居到外國生活，媽媽吩咐你寫一封信給他，問候他的近況。另外，你已升上高年級，請分享一下你在學校的學習情況及一件最近困擾你的心事。（350–400 字，包括標點符號）',
+        checklist: ['格式位置正確（上款頂格、祝字入2格、階梯式下款）', '對長輩恰當使用敬稱「您」及合適祝頌語', '具體分享了學校的學習情況', '真誠寫出了自己的感受或心事'],
+        vocabTipsP3: ['適應', '掛念', '用功', '多姿多彩', '開心', '互相幫助', '身體健康', '生活愉快'],
         vocabTips: ['適應', '掛念', '繁重', '名列前茅', '煩惱', '解開心結', '身體健康', '生活愉快'],
-        sample: `親愛的舅舅：<br><br>　　您好嗎？您在美國的新生活適應嗎？我們一家人都十分掛念您。<br><br>　　舅舅，我今年升上高年級了，學校的功課比以前增加了不少，而且英文和數學的難度也加深了。每天放學回家後，我都要花更多時間溫習和預習課文，雖然有點忙碌，但我仍然努力保持良好成績，希望不要辜負父母的期望。<br><br>　　此外，我最近還有一件心事想向您傾訴。上星期我和最要好的同學因為意見不合而吵架了，這幾天我們都沒有說話，我心裏既難過又擔心會失去這個好朋友，真不知道該怎樣主動向他道歉才好。<br><br>　　舅舅，希望您可以盡快回信，分享一下您在當地的生活點滴，也給我一點意見吧！<br><br>　　祝<br>生活愉快！<br><div class="text-right mt-2">外甥　　　　<br>小明敬上<br>十一月二十一日</div>`
+        sampleP3: `親愛的舅舅：<br><br>　　您好嗎？您在外國的新生活適應嗎？我們一家人都十分掛念您。<br><br>　　舅舅，我今年升上三年級了，還加入了學校的圖書管理員小隊。每天小息時，我都會幫忙整理書架上的圖書，認識了不少愛看書的新朋友。雖然功課比二年級多了一點，但我每天回家都會先用功完成作業，請您放心。<br><br>　　希望您可以早日回信，跟我分享外國的生活趣事！<br><br>　　祝<br>身體健康！<br><div class="text-right mt-2">外甥　　　　<br>小明敬上<br>十一月二十一日</div>`,
+        sample: `親愛的舅舅：<br><br>　　您好嗎？您在美國的新生活適應嗎？當地天氣轉涼了，您記得多添衣服，我們一家人都十分掛念您。<br><br>　　舅舅，我今年升上六年級了，學校的功課比以前繁重了不少，英文和數學的難度也明顯加深了。每天放學回家後，我都會按照時間表認真溫習和預習課文，雖然有點忙碌，但我仍然努力保持良好成績，希望不要辜負父母和您的期望。<br><br>　　此外，我最近還有一件心事想向您傾訴。上星期進行小組專題研習時，我和最要好的同學因為分工意見不合而吵了一架，這幾天大家見面都顯得有些尷尬。我心裏既難過又擔心會失去這個好朋友，真不知道該怎樣主動向他道歉才好。<br><br>　　舅舅，希望您可以盡快回信，分享一下您在當地的生活點滴，也給我一點解開心結的意見吧！<br><br>　　祝<br>生活愉快！<br><div class="text-right mt-2">外甥　　　　<br>小明敬上<br>十一月二十一日</div>`
       },
       {
         title: '給留學哥哥的信（參加全港才藝表演）',
         targetRole: '平輩',
         recipient: '哥哥',
         selfRole: '弟弟／妹妹',
-        minChars: 220,
-        scenario: '請你以弟弟／妹妹的身份，寫一封信給在外國留學的哥哥，問候他的留學生活，告訴他你將會參加「全港小天才表演」，並具體說說你準備的過程、遇到的困難及感受。（220 字或以上，包括標點符號）',
+        minChars: 200,
+        scenarioP3: '請你以弟弟／妹妹的身份，寫一封信給在外國讀書的哥哥，問候他的生活，告訴他你將會參加學校的「小天才表演日」，並說說你練習的經過和心情。（200–250 字，包括標點符號）',
+        scenario: '請你以弟弟／妹妹的身份，寫一封信給在外國留學的哥哥，問候他的留學生活，告訴他你將會參加「全港小天才表演」，並具體說說你準備的過程、遇到的困難及感受。（350–400 字，包括標點符號）',
         checklist: ['包含上款、問候語、祝頌語、階梯式下款、日期', '清楚交代表演項目及練習過程', '寫出途中遇到的困難與如何振作', '結尾邀請哥哥回信分享近況'],
+        vocabTipsP3: ['緊張', '努力', '練習', '鼓勵', '充滿信心', '學業進步'],
         vocabTips: ['錯漏百出', '沮喪', '重新振作', '漸入佳境', '勇奪殊榮', '學業進步'],
-        sample: `親愛的哥哥：<br><br>　　你好嗎？在外國的留學生活適應嗎？我們一家人都十分想念你。<br><br>　　媽媽早一陣子替我報名參加下個月舉行的「全港小天才表演」，所以我最近每天放學後都在認真準備這次比賽。我決定表演魔術，可是剛開始練習時總是錯漏百出，連最簡單的撲克牌手法也被鄰居看穿了，這令我感到沮喪極了！<br><br>　　幸好在媽媽耐心的鼓勵和指導下，我沒有半途而廢，每天對着鏡子反覆練習細節。現在我終於重新振作起來，動作也漸入佳境，希望比賽當天能夠發揮水準，勇奪殊榮吧！<br><br>　　哥哥，希望你可以快點回信，分享一下你最近的校園生活和趣事。<br><br>　　祝<br>學業進步！<br><div class="text-right mt-2">弟弟　　　　<br>達明上<br>十一月二十一日</div>`
+        sample: `親愛的哥哥：<br><br>　　你好嗎？在外國的留學生活適應嗎？我們一家人都十分想念你。<br><br>　　媽媽早一陣子替我報名參加下個月舉行的「全港小天才表演」，所以我最近每天放學後都在認真準備這次比賽。我決定表演魔術，可是剛開始練習時總是錯漏百出，連最簡單的撲克牌手法也被鄰居看穿了，這令我感到沮喪極了！<br><br>　　幸好在媽媽耐心的鼓勵和指導下，我沒有半途而廢，每天對着鏡子反覆練習手勢和表情細節，還錄下影片逐一檢討改善。現在我終於重新振作起來，動作也漸入佳境，希望比賽當天能夠穩定發揮水準，勇奪殊榮吧！<br><br>　　哥哥，你在外國有沒有參加有趣的社團活動呢？希望你可以快點回信，分享一下你最近的校園生活和趣事。<br><br>　　祝<br>學業進步！<br><div class="text-right mt-2">弟弟　　　　<br>達明上<br>十一月二十一日</div>`
       },
       {
         title: '給已轉校班主任的信（匯報班上近況與謝意）',
         targetRole: '師長',
         recipient: '陳老師',
         selfRole: '學生',
-        minChars: 220,
-        scenario: '去年教導你的陳老師今學年轉到另一間學校任教。請寫一封信給陳老師，問候他的近況，分享班上最近舉行的一次難忘活動（例如秋季旅行或陸運會），並感謝他過去對你的悉心教導。（220 字或以上，包括標點符號）',
+        minChars: 200,
+        scenarioP3: '去年教導你的陳老師今學年轉到另一間學校任教。請寫一封信給陳老師，問候他的近況，分享班上最近舉行的一次開心活動（如秋季旅行或運動會），並感謝他的教導。（200–250 字，包括標點符號）',
+        scenario: '去年教導你的陳老師今學年轉到另一間學校任教。請寫一封信給陳老師，問候他的近況，分享班上最近舉行的一次難忘活動（例如秋季旅行或陸運會），並感謝他過去對你的悉心教導。（350–400 字，包括標點符號）',
         checklist: ['對師長正確使用「敬愛的」及「您」', '祝頌語恰當（如：教安、身體健康）', '具體描寫班上最近一次難忘活動', '真誠表達對老師的感謝之情'],
+        vocabTipsP3: ['悉心教導', '難忘', '興高采烈', '齊心協力', '感謝', '教安', '身體健康'],
         vocabTips: ['春風化雨', '悉心教導', '銘記於心', '興高采烈', '依依不捨', '教安', '工作順利'],
-        sample: `敬愛的陳老師：<br><br>　　您好嗎？轉眼間開學已經兩個多月了，您在新學校的工作適應嗎？我和班上同學都十分掛念您。<br><br>　　上星期五，我們班一起參加了學校的陸運會。我報名參加了四百米接力賽，雖然起跑時一度落後，但我想起您以前常常勉勵我們「與其放棄，不如咬緊牙關堅持到底」，於是我拚盡全力追趕，最後竟然為班級奪得了銅牌！同學們都在看台上為我們吶喊歡呼，場面非常熱鬧難忘。<br><br>　　陳老師，非常感謝您過去一年對我的悉心教導和鼓勵，讓我變得更有自信。我會把您的教誨銘記於心，繼續努力學習。期待您的回信！<br><br>　　祝<br>身體健康！<br><div class="text-right mt-2">學生　　　　<br>子軒敬上<br>十一月二十一日</div>`
+        sample: `敬愛的陳老師：<br><br>　　您好嗎？轉眼間開學已經兩個多月了，您在新學校的工作適應嗎？我和班上同學都十分掛念您。<br><br>　　上星期五，我們班一起參加了學校的陸運會。我報名參加了四百米接力賽，雖然起跑時一度落後，但我想起您以前常常勉勵我們「與其放棄，不如咬緊牙關堅持到底」，於是我握緊接力棒拚盡全力追趕，最後竟然在終點前反超對手，為班級奪得了銅牌！同學們都在看台上為我們吶喊歡呼，場面非常熱鬧難忘。<br><br>　　陳老師，非常感謝您過去一年對我的悉心教導和鼓勵，讓我遇到困難時不再退縮，變得更有自信。我會把您的教誨銘記於心，繼續努力學習。期待您的回信！<br><br>　　祝<br>身體健康！<br><div class="text-right mt-2">學生　　　　<br>子軒敬上<br>十一月二十一日</div>`
       },
       {
         title: '給轉校好朋友的信（分享校園趣事與邀約）',
         targetRole: '平輩',
         recipient: '好朋友',
         selfRole: '好友',
-        minChars: 220,
-        scenario: '你的好朋友上學期搬家轉校了。請寫一封信給他，問候他在新學校是否認識了新朋友，分享一件最近在舊校發生的有趣事情，並邀請他在聖誕假期一起出來玩。（220 字或以上，包括標點符號）',
+        minChars: 200,
+        scenarioP3: '你的好朋友上學期搬家轉校了。請寫一封信給他，問候他在新學校有沒有認識新朋友，分享一件最近在學校發生的趣事，並約他在假期一起去公園玩。（200–250 字，包括標點符號）',
+        scenario: '你的好朋友上學期搬家轉校了。請寫一封信給他，問候他在新學校是否認識了新朋友，分享一件最近在舊校發生的有趣事情，並邀請他在聖誕假期一起出來玩。（350–400 字，包括標點符號）',
         checklist: ['格式位置正確（祝字入2格、階梯式下款）', '關心對方在新學校的適應情況', '生動分享一件舊校的趣事', '發出具體的假期邀約'],
+        vocabTipsP3: ['哈哈大笑', '有趣', '開心', '好朋友', '學業進步', '生活愉快'],
         vocabTips: ['一如既往', '捧腹大笑', '津津有味', '重聚', '學業進步', '開心快樂'],
-        sample: `親愛的小偉：<br><br>　　你好嗎？你在新學校已經適應了嗎？有沒有認識到很多志同道合的新朋友？我經常想起以前我們一起在小息踢球的快樂時光。<br><br>　　跟你分享一件昨天在學校發生的趣事吧！常識課進行科學實驗時，老師示範用白醋和小蘇打製作「火山爆發」，結果班長不小心倒了太多小蘇打，泡沫像噴泉一樣湧出來，沾滿了老師的眼鏡，惹得全班同學捧腹大笑，連老師自己也忍不住笑起來！<br><br>　　轉眼間下個月就是聖誕假期了，不知道你和家人有沒有空呢？我想邀請你一起到香港科學館參觀，再吃一頓豐富的下午茶，好好重聚一番。期待你的回信！<br><br>　　祝<br>生活愉快！<br><div class="text-right mt-2">好友　　　　<br>志明上<br>十一月二十一日</div>`
+        sample: `親愛的小偉：<br><br>　　你好嗎？你在新學校已經適應了嗎？有沒有認識到很多志同道合的新朋友？我經常想起以前我們一起在小息踢球的快樂時光。<br><br>　　跟你分享一件昨天在學校發生的趣事吧！科學課進行實驗時，老師示範用白醋和小蘇打粉製作「火山爆發」，結果班長一時心急倒了太多小蘇打粉，橙紅色的泡沫立刻像噴泉一樣湧出來，還濺到了老師的眼鏡上，惹得全班同學捧腹大笑，連老師自己也邊擦眼鏡邊笑起來！<br><br>　　轉眼間下個月就是聖誕假期了，不知道你和家人有沒有空呢？我想邀請你一起到香港科學館參觀新展覽，之後再吃一頓豐富的下午茶，好好重聚一番。期待你的回信！<br><br>　　祝<br>生活愉快！<br><div class="text-right mt-2">好友　　　　<br>志明上<br>十一月二十一日</div>`
       },
       {
         title: '給海外祖父母的信（節日籌備與問候）',
         targetRole: '長輩',
         recipient: '爺爺、奶奶',
         selfRole: '孫兒／孫女',
-        minChars: 220,
-        scenario: '冬天快到了，請寫一封信給住在海外的爺爺和奶奶，提醒他們注意保暖及問候身體近況，並分享你和父母最近的生活點滴，以及你為他們準備的一份小心意。（220 字或以上，包括標點符號）',
-        checklist: ['對長輩使用敬稱「您們」及合適祝頌語', '關心長輩健康並提醒保暖', '分享家庭生活近況', '寫出準備給長輩的心意或禮物'],
+        minChars: 200,
+        scenarioP3: '冬天快到了，請寫一封信給住在海外的爺爺和奶奶，提醒他們注意保暖，並分享你最近在學校學會的新本領，以及你親手為他們準備的小禮物。（200–250 字，包括標點符號）',
+        scenario: '冬天快到了，請寫一封信給住在海外的爺爺和奶奶，提醒他們注意保暖及問候身體近況，並分享你和父母最近的生活點滴，以及你為他們準備的一份小心意。（350–400 字，包括標點符號）',
+        checklist: ['對長輩使用敬稱「您們」及合適祝頌語', '關心長輩健康並提醒保暖', '分享家庭或校園生活近況', '寫出準備給長輩的心意或禮物'],
+        vocabTipsP3: ['關心', '添衣保暖', '親手製作', '端正', '身體健康', '笑口常開'],
         vocabTips: ['無微不至', '天寒地凍', '添衣保暖', '親手製作', '身體健康', '福壽安康'],
-        sample: `親愛的爺爺、奶奶：<br><br>　　您們好嗎？最近天氣逐漸轉涼，不知道海外那邊是不是已經很冷了？您們記得要多穿衣服，注意保暖和休息啊！<br><br>　　我和爸爸媽媽在香港一切安好。這學期我參加了學校的書法興趣班，每星期都會認真練習寫毛筆字。老師稱讚我的字體比開學時端正了不少！為了表達我對您們的思念，我上星期親手寫了一張「福壽安康」的揮春，還畫了一幅我們一家人吃團年飯的圖畫，打算隨這封信一起寄給您們。<br><br>　　爺爺、奶奶，我非常期待暑假時能飛到外國探望您們，再品嚐奶奶親手煲的愛心靚湯！請您們保重身體，有空記得回信或打視像電話給我們啊！<br><br>　　祝<br>身體健康！<br><div class="text-right mt-2">孫兒　　　　<br>樂軒敬上<br>十一月二十一日</div>`
+        sample: `親愛的爺爺、奶奶：<br><br>　　您們好嗎？最近香港的天氣逐漸轉涼，不知道海外那邊是不是已經很冷了？您們出門散步時記得要多穿衣服，注意添衣保暖和休息啊！<br><br>　　我和爸爸媽媽在香港一切安好。這學期我參加了學校的書法興趣班，每星期五放學後都會認真練習寫毛筆字。老師稱讚我的字體比開學時端正了不少！為了表達我對您們的思念，我上星期親手寫了一張「福壽安康」的揮春，還畫了一幅我們一家人圍坐吃團年飯的圖畫，打算隨這封信一起寄給您們。<br><br>　　爺爺、奶奶，我非常期待暑假時能飛到外國探望您們，再品嚐奶奶親手煲的愛心靚湯！請您們保重身體，有空記得回信或打視像電話給我們啊！<br><br>　　祝<br>身體健康！<br><div class="text-right mt-2">孫兒　　　　<br>樂軒敬上<br>十一月二十一日</div>`
       }
     ];
 
     window.updateLetterWordCount = function() {
+      const isP3 = isP3WritingGrade();
+      const targetMin = isP3 ? 200 : 350;
       const ids = ['ltr_salutation', 'ltr_greeting', 'ltr_body', 'ltr_wish1', 'ltr_wish2', 'ltr_role', 'ltr_name', 'ltr_date'];
       let total = 0;
       ids.forEach(id => {
@@ -9566,11 +9585,14 @@ function generateMathCustomDrillPaper() {
       const countEl = document.getElementById('ltrCharCount');
       if (countEl) {
         countEl.textContent = String(total);
-        countEl.className = total >= 220 ? 'font-black text-emerald-700' : 'font-black text-amber-600';
+        countEl.className = total >= targetMin ? 'font-black text-emerald-700' : 'font-black text-amber-600';
       }
     };
 
     window.checkLetterFormatNow = function() {
+      const isP3 = isP3WritingGrade();
+      const targetMin = isP3 ? 200 : 350;
+      const targetRangeText = isP3 ? '200–250 字' : '350–400 字';
       const promptObj = CHI_LETTER_PROMPTS[appState.letterIdx % CHI_LETTER_PROMPTS.length];
       const sal = (document.getElementById('ltr_salutation')?.value || '').trim();
       const grt = (document.getElementById('ltr_greeting')?.value || '').trim();
@@ -9604,8 +9626,8 @@ function generateMathCustomDrillPaper() {
         issues.push('❌ 階梯式下款或日期不完整（須包含自稱、姓名＋上／敬上、日期）。');
         formatScore -= 2;
       }
-      if (totalChars < promptObj.minChars) {
-        issues.push(`⚠️ 目前總字數為 ${totalChars} 字，尚未達到 ${promptObj.minChars} 字（含標點）要求，建議補充細節與內心感受。`);
+      if (totalChars < targetMin) {
+        issues.push(`⚠️ 目前總字數為 ${totalChars} 字，尚未達到${isP3 ? '小三' : '小六'} ${targetRangeText}（含標點）要求，建議補充細節與內心感受。`);
       }
 
       formatScore = Math.max(0, formatScore);
@@ -9614,7 +9636,7 @@ function generateMathCustomDrillPaper() {
         box.classList.remove('hidden');
         if (issues.length === 0) {
           box.className = 'mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-900 space-y-1 no-print';
-          box.innerHTML = `<div class="font-bold text-sm">🎉 格式滿分 (${formatScore}/8 分) 且字數達標 (${totalChars} 字)！</div><div>五大要素（上款、問候語、正文、祝頌語、階梯式下款及日期）齊備，請再按「顯示答案詳解」對照參考範文潤飾文句。</div>`;
+          box.innerHTML = `<div class="font-bold text-sm">🎉 格式滿分 (${formatScore}/8 分) 且字數達標 (${totalChars} 字，符合 ${targetRangeText} 要求)！</div><div>五大要素（上款、問候語、正文、祝頌語、階梯式下款及日期）齊備，請再按「顯示答案詳解」對照參考範文潤飾文句。</div>`;
         } else {
           box.className = 'mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 space-y-1 no-print';
           box.innerHTML = `<div class="font-bold text-sm">📋 書信格式初步檢測（格式暫估 ${formatScore}/8 分｜總字數 ${totalChars} 字）：</div>` + issues.map(i => `<div>${i}</div>`).join('');
@@ -9624,13 +9646,19 @@ function generateMathCustomDrillPaper() {
     };
 
     function generateChiLetterPaper() {
+      const isP3 = isP3WritingGrade();
       const idx = appState.letterIdx % CHI_LETTER_PROMPTS.length;
       const item = CHI_LETTER_PROMPTS[idx];
+      const scenarioText = (isP3 && item.scenarioP3) ? item.scenarioP3 : item.scenario;
+      const vocabList = (isP3 && item.vocabTipsP3) ? item.vocabTipsP3 : item.vocabTips;
+      const sampleText = (isP3 && item.sampleP3) ? item.sampleP3 : item.sample;
+      const wordRangeText = isP3 ? '200–250 字' : '350–400 字';
+      const gridRowCount = isP3 ? 15 : 20;
+      const gridTotal = gridRowCount * 20;
 
-      // Build printable 300-grid (15 cols x 20 rows) for A4 handwriting practice!
       let gridRows = '';
-      for (let r = 0; r < 16; r++) {
-        gridRows += '<tr>' + '<td></td>'.repeat(16) + '</tr>';
+      for (let r = 0; r < gridRowCount; r++) {
+        gridRows += '<tr>' + '<td></td>'.repeat(20) + '</tr>';
       }
 
       const workshopHtml = `
@@ -9639,12 +9667,15 @@ function generateMathCustomDrillPaper() {
           <div class="p-4 rounded-xl bg-amber-50/80 border-2 border-amber-300 text-sm leading-relaxed">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <span class="font-black text-amber-900 text-base">✉️ 情景寫作題目（第 ${idx + 1} / ${CHI_LETTER_PROMPTS.length} 題）：${item.title}</span>
-              <span class="text-xs px-2.5 py-0.5 rounded-full bg-white border border-amber-300 text-amber-800 font-bold">收信對象：${item.targetRole}（${item.recipient}）</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-white border border-amber-300 text-amber-800 font-bold">字數要求：${wordRangeText}</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-white border border-amber-300 text-amber-800 font-bold">收信對象：${item.targetRole}（${item.recipient}）</span>
+              </div>
             </div>
-            <p class="text-slate-800 font-medium">${item.scenario}</p>
+            <p class="text-slate-800 font-medium">${scenarioText}</p>
             <div class="mt-3 pt-2 border-t border-amber-200/80 text-xs text-amber-900">
               <strong>💡 建議可用詞彙：</strong>
-              ${item.vocabTips.map(w => `<span class="inline-block bg-white border border-amber-200 px-2 py-0.5 rounded mr-1.5 mt-1 font-semibold">${w}</span>`).join('')}
+              ${vocabList.map(w => `<span class="inline-block bg-white border border-amber-200 px-2 py-0.5 rounded mr-1.5 mt-1 font-semibold">${w}</span>`).join('')}
             </div>
           </div>
 
@@ -9675,7 +9706,7 @@ function generateMathCustomDrillPaper() {
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
               <span class="font-bold text-sm text-blue-900">✍️ 互動書信格式寫作區</span>
               <div class="flex items-center gap-3 text-xs">
-                <span>目前字數：<span id="ltrCharCount" class="font-black text-amber-600">0</span> / ${item.minChars} 字</span>
+                <span>目前字數：<span id="ltrCharCount" class="font-black text-amber-600">0</span> / ${wordRangeText}</span>
                 <button type="button" onclick="checkLetterFormatNow()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">✅ 檢測格式與字數</button>
               </div>
             </div>
@@ -9731,9 +9762,9 @@ function generateMathCustomDrillPaper() {
             </div>
           </div>
 
-          <!-- Printable 256-Grid Writing Sheet (Visible on Print!) -->
-          <div class="hidden print-only page-break-before">
-            <div class="text-sm font-bold mb-2">書信寫作原稿紙（每行 16 格，共 256 格，請注意「祝」字入 2 格及階梯式下款）：</div>
+          <!-- Printable Grid Writing Sheet (Visible on Screen & Print!) -->
+          <div class="page-break-before pt-2">
+            <div class="text-sm font-bold mb-2">書信寫作原稿紙（每行 20 格 × ${gridRowCount} 行 = ${gridTotal} 格，字數要求 ${wordRangeText}，請注意「祝」字入 2 格及階梯式下款）：</div>
             <table class="w-full border-collapse" style="table-layout:fixed;">
               <style>
                 .print-grid-table td { border: 1px solid #475569; height: 28px; }
@@ -9745,15 +9776,17 @@ function generateMathCustomDrillPaper() {
 
       appState.currentPaper = {
         grade: 'chi_letter',
+        customTitle: `${isP3 ? '小學三年級' : '小學六年級'}中文科・實用文書信寫作工作紙`,
+        customSubtitle: `情景寫作：實用文書信（字數要求：${wordRangeText}・附 ${gridTotal} 格原稿紙・30分）`,
         maxMarks: 30,
-        seedId: `#LETTER-0${idx + 1}`,
+        seedId: `#${isP3 ? 'P3' : 'P6'}-LETTER-0${idx + 1}`,
         questions: [
           {
             no: '寫作', part: 1, marks: 30, type: 'single',
             sectionHeaderHtml: workshopHtml,
             prompt: '（完成上方書信後，可按「檢測格式與字數」，或按「顯示答案詳解」檢視滿分參考範文）',
             ans: '見滿分參考範文',
-            explain: `<div class="mt-1 p-3 bg-white rounded border border-blue-200 leading-relaxed text-slate-800">${item.sample}</div>`
+            explain: `<div class="mt-1 p-3 bg-white rounded border border-blue-200 leading-relaxed text-slate-800">${sampleText}</div>`
           }
         ]
       };
@@ -9893,7 +9926,7 @@ function generateMathCustomDrillPaper() {
           { q: '【補寫拼音】安「裝」 ān [[0]] ；買「賣」 mǎi [[1]]', a: ['zhuāng', 'mai'], exp: '安裝 ān zhuāng；買賣 mǎi mai（輕聲）。' }
         ]
       ];
-      const pySet = pickOne(p3PinyinSets);
+      const pySet = shuffle(pickOne(p3PinyinSets));
       pySet.forEach((py, idx) => {
         questions.push({
           no: `六-${idx + 1}`, part: 6, marks: 2, type: 'multi',
@@ -10019,16 +10052,16 @@ function generateMathCustomDrillPaper() {
 
       // PART 6: 漢語拼音 (10%, 嚴格取自作業第 8、9、13、14 課 4 句)
       const eval2PinyinPool = [
-        { q: '【看拼音寫漢字・第8課】yáng guāng（ [[0]] ）灑在我的 liǎn páng（ [[1]] ）上。', a: ['陽光', '臉龐'], exp: '第8課：陽光灑在我的臉龐，心中不禁泛起一陣暖意。' },
-        { q: '【看拼音寫漢字・第9課】fán mì（ [[0]] ）的雨點灑落在 hú miàn（ [[1]] ）。', a: ['繁密', '湖面'], exp: '第9課：繁密的雨點灑落在湖面。' },
-        { q: '【看拼音寫漢字・第13課】dān jīng（ [[0]] ）受怕的 rì zi（ [[1]] ）總算過去了。', a: ['擔驚', '日子'], exp: '第13課：擔驚受怕的日子總算過去了。' },
-        { q: '【看拼音寫漢字・第14課】jū mín（ [[0]] ）的聽覺功能和心理 jiàn kāng（ [[1]] ）。', a: ['居民', '健康'], exp: '第14課：居民的聽覺功能和心理健康。' },
-        { q: '【補寫拼音・第8/9課】心中不禁泛起一「陣」（yī [[0]] ）暖意；雨點「灑」落（ [[1]] luò）。（請輸入帶聲調或數字聲調拼音）', a: ['zhèn', 'sǎ'], exp: '「陣」讀 zhèn（第四聲，捲舌音 zh + 前鼻音 en）；「灑」讀 sǎ（第三聲）。' },
-        { q: '【補寫拼音・第13/14課】「總」算過去了（ [[0]] suàn）；聽「覺」功「能」（tīng [[1]] gōng néng）。', a: ['zǒng', 'jué'], exp: '「總」讀 zǒng（平舌音 z + 後鼻音 ong）；「覺」讀 jué（第二聲）。' }
+        { marks: 2, q: '【看拼音寫漢字・第8課】yáng guāng（ [[0]] ）灑在我的 liǎn páng（ [[1]] ）上。', a: ['陽光', '臉龐'], exp: '第8課：陽光灑在我的臉龐，心中不禁泛起一陣暖意。' },
+        { marks: 2, q: '【看拼音寫漢字・第9課】fán mì（ [[0]] ）的雨點灑落在 hú miàn（ [[1]] ）。', a: ['繁密', '湖面'], exp: '第9課：繁密的雨點灑落在湖面。' },
+        { marks: 2, q: '【看拼音寫漢字・第13課】dān jīng（ [[0]] ）受怕的 rì zi（ [[1]] ）總算過去了。', a: ['擔驚', '日子'], exp: '第13課：擔驚受怕的日子總算過去了。' },
+        { marks: 2, q: '【看拼音寫漢字・第14課】jū mín（ [[0]] ）的聽覺功能和心理 jiàn kāng（ [[1]] ）。', a: ['居民', '健康'], exp: '第14課：居民的聽覺功能和心理健康。' },
+        { marks: 1, q: '【補寫拼音・第8/9課】心中不禁泛起一「陣」（yī [[0]] ）暖意；雨點「灑」落（ [[1]] luò）。（請輸入帶聲調或數字聲調拼音）', a: ['zhèn', 'sǎ'], exp: '「陣」讀 zhèn（第四聲，捲舌音 zh + 前鼻音 en）；「灑」讀 sǎ（第三聲）。' },
+        { marks: 1, q: '【補寫拼音・第13/14課】「總」算過去了（ [[0]] suàn）；聽「覺」功「能」（tīng [[1]] gōng néng）。', a: ['zǒng', 'jué'], exp: '「總」讀 zǒng（平舌音 z + 後鼻音 ong）；「覺」讀 jué（第二聲）。' }
       ];
-      eval2PinyinPool.forEach((py, idx) => {
+      shuffle(eval2PinyinPool).forEach((py, idx) => {
         questions.push({
-          no: `六-${idx + 1}`, part: 6, marks: idx < 4 ? 2 : 1, type: 'multi',
+          no: `六-${idx + 1}`, part: 6, marks: py.marks, type: 'multi',
           prompt: py.q, ans: py.a, explain: py.exp
         });
       });
@@ -10143,8 +10176,50 @@ function generateChiUpperEvalPaper() {
     }
 
     // =========================================================================
-    // UPPER PRIMARY CHINESE NARRATIVE WRITING WORKSHOP (記敘文・滿分 100 分)
+    // CHINESE NARRATIVE WRITING WORKSHOP (P3: 200–250字/300格 ｜ P6: 350–400字/400格)
     // =========================================================================
+    const CHI_NARRATIVE_PROMPTS_P3 = [
+      {
+        title: '第一次……（例如：第一次洗碗／踏單車／包餃子／照顧小動物）',
+        proverbs: ['世上無難事，只怕有心人。', '只要肯嘗試，一定能成功。'],
+        trapNote: '⚠️ 審題避雷：必須寫自己「親身經歷的第一回嘗試」（如第一次幫忙洗碗、第一次學踏單車），切勿寫每天習慣做的事（如刷牙上學），並要寫出由緊張生疏到成功的經過！',
+        vocabByStage: {
+          open: '清楚記得、難忘',
+          cause: '好奇、躍躍欲試',
+          process: '小心翼翼、手忙腳亂、一不小心、滿頭大汗',
+          result: '鬆了一口氣、開心極了',
+          reflect: '明白道理、獲益良多'
+        },
+        sample: `<strong>《第一次洗碗》小三參考範文（約 230 字）</strong><br>上星期日吃過晚飯後，我看見媽媽忙着收拾桌子，便自告奮勇地說：「媽媽，今天讓我來洗碗吧！」這是我第一次自己洗碗，心裏既緊張又期待。<br><br>我走到洗碗盆前，先擠了一大滴洗潔精在海綿上。沒想到泡沫一下子冒得太多，碗碟變得滑溜溜的！我手忙腳亂地握緊瓷碗，生怕一不小心把它摔破。媽媽在旁邊微笑着囑咐我：「先用清水沖掉油污，再慢慢擦洗碗邊就可以了。」我照着媽媽的方法，小心翼翼地把每隻碗碟沖洗乾淨，不一會兒，碗碟都變得亮晶晶的。<br><br>看着整齊排好的碗碟，我開心得喜上眉梢。正所謂：「世上無難事，只怕有心人。」只要肯用心嘗試，我也做得到媽媽的好幫手！`
+      },
+      {
+        title: '一件難忘的校園趣事',
+        proverbs: ['獨樂樂不如眾樂樂。', '笑聲傳遍了整個課室。'],
+        trapNote: '⚠️ 審題避雷：事情必須發生在「學校」（如課室、操場或常識室），而且重點要寫「有趣、惹笑或令人驚喜」的經過，切勿寫成吵架或傷心的事！',
+        vocabByStage: {
+          open: '回想起來、忍不住微笑',
+          cause: '小息時、興高采烈',
+          process: '目不轉睛、意想不到、手舞足蹈、哈哈大笑',
+          result: '拍手叫好、依依不捨',
+          reflect: '多姿多彩、快樂時光'
+        },
+        sample: `<strong>《一件難忘的校園趣事》小三寫作思路示範（約 220 字）</strong><br>開首（起因）：星期三的視覺藝術課，老師請我們蒙着眼睛在黑板上為「小丑添鼻子」，全班同學都興高采烈地舉手參加。<br>經過（詳寫動作與笑點）：輪到班長上場時，他蒙上眼罩，雙手在空中摸索着慢慢往前走，大家目不轉睛地盯着他。誰知他轉了半圈後，竟把紅鼻子貼到小丑的額頭上，變成了「三眼小丑」！全班頓時哈哈大笑，笑聲傳遍了整個課室。<br>結果與感受：下課鐘聲響起，大家仍依依不捨。這件校園趣事令我們的學習生活變得多姿多彩！`
+      },
+      {
+        title: '一次助人的經歷',
+        proverbs: ['助人為快樂之本。', '贈人玫瑰，手留餘香。'],
+        trapNote: '⚠️ 審題避雷：要清楚寫出「誰遇到困難」和「你怎樣主動幫忙」（寫出動作和說話），切勿只用一句「我幫了他」草草帶過！',
+        vocabByStage: {
+          open: '印象深刻、溫暖',
+          cause: '焦急、不知所措',
+          process: '連忙上前、輕聲安慰、齊心協力、細心',
+          result: '喜上眉梢、連聲道謝',
+          reflect: '心花怒放、樂於助人'
+        },
+        sample: `<strong>《一次助人的經歷》小三寫作思路示範（約 225 字）</strong><br>開首（起因）：昨天放學排隊時，天空忽然下起大雨，一年級的小妹妹沒帶雨傘，站在走廊邊焦急得快要哭出來。<br>經過（詳寫動作與對話）：我連忙走上前，輕聲安慰她說：「不用怕，我的雨傘很大，我送你去校門找媽媽吧！」一路上，我把雨傘稍稍傾向她那邊，小心翼翼地牽着她避開水窪。雖然我的半邊書包被雨水打濕了，但看到她破涕為笑，我一點也不介意。<br>結果與感受：小妹妹的媽媽向我連聲道謝，我心裏暖洋洋的，真正體會到「助人為快樂之本」的道理。`
+      }
+    ];
+
     const CHI_NARRATIVE_PROMPTS = [
       {
         title: '第一次……（例如：第一次騎單車／做飯／看牙醫／獨木舟）',
@@ -10187,33 +10262,50 @@ function generateChiUpperEvalPaper() {
       }
     ];
 
+    function getActiveNarrativePrompts() {
+      return isP3WritingGrade() ? CHI_NARRATIVE_PROMPTS_P3 : CHI_NARRATIVE_PROMPTS;
+    }
+
     window.updateNarrativeCount = function() {
+      const isP3 = isP3WritingGrade();
+      const targetMin = isP3 ? 200 : 350;
       const txt = (document.getElementById('nar_essay_box')?.value || '').replace(/\s+/g, '');
       const el = document.getElementById('narCharCount');
       if (el) {
         el.textContent = String(txt.length);
-        el.className = txt.length >= 350 ? 'font-black text-emerald-700' : 'font-black text-amber-600';
+        el.className = txt.length >= targetMin ? 'font-black text-emerald-700' : 'font-black text-amber-600';
       }
     };
 
     window.checkNarrativeNow = function() {
-      const item = CHI_NARRATIVE_PROMPTS[appState.narrativeIdx % CHI_NARRATIVE_PROMPTS.length];
+      const isP3 = isP3WritingGrade();
+      const targetMin = isP3 ? 200 : 350;
+      const targetRangeText = isP3 ? '200–250 字' : '350–400 字';
+      const minParas = isP3 ? 3 : 4;
+      const prompts = getActiveNarrativePrompts();
+      const item = prompts[appState.narrativeIdx % prompts.length];
       const text = (document.getElementById('nar_essay_box')?.value || '').trim();
       const chars = text.replace(/\s+/g, '').length;
       const paras = text.split(/\n+/).filter(p => p.trim().length > 0).length;
       const hasProverb = item.proverbs.some(pv => text.includes(pv.slice(0, 5)));
 
       const notes = [];
-      if (chars < 350) notes.push(`⚠️ 目前字數 ${chars} 字，距離 350 字目標還差 ${350 - chars} 字，建議在「經過」段加入慢動作分解（如身體反應、微動作、對話）！`);
-      if (paras < 4) notes.push(`⚠️ 目前僅分為 ${paras} 段，學校高分標準要求至少分成「四段或以上」（倒敘開首→起因→詳寫經過→結果與感想）。`);
-      if (!hasProverb) notes.push(`⚠️ 尚未偵測到必用諺語，請記得在結尾自然引用：「${item.proverbs.join('」或「')}」。`);
+      if (chars < targetMin) {
+        notes.push(`⚠️ 目前字數 ${chars} 字，距離${isP3 ? '小三' : '小六'} ${targetRangeText} 目標下限還差 ${targetMin - chars} 字，建議在「經過」段加入${isP3 ? '動作、表情與對話描寫' : '慢動作分解（如身體反應、微動作、對話）'}！`);
+      }
+      if (paras < minParas) {
+        notes.push(isP3
+          ? `⚠️ 目前僅分為 ${paras} 段，小三記敘文建議至少分成「三至四段」（開首起因 → 詳寫經過 → 結果與感受）。`
+          : `⚠️ 目前僅分為 ${paras} 段，學校高分標準要求至少分成「四段或以上」（倒敘開首→起因→詳寫經過→結果與感想）。`);
+      }
+      if (!hasProverb) notes.push(`⚠️ 尚未偵測到必用諺語／佳句，請記得在文中或結尾自然引用：「${item.proverbs.join('」或「')}」。`);
 
       const box = document.getElementById('narCheckBox');
       if (box) {
         box.classList.remove('hidden');
         if (notes.length === 0) {
           box.className = 'mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-900 space-y-1 no-print';
-          box.innerHTML = `<div class="font-bold text-sm">🎉 結構與字數全部達標（${chars} 字｜${paras} 段｜已引用指定諺語）！</div><div>建議最後覆查有沒有錯別字，並檢查詳寫段有沒有用上比喻／誇張修辭。</div>`;
+          box.innerHTML = `<div class="font-bold text-sm">🎉 結構與字數全部達標（${chars} 字，符合 ${targetRangeText} 要求｜${paras} 段｜已引用指定諺語／佳句）！</div><div>建議最後覆查有沒有錯別字，並檢查詳寫段有沒有用上生動修辭。</div>`;
         } else {
           box.className = 'mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 space-y-1 no-print';
           box.innerHTML = `<div class="font-bold text-sm">📋 記敘文結構自檢結果（${chars} 字｜${paras} 段）：</div>` + notes.map(n => `<div>${n}</div>`).join('');
@@ -10223,28 +10315,42 @@ function generateChiUpperEvalPaper() {
     };
 
     function generateChiNarrativePaper() {
-      const idx = appState.narrativeIdx % CHI_NARRATIVE_PROMPTS.length;
-      const item = CHI_NARRATIVE_PROMPTS[idx];
+      const isP3 = isP3WritingGrade();
+      const prompts = getActiveNarrativePrompts();
+      const idx = appState.narrativeIdx % prompts.length;
+      const item = prompts[idx];
+      const wordRangeText = isP3 ? '200–250 字' : '350–400 字';
+      const gridRowCount = isP3 ? 15 : 20;
+      const gridTotal = gridRowCount * 20;
 
       let gridRows = '';
-      for (let r = 0; r < 20; r++) {
+      for (let r = 0; r < gridRowCount; r++) {
         gridRows += '<tr>' + '<td></td>'.repeat(20) + '</tr>';
       }
+
+      const openStageLabel = isP3 ? '開首（點題）' : '開首（倒敘）';
+      const openPlaceholder = isP3
+        ? '用一兩句點明難忘的事情，引起讀者興趣'
+        : '看見甚麼物件／相片／場景，浮現回憶？';
+      const paraGuideLabel = isP3 ? '分 3 至 4 段，每段換行' : '分 4 段或以上，每段換行';
+      const essayPlaceholder = isP3
+        ? '請按上方大綱分段寫作（開首起因 → 詳寫經過的動作與對話 → 結果與感受）...'
+        : '請按上方大綱分段寫作（倒敘開首 → 起因 → 詳寫經過與慢動作細節 → 結果與感想首尾呼應）...';
 
       const narHtml = `
         <div class="space-y-4">
           <div class="p-4 rounded-xl bg-indigo-50/80 border-2 border-indigo-200 text-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <span class="font-black text-indigo-950 text-base">📝 命題記敘文（第 ${idx + 1} / ${CHI_NARRATIVE_PROMPTS.length} 題）：${item.title}</span>
-              <span class="text-xs px-2.5 py-0.5 rounded-full bg-white border border-indigo-300 text-indigo-800 font-bold">字數要求：350 字或以上</span>
+              <span class="font-black text-indigo-950 text-base">📝 ${isP3 ? '小三' : '高小'}命題記敘文（第 ${idx + 1} / ${prompts.length} 題）：${item.title}</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-white border border-indigo-300 text-indigo-800 font-bold">字數要求：${wordRangeText}</span>
             </div>
             <div class="text-xs text-rose-700 font-semibold mt-1">${item.trapNote}</div>
             <div class="mt-2 pt-2 border-t border-indigo-200 text-xs text-indigo-900">
-              <strong>📌 必用諺語（最少選用一句）：</strong> ${item.proverbs.map(p => `<span class="inline-block bg-white border border-indigo-300 px-2 py-0.5 rounded mr-1.5 font-bold">${p}</span>`).join('')}
+              <strong>📌 必用諺語／佳句（最少選用一句）：</strong> ${item.proverbs.map(p => `<span class="inline-block bg-white border border-indigo-300 px-2 py-0.5 rounded mr-1.5 font-bold">${p}</span>`).join('')}
             </div>
           </div>
 
-          <!-- 6-Step Outline Planning Table (Matches Worksheet Page 5) -->
+          <!-- Outline Planning Table -->
           <div class="overflow-x-auto avoid-break">
             <div class="text-xs font-bold text-slate-800 mb-1.5">🗺️ 寫作大綱規劃表（先填大綱、定好詳略再動筆）：</div>
             <table class="w-full border-collapse border border-slate-700 text-xs">
@@ -10258,8 +10364,8 @@ function generateChiUpperEvalPaper() {
               </thead>
               <tbody>
                 <tr>
-                  <td class="border border-slate-700 p-2 font-bold text-center">開首（倒敘）</td>
-                  <td class="border border-slate-700 p-1.5"><input type="text" placeholder="看見甚麼物件／相片／場景，浮現回憶？" class="w-full text-xs px-2 py-1 bg-slate-50 rounded border border-slate-200 no-print"><span class="hidden print-only">&nbsp;</span></td>
+                  <td class="border border-slate-700 p-2 font-bold text-center">${openStageLabel}</td>
+                  <td class="border border-slate-700 p-1.5"><input type="text" placeholder="${openPlaceholder}" class="w-full text-xs px-2 py-1 bg-slate-50 rounded border border-slate-200 no-print"><span class="hidden print-only">&nbsp;</span></td>
                   <td class="border border-slate-700 p-2 text-blue-800">${item.vocabByStage.open}</td>
                   <td class="border border-slate-700 p-2 text-center">略寫</td>
                 </tr>
@@ -10272,8 +10378,8 @@ function generateChiUpperEvalPaper() {
                 <tr class="bg-amber-50/40">
                   <td class="border border-slate-700 p-2 font-bold text-center text-amber-900">2–3. 經過「承、轉」</td>
                   <td class="border border-slate-700 p-1.5 space-y-1">
-                    <input type="text" placeholder="情境一（剛開始的動作、氣氛對比或挫折）" class="w-full text-xs px-2 py-1 bg-white rounded border border-amber-300 no-print">
-                    <input type="text" placeholder="情境二（慢動作分解關鍵轉折、對話與心理變化）" class="w-full text-xs px-2 py-1 bg-white rounded border border-amber-300 no-print">
+                    <input type="text" placeholder="${isP3 ? '剛開始怎樣做？（寫出動作與心情）' : '情境一（剛開始的動作、氣氛對比或挫折）'}" class="w-full text-xs px-2 py-1 bg-white rounded border border-amber-300 no-print">
+                    <input type="text" placeholder="${isP3 ? '遇到甚麼變化或趣事？（加入對話與表情）' : '情境二（慢動作分解關鍵轉折、對話與心理變化）'}" class="w-full text-xs px-2 py-1 bg-white rounded border border-amber-300 no-print">
                     <span class="hidden print-only"><br><br></span>
                   </td>
                   <td class="border border-slate-700 p-2 text-amber-900 font-semibold">${item.vocabByStage.process}</td>
@@ -10287,7 +10393,7 @@ function generateChiUpperEvalPaper() {
                 </tr>
                 <tr>
                   <td class="border border-slate-700 p-2 font-bold text-center">5. 感想（道理）</td>
-                  <td class="border border-slate-700 p-1.5"><input type="text" placeholder="領悟的道理（記得引用上方必用諺語！）" class="w-full text-xs px-2 py-1 bg-slate-50 rounded border border-slate-200 no-print"><span class="hidden print-only">&nbsp;</span></td>
+                  <td class="border border-slate-700 p-1.5"><input type="text" placeholder="領悟的感受或道理（記得引用上方必用諺語／佳句！）" class="w-full text-xs px-2 py-1 bg-slate-50 rounded border border-slate-200 no-print"><span class="hidden print-only">&nbsp;</span></td>
                   <td class="border border-slate-700 p-2 text-blue-800">${item.vocabByStage.reflect}</td>
                   <td class="border border-slate-700 p-2 text-center">略寫</td>
                 </tr>
@@ -10298,13 +10404,13 @@ function generateChiUpperEvalPaper() {
           <!-- Interactive Essay Box -->
           <div class="no-print p-4 rounded-xl bg-white border-2 border-indigo-200 space-y-2.5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-bold text-sm text-indigo-900">✍️ 作文正文區（分 4 段或以上，每段換行）</span>
+              <span class="font-bold text-sm text-indigo-900">✍️ 作文正文區（${paraGuideLabel}）</span>
               <div class="flex items-center gap-3 text-xs">
-                <span>字數：<span id="narCharCount" class="font-black text-amber-600">0</span> / 350 字</span>
+                <span>字數：<span id="narCharCount" class="font-black text-amber-600">0</span> / ${wordRangeText}</span>
                 <button type="button" onclick="checkNarrativeNow()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">✅ 檢測段數、字數與諺語</button>
               </div>
             </div>
-            <textarea id="nar_essay_box" oninput="updateNarrativeCount()" rows="9" placeholder="請按上方大綱分段寫作（倒敘開首 → 起因 → 詳寫經過與慢動作細節 → 結果與感想首尾呼應）..." class="w-full p-3 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-600 leading-relaxed"></textarea>
+            <textarea id="nar_essay_box" oninput="updateNarrativeCount()" rows="${isP3 ? 7 : 9}" placeholder="${essayPlaceholder}" class="w-full p-3 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-600 leading-relaxed"></textarea>
             <div id="narCheckBox" class="hidden"></div>
           </div>
 
@@ -10329,9 +10435,9 @@ function generateChiUpperEvalPaper() {
             </table>
           </div>
 
-          <!-- Printable 400-Grid Sheet -->
-          <div class="hidden print-only page-break-before">
-            <div class="text-sm font-bold mb-2">記敘文原稿紙（每行 20 格 × 20 行 = 400 格，字數要求 350 字以上）：</div>
+          <!-- Printable Grid Sheet -->
+          <div class="page-break-before pt-2">
+            <div class="text-sm font-bold mb-2">記敘文原稿紙（每行 20 格 × ${gridRowCount} 行 = ${gridTotal} 格，字數要求 ${wordRangeText}）：</div>
             <table class="w-full border-collapse" style="table-layout:fixed;">
               <style>.nar-grid-table td { border: 1px solid #475569; height: 26px; }</style>
               <tbody class="nar-grid-table">${gridRows}</tbody>
@@ -10341,8 +10447,10 @@ function generateChiUpperEvalPaper() {
 
       appState.currentPaper = {
         grade: 'chi_narrative',
+        customTitle: `${isP3 ? '小學三年級' : '小學六年級'}中文科・記敘文寫作工作紙`,
+        customSubtitle: `命題寫作：記敘文（字數要求：${wordRangeText}・附 ${gridTotal} 格原稿紙・100分）`,
         maxMarks: 100,
-        seedId: `#NARRATIVE-0${idx + 1}`,
+        seedId: `#${isP3 ? 'P3' : 'P6'}-NARRATIVE-0${idx + 1}`,
         questions: [
           {
             no: '記敘文', part: 1, marks: 100, type: 'single',
@@ -11901,11 +12009,13 @@ function generateChiUpperEvalPaper() {
       });
 
       // 八、漢語拼音（5% @1%）
-      questions.push(
-        { no: '八-1', part: 8, marks: 1, type: 'single', prompt: '【寫出韻母及聲調】冷清：l ________ qīng', ans: 'ěng', explain: '「冷」拼音為 lěng（韻母 eng + 第三聲）。' },
-        { no: '八-2', part: 8, marks: 2, type: 'single', prompt: '【寫出拼音】湖面：________（2 分，每字 1 分）', ans: 'hú miàn', explain: '「湖面」拼音為 hú miàn。' },
-        { no: '八-3', part: 8, marks: 2, type: 'single', prompt: '【寫出詞語】tīng jué：________（2 分）', ans: '聽覺', explain: 'tīng jué 對應詞語「聽覺」。' }
-      );
+      shuffle([
+        { marks: 1, type: 'single', prompt: '【寫出韻母及聲調】冷清：l ________ qīng', ans: 'ěng', explain: '「冷」拼音為 lěng（韻母 eng + 第三聲）。' },
+        { marks: 2, type: 'single', prompt: '【寫出拼音】湖面：________（2 分，每字 1 分）', ans: 'hú miàn', explain: '「湖面」拼音為 hú miàn。' },
+        { marks: 2, type: 'single', prompt: '【寫出詞語】tīng jué：________（2 分）', ans: '聽覺', explain: 'tīng jué 對應詞語「聽覺」。' }
+      ]).forEach((py, idx) => {
+        questions.push({ ...py, no: `八-${idx + 1}`, part: 8 });
+      });
 
       // 九、歷史故事閱讀理解（15%・10篇不重複歷史故事題庫）
       const p6P9Pick = window.pickNextReadingItem('chi_p6_term1_p9', EXAM_READING_BANKS.chi_p6_term1_p9, null);
@@ -12996,6 +13106,8 @@ function generateChiUpperEvalPaper() {
         generateChiNarrativePaper();
       } else if (appState.grade === 'chi_letter') {
         generateChiLetterPaper();
+      } else if (appState.grade === 'chi_expository' && window.generateChiExpositoryGuidePaper) {
+        window.generateChiExpositoryGuidePaper(isP3WritingGrade() ? 'p3' : 'p6');
       } else if (appState.grade === 'reading_hub') {
         generateReadingHubPaper();
       } else if (appState.grade === 'chi_p6') {
@@ -13336,6 +13448,14 @@ function generateChiUpperEvalPaper() {
       const aiBar = document.getElementById('aiReadingGradeBar');
       if (aiBar) aiBar.classList.add('hidden');
       renderPrintableAnswerTable();
+      const printAnsSec = document.getElementById('printableAnswerSection');
+      if (printAnsSec) printAnsSec.classList.toggle('hidden', !appState.showAnswers);
+      const toggleAnsBtn = document.getElementById('toggleAllAnsBtn');
+      if (toggleAnsBtn) {
+        toggleAnsBtn.innerHTML = appState.showAnswers
+          ? '<span>🙈 隱藏答案詳解</span>'
+          : '<span>👁️ 顯示答案詳解</span>';
+      }
       renderBlueprintTable(appState.grade);
       updateAiPromptHelper();
       window.invalidateCachedPdf?.();
@@ -15974,7 +16094,8 @@ ${blocks}
           appState.letterIdx = (appState.letterIdx + 1) % CHI_LETTER_PROMPTS.length;
         }
         if (appState.grade === 'chi_narrative') {
-          appState.narrativeIdx = (appState.narrativeIdx + 1) % CHI_NARRATIVE_PROMPTS.length;
+          const narList = getActiveNarrativePrompts();
+          appState.narrativeIdx = (appState.narrativeIdx + 1) % narList.length;
         }
         appState.paperCount++;
         appState.showAnswers = false;
@@ -18472,9 +18593,9 @@ ${blocks}
         if (g === 'p3' && P3 && P3.chi && P3.chi.termExamPreset) {
           const preset = P3.chi.termExamPreset;
 
-          // 甲、不供詞填充（20詞，嚴禁顯示選項框）
+          // 甲、不供詞填充（20詞，嚴禁顯示選項框，強制隨機洗牌）
           if (parts.vocab) {
-            const vocabList = preset.vocab20.filter(v => !exclSet.has(chiKey('preset_vocab', v.word)));
+            const vocabList = shuffle(preset.vocab20.filter(v => !exclSet.has(chiKey('preset_vocab', v.word))));
             if (vocabList.length) {
               partIdx++;
               customSectionMeta[partIdx] = {
@@ -18493,15 +18614,15 @@ ${blocks}
             }
           }
 
-          // 乙、成語單元三、四（30個，大題上方提供成語選項框，含6個延伸反義詞）
+          // 乙、成語單元三、四（30個，大題上方提供成語選項框，含6個延伸反義詞，強制隨機洗牌）
           if (parts.idiom) {
             const idiomMap = new Map();
             yuesiAll.forEach(grp => (grp.items || []).forEach(it => {
               if (!idiomMap.has(it.a)) idiomMap.set(it.a, { ...it, themeLabel: grp.label });
             }));
-            const idiomList = preset.idioms30
+            const idiomList = shuffle(preset.idioms30
               .filter(w => !exclSet.has(chiKey('idiom', w)) && idiomMap.has(w))
-              .map(w => idiomMap.get(w));
+              .map(w => idiomMap.get(w)));
             if (idiomList.length) {
               partIdx++;
               const idiomBankHtml = buildIdiomWordBankHtml(idiomList.map(x => x.a), partIdx, { grade: 'p3' });
@@ -18522,9 +18643,9 @@ ${blocks}
             }
           }
 
-          // 丙、漢語拼音（20詞，支援正向、逆向寫／選及雙向混合）
+          // 丙、漢語拼音（20詞，支援正向、逆向寫／選及雙向混合，強制隨機洗牌）
           if (parts.pinyin && Array.isArray(P3.chi.pinyinBank)) {
-            const pyList = P3.chi.pinyinBank.filter(p => !exclSet.has(chiKey('pinyin', p.word)));
+            const pyList = shuffle(P3.chi.pinyinBank.filter(p => !exclSet.has(chiKey('pinyin', p.word))));
             if (pyList.length) {
               partIdx++;
               const dir = ['forward', 'reverse', 'mixed'].includes(appState.pinyinDirection) ? appState.pinyinDirection : 'forward';
@@ -18557,15 +18678,15 @@ ${blocks}
         if (g === 'p6' && P6 && P6.chi && P6.chi.termExamPreset) {
           const preset = P6.chi.termExamPreset;
 
-          // 一、不供詞填充（20詞，嚴禁顯示選項框）
+          // 一、不供詞填充（20詞，嚴禁顯示選項框，強制隨機洗牌）
           if (parts.vocab) {
             const lessonMap = new Map();
             (P6.chi.textbook || []).forEach(l => (l.items || []).forEach(it => {
               if (!lessonMap.has(it.a)) lessonMap.set(it.a, { ...it, lessonLabel: l.label });
             }));
-            const vocabList = preset.vocab20
+            const vocabList = shuffle(preset.vocab20
               .filter(w => !exclSet.has(chiKey('preset_vocab', w)) && lessonMap.has(w))
-              .map(w => lessonMap.get(w));
+              .map(w => lessonMap.get(w)));
             if (vocabList.length) {
               partIdx++;
               customSectionMeta[partIdx] = {
@@ -18584,15 +18705,15 @@ ${blocks}
             }
           }
 
-          // 二、成語（單元三至四，共 30 個，必須提供成語選項框）
+          // 二、成語（單元三至四，共 30 個，必須提供成語選項框，強制隨機洗牌）
           if (parts.idiom) {
             const idiomMap = new Map();
             (P6.chi.idiomsP6 || []).forEach(grp => (grp.items || []).forEach(it => {
               if (!idiomMap.has(it.a)) idiomMap.set(it.a, { ...it, themeLabel: grp.label });
             }));
-            const idiomList = preset.idioms30
+            const idiomList = shuffle(preset.idioms30
               .filter(w => !exclSet.has(chiKey('idiom', w)) && idiomMap.has(w))
-              .map(w => idiomMap.get(w));
+              .map(w => idiomMap.get(w)));
             if (idiomList.length) {
               partIdx++;
               const idiomBankHtml = buildIdiomWordBankHtml(idiomList.map(x => x.a), partIdx, { grade: 'p6' });
@@ -18612,9 +18733,9 @@ ${blocks}
             }
           }
 
-          // 三、漢語拼音句子專項（5題，支援正向看拼音寫白話文、逆向看白話文寫／選拼音及雙向混合）
+          // 三、漢語拼音句子專項（5題，支援正向看拼音寫白話文、逆向看白話文寫／選拼音及雙向混合，強制隨機洗牌）
           if (parts.pinyin && Array.isArray(preset.pinyin5)) {
-            const pyList = preset.pinyin5.filter(p => !exclSet.has(chiKey('pinyin', p.id)));
+            const pyList = shuffle(preset.pinyin5.filter(p => !exclSet.has(chiKey('pinyin', p.id))));
             if (pyList.length) {
               partIdx++;
               const dir = ['forward', 'reverse', 'mixed'].includes(appState.pinyinDirection) ? appState.pinyinDirection : 'forward';
@@ -19196,9 +19317,9 @@ ${blocks}
             }
           }
 
-          // 4. 六上漢語拼音句子專項（5題，支援正向看拼音寫白話文、逆向看白話文寫／選拼音及雙向混合）
+          // 4. 六上漢語拼音句子專項（5題，支援正向看拼音寫白話文、逆向看白話文寫／選拼音及雙向混合，強制隨機洗牌）
           if (sel.workbook.includes('p6_pinyin_sent') && p6Chi && Array.isArray(p6Chi.pinyinSentences)) {
-            const pyList = p6Chi.pinyinSentences.filter(p => !exclSet.has(chiKey('pinyin', p.id)));
+            const pyList = shuffle(p6Chi.pinyinSentences.filter(p => !exclSet.has(chiKey('pinyin', p.id))));
             const pickedPy = fullChi ? pyList : pyList.slice(0, Math.min(pyList.length, cntCfg.kind === 'per_unit' ? cntCfg.value : 5));
             if (pickedPy.length) {
               partIdx++;
@@ -19383,7 +19504,7 @@ ${blocks}
         const seen = new Set(Array.isArray(db[bucketKey]) ? db[bucketKey] : []);
         const unseen = pool.filter(it => !seen.has(String(idFn(it))));
         const seenList = pool.filter(it => seen.has(String(idFn(it))));
-        const picked = [...shuffle(unseen), ...shuffle(seenList)].slice(0, Math.min(count, pool.length));
+        const picked = shuffle([...shuffle(unseen), ...shuffle(seenList)].slice(0, Math.min(count, pool.length)));
         markItemsSeen(bucketKey, picked.map(idFn));
         return picked;
       }
@@ -19675,9 +19796,9 @@ ${blocks}
             {
               id: 'p6_chi_eval1',
               label: '📘 上學期評估一（單元1–2詞語＋法寶1–2成語＋拼音）',
-              units: [1, 2], idiomIds: ['p6_fb1', 'p6_fb2'], hasPinyin: true,
+              units: [1, 2], idiomIds: ['p6_fabao1', 'p6_fabao2'], hasPinyin: true,
               vocabWords: vBank.filter(x => [1, 2].includes(x.unit)).map(x => x.word),
-              idiomWords: getIdiomWords(['p6_fb1', 'p6_fb2']),
+              idiomWords: getIdiomWords(['p6_fabao1', 'p6_fabao2']),
               pinyinDesc: `六上漢語拼音譯寫句子（${pySents.length} 句）`,
               dictScope: vBank.filter(x => [1, 2].includes(x.unit)).map(x => x.word),
               dictSummary: '識字加油站單元一至二詞語'
@@ -19687,7 +19808,7 @@ ${blocks}
               label: '🎯 上學期評估二（12月範圍・15詞＋單元三15成語＋4課拼音＋閱讀）',
               legacyGrade: 'chi_p6_eval2', hasPinyin: true,
               vocabWords: MANDARIN_PRESETS.vocab15 || [],
-              idiomWords: getIdiomWords(['p6_fb3']),
+              idiomWords: getIdiomWords(['p6_fabao3']),
               pinyinDesc: '4 課漢語拼音句子譯寫',
               dictScope: [...(MANDARIN_PRESETS.vocab15 || []), ...(MANDARIN_PRESETS.l9 || [])],
               dictSummary: '評估二 15 詞語 ＋ 第9課《雨中紅蓮》讀默'
@@ -19697,7 +19818,7 @@ ${blocks}
               label: '📄 上學期大考閱讀全卷（110分・10大題型＋雙閱讀）',
               legacyGrade: 'chi_p6_term1_exam', hasPinyin: true,
               vocabWords: vBank.slice(0, 20).map(x => x.word),
-              idiomWords: getIdiomWords(['p6_fb3', 'p6_fb4']).slice(0, 15),
+              idiomWords: getIdiomWords(['p6_fabao3', 'p6_fabao4']).slice(0, 15),
               pinyinDesc: '大考拼音譯寫與字詞運用',
               dictScope: [...(MANDARIN_PRESETS.vocab15 || []), ...(MANDARIN_PRESETS.l13 || [])],
               dictSummary: '大考核心詞語 ＋ 第13課《「沙士」雜感》背默'
@@ -19705,9 +19826,9 @@ ${blocks}
             {
               id: 'p6_chi_eval3',
               label: '📗 下學期評估三（單元3–4詞語＋法寶5–6成語＋高小語文）',
-              units: [3, 4], idiomIds: ['p6_fb5', 'p6_fb6'], hasPinyin: true,
+              units: [3, 4], idiomIds: ['p6_fabao5', 'p6_fabao6'], hasPinyin: true,
               vocabWords: vBank.filter(x => [3, 4].includes(x.unit)).map(x => x.word),
-              idiomWords: getIdiomWords(['p6_fb5', 'p6_fb6']),
+              idiomWords: getIdiomWords(['p6_fabao5', 'p6_fabao6']),
               pinyinDesc: `六上漢語拼音譯寫句子（${pySents.length} 句）`,
               dictScope: vBank.filter(x => [3, 4].includes(x.unit)).map(x => x.word),
               dictSummary: '識字加油站單元三至四詞語'
@@ -19715,9 +19836,9 @@ ${blocks}
             {
               id: 'p6_chi_eval4',
               label: '📙 下學期評估四（單元4–5詞語＋法寶7–8成語＋高小語文評估）',
-              units: [4, 5], idiomIds: ['p6_fb7', 'p6_fb8'], hasPinyin: true,
+              units: [4, 5], idiomIds: ['p6_fabao7', 'p6_fabao8'], hasPinyin: true,
               vocabWords: vBank.filter(x => [4, 5].includes(x.unit)).map(x => x.word),
-              idiomWords: getIdiomWords(['p6_fb7', 'p6_fb8']),
+              idiomWords: getIdiomWords(['p6_fabao7', 'p6_fabao8']),
               pinyinDesc: '綜合拼音與修辭語文運用',
               dictScope: [...vBank.filter(x => [4, 5].includes(x.unit)).map(x => x.word), ...(MANDARIN_PRESETS.p6_sentences || []).slice(0, 6)],
               dictSummary: '識字加油站單元四至五詞語 ＋ 課文金句'
@@ -19725,9 +19846,9 @@ ${blocks}
             {
               id: 'p6_chi_exam2',
               label: '🏅 下學期期考綜合模擬（全冊精選20詞＋法寶5–8成語＋拼音）',
-              units: [1, 2, 3, 4, 5], idiomIds: ['p6_fb5', 'p6_fb6', 'p6_fb7', 'p6_fb8'], hasPinyin: true, capEach: 20,
+              units: [1, 2, 3, 4, 5], idiomIds: ['p6_fabao5', 'p6_fabao6', 'p6_fabao7', 'p6_fabao8'], hasPinyin: true, capEach: 20,
               vocabWords: vBank.map(x => x.word),
-              idiomWords: getIdiomWords(['p6_fb5', 'p6_fb6', 'p6_fb7', 'p6_fb8']),
+              idiomWords: getIdiomWords(['p6_fabao5', 'p6_fabao6', 'p6_fabao7', 'p6_fabao8']),
               pinyinDesc: '全冊 5 句拼音譯寫綜合考核',
               dictScope: [...vBank.filter(x => [3, 4, 5].includes(x.unit)).map(x => x.word), ...(MANDARIN_PRESETS.l13 || [])],
               dictSummary: '單元三至五重點詞語 ＋ 第13課背默'
@@ -20145,10 +20266,11 @@ ${blocks}
           } else if (s === 'chi' && activeCat === 'writing') {
             if (!UX.cePracticeSub[subKey]) UX.cePracticeSub[subKey] = 'letter';
             const wType = UX.cePracticeSub[subKey];
+            const gridBadge = g === 'p3' ? '300格稿紙' : '400格稿紙';
             const types = [
-              { id: 'letter', label: '✉️ 實用文（書信寫作工作坊）' },
-              { id: 'narrative', label: '📖 記敘文（詳略結構＋400格稿紙）' },
-              { id: 'expository', label: '🔍 說明文（四大說明方法＋寫作指引）' }
+              { id: 'letter', label: `✉️ 實用文（書信寫作＋${gridBadge}）` },
+              { id: 'narrative', label: `📖 記敘文（詳略結構＋${gridBadge}）` },
+              { id: 'expository', label: `🔍 說明文（說明方法＋${gridBadge}）` }
             ];
             subBox.innerHTML = `<div class="text-[11px] font-bold text-slate-600">選擇文體指引：</div>
               <div class="space-y-1.5">${types.map(t => `
@@ -20313,6 +20435,9 @@ ${blocks}
 
       function generateChiExpositoryGuidePaper(g) {
         const isP3 = g === 'p3';
+        const wordRangeText = isP3 ? '200–250 字' : '350–400 字';
+        const gridRowCount = isP3 ? 15 : 20;
+        const gridTotal = gridRowCount * 20;
         const topics = isP3
           ? [
               { title: '《我最喜愛的動物》', focus: '外形特徵、生活習性、飲食習慣、與人類的關係', methods: '舉例子、列數字、作比較' },
@@ -20323,18 +20448,21 @@ ${blocks}
               { title: '《香港的濕地生態保護》', focus: '地理位置與面積、常見動植物、環保重要性與保育建議', methods: '列數字、分類別、舉例子、作比較' }
             ];
         const t = topics[appState.paperCount % topics.length];
-        const gridRows = Array.from({ length: 16 }, () => '<tr>' + '<td></td>'.repeat(20) + '</tr>').join('');
+        const gridRows = Array.from({ length: gridRowCount }, () => '<tr>' + '<td></td>'.repeat(20) + '</tr>').join('');
         const guideHtml = `
           <div class="space-y-4">
             <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 space-y-2 text-sm">
-              <div class="font-black text-sky-900 text-base">🔍 說明文寫作題目：${t.title}</div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="font-black text-sky-900 text-base">🔍 說明文寫作題目：${t.title}</div>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-white border border-sky-300 text-sky-800 font-bold">字數要求：${wordRangeText}</span>
+              </div>
               <div><strong>寫作重點：</strong>${t.focus}</div>
               <div><strong>建議運用說明方法：</strong><span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">${t.methods}</span></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div class="p-3 rounded-xl border border-slate-200 bg-white">
                 <div class="font-black text-indigo-700 mb-1">第一段：總起點題</div>
-                <p class="text-slate-600">用一兩句簡潔文字點明說明對象（可運用「下定義」或「設問」引入）。</p>
+                <p class="text-slate-600">用一兩句簡潔文字點明說明對象（${isP3 ? '可運用「設問」或直接點明特點引入' : '可運用「下定義」或「設問」引入'}）。</p>
               </div>
               <div class="p-3 rounded-xl border border-slate-200 bg-white">
                 <div class="font-black text-indigo-700 mb-1">第二至三段：分項說明</div>
@@ -20345,26 +20473,28 @@ ${blocks}
                 <p class="text-slate-600">總結說明對象的價值、意義或個人感想，結構完整首尾呼應。</p>
               </div>
             </div>
+            <div class="text-xs font-bold text-slate-700">說明文原稿紙（每行 20 格 × ${gridRowCount} 行 = ${gridTotal} 格，字數要求 ${wordRangeText}）：</div>
             <style>.exp-grid-table td { border: 1px solid #64748b; width: 5%; height: 26px; }</style>
             <table class="exp-grid-table w-full border-collapse">${gridRows}</table>
           </div>`;
         appState.currentPaper = {
           grade: 'chi_expository',
           customTitle: `${isP3 ? '小學三年級' : '小學六年級'}中文科・說明文寫作指引工作坊`,
-          customSubtitle: `題目：${t.title}（附四大說明方法結構大綱＋320格列印稿紙）`,
+          customSubtitle: `題目：${t.title}（字數要求：${wordRangeText}・附說明方法大綱＋${gridTotal}格列印稿紙）`,
           maxMarks: 100,
           durationMinutes: 45,
-          seedId: `#CHI-EXP-${String(appState.paperCount).padStart(2, '0')}`,
-          customSectionMeta: { 1: { title: '說明文寫作大綱與稿紙（100分）', gridCols: 'grid-cols-1' } },
+          seedId: `#${isP3 ? 'P3' : 'P6'}-CHI-EXP-${String(appState.paperCount).padStart(2, '0')}`,
+          customSectionMeta: { 1: { title: `說明文寫作大綱與${gridTotal}格稿紙（100分）`, gridCols: 'grid-cols-1' } },
           questions: [{
             no: '作文', part: 1, marks: 100, type: 'single', wideInput: true, openEnded: true,
             sectionHeaderHtml: guideHtml,
-            prompt: `請按上方大綱與說明方法，完成說明文 ${t.title}（${isP3 ? '不少於 180 字' : '不少於 300 字'}）：`,
+            prompt: `請按上方大綱與說明方法，完成說明文 ${t.title}（字數要求：${wordRangeText}）：`,
             ans: '評分準則：內容具體準確 (40%)、妥善運用至少兩種說明方法 (25%)、結構清晰 (20%)、用詞標點正確 (15%)。',
             explain: `建議檢查是否已運用：${t.methods}。`
           }]
         };
       }
+      window.generateChiExpositoryGuidePaper = generateChiExpositoryGuidePaper;
 
       function generateEngWritingGuidePaper(g, genre) {
         const isP3 = g === 'p3';
@@ -20455,7 +20585,8 @@ ${blocks}
             generateChiLetterPaper();
           } else if (wType === 'narrative') {
             appState.examGenMode = 'template'; appState.grade = 'chi_narrative';
-            appState.narrativeIdx = (appState.narrativeIdx + 1) % CHI_NARRATIVE_PROMPTS.length;
+            const narList = getActiveNarrativePrompts();
+            appState.narrativeIdx = (appState.narrativeIdx + 1) % narList.length;
             generateChiNarrativePaper();
           } else {
             generateChiExpositoryGuidePaper(g);
@@ -20569,7 +20700,7 @@ ${blocks}
                 });
               }
               if ((p6Sc === 'all' || p6Sc === 'sentences') && Array.isArray(P6.chi.pinyinSentences) && P6.chi.pinyinSentences.length) {
-                const pickedS = P6.chi.pinyinSentences;
+                const pickedS = shuffle(P6.chi.pinyinSentences);
                 markItemsSeen(bucketKey, pickedS.map(it => `py_${it.id}`));
                 pIdx++;
                 const cn = cnArr[pIdx - 1] || String(pIdx);
@@ -21142,7 +21273,19 @@ ${blocks}
       };
 
       window.wizardSelectGrade = function(pid) {
+        const prevG = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
         const cleanPid = pid === 'p3' ? 'p3' : 'p6';
+        const curSubj = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
+        if (prevG !== cleanPid && (appState.wizardSubject === 'chi' || appState.wizardSubject === 'eng')) {
+          const prevCat = UX.cePracticeCat[`${prevG}_${curSubj}`];
+          if (prevCat) {
+            UX.cePracticeCat[`${cleanPid}_${curSubj}`] = prevCat;
+            if (prevCat === 'writing' || prevCat === 'vocab_idiom') {
+              const prevSub = UX.cePracticeSub[`${prevG}_${curSubj}_${prevCat}`];
+              if (prevSub) UX.cePracticeSub[`${cleanPid}_${curSubj}_${prevCat}`] = prevSub;
+            }
+          }
+        }
         appState.wizardGrade = cleanPid;
         appState.customTitleEdited = false;
         appState.selectedTemplateId = null;
