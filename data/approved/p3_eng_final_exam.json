@@ -1,0 +1,341 @@
+{
+  "id": "MOCK-P3_ENG-FINAL-2027",
+  "title": "小學模擬練習卷 (P.3 English First Term Final Mock Exam)",
+  "subject": "English",
+  "grade": "P3",
+  "term": "First Term Final",
+  "time_allowed_minutes": 45,
+  "full_marks": 100,
+  "hide_school_name": true,
+  "sections": [
+    {
+      "section_id": "A",
+      "title": "Part A: Vocabulary (No word bank)",
+      "instructions": "Fill in the blanks with the correct words from the Exam Vocabulary List. Spell numbers in full where needed.",
+      "marks": 16,
+      "questions": [
+        {
+          "number": 1,
+          "type": "fill_in_the_blank",
+          "prompt": "We should put used __________________ and __________________ into the recycling bins to protect the Earth.",
+          "answer": [
+            "bottles",
+            "soft drink cans"
+          ],
+          "marks": 4,
+          "strict_scoring": true
+        },
+        {
+          "number": 2,
+          "type": "fill_in_the_blank",
+          "prompt": "At __________________ in December, children hang streamers and exchange presents with their friends.",
+          "answer": "Christmas",
+          "marks": 2,
+          "strict_scoring": true
+        },
+        {
+          "number": 3,
+          "type": "fill_in_the_blank",
+          "prompt": "My favourite festival is the __________________ Festival. I like to play with lanterns and eat mooncakes.",
+          "answer": "Mid-Autumn",
+          "marks": 2,
+          "strict_scoring": true
+        },
+        {
+          "number": 4,
+          "type": "fill_in_the_blank",
+          "prompt": "Remember to __________________ the lights before you leave the classroom.",
+          "answer": "turn off",
+          "marks": 2,
+          "strict_scoring": true
+        },
+        {
+          "number": 5,
+          "type": "fill_in_the_blank",
+          "prompt": "Alice has a cute pet __________________ that swims in a glass bowl.",
+          "answer": "goldfish",
+          "marks": 2,
+          "strict_scoring": true
+        },
+        {
+          "number": 6,
+          "type": "fill_in_the_blank",
+          "prompt": "Please __________________ the rubbish on the floor and put it in the bin.",
+          "answer": "pick up",
+          "marks": 2,
+          "strict_scoring": true
+        },
+        {
+          "number": 7,
+          "type": "fill_in_the_blank",
+          "prompt": "The month after January is __________________.",
+          "answer": "February",
+          "marks": 2,
+          "strict_scoring": true
+        }
+      ]
+    },
+    {
+      "section_id": "B",
+      "title": "Part B: Numbers, Height & Weight",
+      "instructions": "Complete the answers in full words (spell out all numbers and units).",
+      "marks": 12,
+      "questions": [
+        {
+          "number": 1,
+          "type": "short_answer",
+          "prompt": "How tall is Andy? (102 cm)",
+          "answer": "He is one hundred and two centimetres tall.",
+          "marks": 4,
+          "strict_scoring": true
+        },
+        {
+          "number": 2,
+          "type": "short_answer",
+          "prompt": "How heavy is the dog? (18 kg)",
+          "answer": "It weighs eighteen kilograms.",
+          "marks": 4,
+          "strict_scoring": true
+        },
+        {
+          "number": 3,
+          "type": "short_answer",
+          "prompt": "How heavy is the hamster? (95 g)",
+          "answer": "It weighs ninety-five grams.",
+          "marks": 4,
+          "strict_scoring": true
+        }
+      ]
+    },
+    {
+      "section_id": "C",
+      "title": "Part C: Grammar — Units 1–5",
+      "instructions": "Fill in the blanks with the correct words (do/does, and/but, many/much, a few/a little, in/on/at, partitives).",
+      "marks": 20,
+      "questions": [
+        {
+          "number": 1,
+          "type": "fill_in_the_blank",
+          "prompt": "Where __________________ these mangoes come from? They come from Thailand.",
+          "answer": "do",
+          "marks": 2
+        },
+        {
+          "number": 2,
+          "type": "fill_in_the_blank",
+          "prompt": "Where __________________ this tea come from? It comes from Japan.",
+          "answer": "does",
+          "marks": 2
+        },
+        {
+          "number": 3,
+          "type": "fill_in_the_blank",
+          "prompt": "I like apples __________________ I do not like oranges.",
+          "answer": "but",
+          "marks": 2
+        },
+        {
+          "number": 4,
+          "type": "fill_in_the_blank",
+          "prompt": "How __________________ milk is there? There is __________________ milk in the fridge.",
+          "answer": [
+            "much",
+            "a little"
+          ],
+          "marks": 4
+        },
+        {
+          "number": 5,
+          "type": "fill_in_the_blank",
+          "prompt": "How __________________ biscuits are there? There are __________________ biscuits in the packet.",
+          "answer": [
+            "many",
+            "a few"
+          ],
+          "marks": 4
+        },
+        {
+          "number": 6,
+          "type": "fill_in_the_blank",
+          "prompt": "Mum bought a __________________ of milk and a __________________ of chips at the supermarket.",
+          "answer": [
+            "carton",
+            "packet"
+          ],
+          "marks": 2
+        },
+        {
+          "number": 7,
+          "type": "fill_in_the_blank",
+          "prompt": "Easter is usually __________________ April.",
+          "answer": "in",
+          "marks": 2
+        },
+        {
+          "number": 8,
+          "type": "fill_in_the_blank",
+          "prompt": "Our English exam starts __________________ nine o'clock __________________ Monday morning.",
+          "answer": [
+            "at",
+            "on"
+          ],
+          "marks": 2
+        }
+      ]
+    },
+    {
+      "section_id": "D",
+      "title": "Part D: Mixed Tenses & Verb Forms",
+      "instructions": "Fill in the blanks with the correct form of the verbs in brackets.",
+      "marks": 20,
+      "questions": [
+        {
+          "number": 1,
+          "type": "fill_in_the_blank",
+          "prompt": "Listen! Mary __________________ (sing) in the music room.",
+          "answer": "is singing",
+          "marks": 2
+        },
+        {
+          "number": 2,
+          "type": "fill_in_the_blank",
+          "prompt": "Tom always __________________ (catch) the bus at seven o'clock.",
+          "answer": "catches",
+          "marks": 2
+        },
+        {
+          "number": 3,
+          "type": "fill_in_the_blank",
+          "prompt": "Look! Mr. Chan __________________ (run) in the playground.",
+          "answer": "is running",
+          "marks": 2
+        },
+        {
+          "number": 4,
+          "type": "fill_in_the_blank",
+          "prompt": "My sister __________________ (study) every evening, but she __________________ (not / play) computer games.",
+          "answer": [
+            "studies",
+            "does not play"
+          ],
+          "marks": 4
+        },
+        {
+          "number": 5,
+          "type": "fill_in_the_blank",
+          "prompt": "Joe enjoys __________________ (draw) animals in his free time.",
+          "answer": "drawing",
+          "marks": 2
+        },
+        {
+          "number": 6,
+          "type": "fill_in_the_blank",
+          "prompt": "Alice wants to __________________ (eat) pizza for dinner.",
+          "answer": "eat",
+          "marks": 2
+        },
+        {
+          "number": 7,
+          "type": "fill_in_the_blank",
+          "prompt": "You must __________________ (keep) quiet in the library.",
+          "answer": "keep",
+          "marks": 2
+        },
+        {
+          "number": 8,
+          "type": "fill_in_the_blank",
+          "prompt": "Joe and his mother __________________ (dance) now.",
+          "answer": "are dancing",
+          "marks": 2
+        },
+        {
+          "number": 9,
+          "type": "fill_in_the_blank",
+          "prompt": "They __________________ (not / eat) meat on Fridays.",
+          "answer": "do not eat",
+          "marks": 2
+        }
+      ]
+    },
+    {
+      "section_id": "E",
+      "title": "Part E: Frequency Adverbs",
+      "instructions": "Read the weekly table and answer with always, usually, often, sometimes, seldom, or never. (Alice: Brush the dog 7/7 days; Feed the dog 7/7; Walk the dog 5/7; Give the dog a bath 1/7; Play with the dog 0/7)",
+      "marks": 12,
+      "questions": [
+        {
+          "number": 1,
+          "type": "short_answer",
+          "prompt": "How often does Alice brush the dog?",
+          "answer": "She always brushes the dog.",
+          "marks": 3
+        },
+        {
+          "number": 2,
+          "type": "short_answer",
+          "prompt": "How often does Alice walk the dog?",
+          "answer": "She often walks the dog.",
+          "marks": 3
+        },
+        {
+          "number": 3,
+          "type": "short_answer",
+          "prompt": "How often does Alice give the dog a bath?",
+          "answer": "She seldom gives the dog a bath.",
+          "marks": 3
+        },
+        {
+          "number": 4,
+          "type": "short_answer",
+          "prompt": "How often does Alice play with the dog?",
+          "answer": "She never plays with the dog.",
+          "marks": 3
+        }
+      ]
+    },
+    {
+      "section_id": "F",
+      "title": "Part F: Reading Comprehension & Reader (The Lost Key)",
+      "instructions": "Read the passage and answer the questions in complete sentences.",
+      "marks": 10,
+      "questions": [
+        {
+          "number": 1,
+          "type": "reading_mc",
+          "prompt": "In the story 'The Lost Key', what did the children lose?",
+          "answer": "A key.",
+          "marks": 2
+        },
+        {
+          "number": 2,
+          "type": "short_answer",
+          "prompt": "Would you like to buy cheese or ham? (Answer with 'cheese')",
+          "answer": "I would like to buy cheese.",
+          "marks": 4
+        },
+        {
+          "number": 3,
+          "type": "short_answer",
+          "prompt": "Remember to clean up your desk. What phrasal verb means 'make something tidy'?",
+          "answer": "clean up",
+          "marks": 4
+        }
+      ]
+    },
+    {
+      "section_id": "G",
+      "title": "Part G: Writing (Picture Description)",
+      "instructions": "Write a short story about looking after a pet or celebrating a festival in at least 40 words and 2 paragraphs. Use Present Tense.",
+      "marks": 10,
+      "questions": [
+        {
+          "number": 1,
+          "type": "essay",
+          "prompt": "Write about looking after a pet or celebrating a festival (min. 40 words, 2 paragraphs, use Present Tense).",
+          "answer": "Open-ended (Content: 4, Language: 4, Organisation: 2)",
+          "marks": 10
+        }
+      ]
+    }
+  ]
+}

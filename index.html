@@ -13546,7 +13546,8 @@ function generateChiUpperEvalPaper() {
 
       if (q.type === 'single') {
         const dynEm = (!isOrderQ && !q.wideInput) ? calcBlankWidthEm(q.ans, false, isClozeHandwrite) : null;
-        const dynStyle = dynEm ? ` style="width:${dynEm}em;"` : '';
+        const effectiveEm = (q.strictScoring && dynEm && !q.wideInput) ? Math.max(10.5, dynEm) : dynEm;
+        const dynStyle = effectiveEm ? ` style="width:${effectiveEm}em;"` : '';
         const pinyinMonoCls = q.isPinyinAnswer ? ' font-mono tracking-wide' : '';
         const widthClass = (isOrderQ ? 'w-full max-w-md mt-1.5 font-mono tracking-wider font-bold' : (q.wideInput ? 'w-full max-w-xl mt-1' : clozeCls)) + pinyinMonoCls;
         const placeholderAttr = isOrderQ
@@ -13589,7 +13590,8 @@ function generateChiUpperEvalPaper() {
         q.ans.forEach((ansItem, idx) => {
           const isWide = (q.wideSubs && q.wideSubs.includes(idx)) || (q.wideInput && q.ans.length <= 2);
           const dynEm = isWide ? null : calcBlankWidthEm(ansItem, false, isClozeHandwrite);
-          const dynStyle = dynEm ? ` style="width:${dynEm}em;"` : '';
+          const effectiveEm = (q.strictScoring && dynEm && !isWide) ? Math.max(10.5, dynEm) : dynEm;
+          const dynStyle = effectiveEm ? ` style="width:${effectiveEm}em;"` : '';
           const wCls = isWide ? (idx === 0 && q.wideSubs ? 'w-44' : 'w-full max-w-xl mt-1') : clozeCls;
           const inp = `<input type="text" data-qno="${qNoAttr}" data-sub="${idx}"${dynStyle} class="blank-input ${wCls}">`;
           formatted = wrapInlineBlankWithPunct(formatted, new RegExp(`\\[\\[${idx}\\]\\]`), inp);
@@ -13624,12 +13626,37 @@ function generateChiUpperEvalPaper() {
               <span>${q.unit || ''}。</span>
             </div>
           </div>`;
+      } else if (q.type === 'essay') {
+        const minW = Number(q.minWords) || 0;
+        const wcId = `essay_wc_${qNoAttr}`;
+        bodyHtml = `
+          <div class="border border-slate-300 rounded-xl p-3.5 bg-slate-50/30 space-y-2">
+            <div class="font-medium text-slate-800">${safePrompt}</div>
+            <div class="no-print space-y-1.5">
+              <textarea data-qno="${qNoAttr}" data-sub="0" rows="7" placeholder="Write your answer here..." oninput="const wc=document.getElementById('${wcId}'); if(wc){const n=this.value.trim()?this.value.trim().split(/\\s+/).length:0; wc.textContent='Word count: '+n+${minW ? `+' / min. ${minW} words'` : `''`};}" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 focus:border-blue-500 focus:outline-none leading-relaxed"></textarea>
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span id="${wcId}">Word count: 0${minW ? ` / min. ${minW} words` : ''}</span>
+                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-bold">家長／老師手動評分</span>
+              </div>
+            </div>
+            <div class="hidden print-only pt-2 space-y-6">
+              <div class="border-b border-slate-400 h-6"></div>
+              <div class="border-b border-slate-400 h-6"></div>
+              <div class="border-b border-slate-400 h-6"></div>
+              <div class="border-b border-slate-400 h-6"></div>
+              <div class="border-b border-slate-400 h-6"></div>
+              <div class="border-b border-slate-400 h-6"></div>
+              <div class="border-b border-slate-400 h-6"></div>
+              <div class="border-b border-slate-400 h-6"></div>
+            </div>
+          </div>`;
       }
 
       const ansPreviewText = Array.isArray(q.ans) ? q.ans.join(' 、 ') : q.ans;
       const workLine = q.workSteps ? `<div class="text-xs text-blue-900 font-semibold mt-1">標準列式：${q.workSteps}</div>` : '';
       const trapLine = q.trapTip ? `<div class="mt-1 px-2 py-1 rounded bg-amber-50 border border-amber-200 text-[11.5px] text-amber-900 font-medium">⚠️ 常見失分陷阱：${q.trapTip}</div>` : '';
-      const catBadge = q.catTag ? `<span class="no-print inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 mr-1.5 align-middle">${q.catTag}</span>` : '';
+      const strictBadge = q.strictScoring ? `<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 mr-1.5 align-middle">嚴格拼寫／全對才給分</span>` : '';
+      const catBadge = (q.catTag ? `<span class="no-print inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 mr-1.5 align-middle">${q.catTag}</span>` : '') + strictBadge;
       const openPanelSlot = isOpenQ ? `<div id="q_open_panel_${qNoAttr}" class="mt-2 no-print"></div>` : '';
 
       return `
@@ -13859,6 +13886,11 @@ function generateChiUpperEvalPaper() {
     }
 
     function isSmartAnswerMatch(rawUser, expected, unit, qMeta) {
+      if (qMeta && qMeta.strictScoring) {
+        const uStrict = String(rawUser || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        const eStrict = String(expected || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        return Boolean(uStrict && uStrict === eStrict);
+      }
       if (window.PinyinEngine && isPinyinAnswerItem(qMeta, expected)) {
         return window.PinyinEngine.isMatch(rawUser, expected, {
           ignoreTone: Boolean(appState.pinyinIgnoreTone)
@@ -19859,6 +19891,18 @@ ${blocks}
         if (g === 'p3' && s === 'eng') {
           return [
             {
+              id: 'p3_eng_final_2027',
+              label: '🏆 2026–2027 First Term Final Exam (Parts A–G・100 marks)',
+              isEngFinalMock: true,
+              mockId: 'MOCK-P3_ENG-FINAL-2027',
+              vocabWords: ['bottles', 'soft drink cans', 'Christmas', 'Mid-Autumn', 'turn off', 'goldfish', 'pick up', 'February'],
+              vocabNote: '不供詞填充（Exam Vocabulary List）・嚴格拼寫／全對才給分',
+              idiomWords: [],
+              pinyinDesc: 'Part A Vocabulary (No word bank) · Part B Numbers 1–100 / cm / kg / g full spelling · Part C Grammar Units 1–5 (do/does, and/but, how many/much, a few/a little, partitives, in/on/at) · Part D Mixed Tenses & Verb Forms · Part E Frequency Adverbs · Part F Reader (The Lost Key) & Phrasal Verbs · Part G Writing (Picture Description, min. 40 words & 2 paragraphs, Present Tense)',
+              dictScope: getDictationOptions('p3', 'eng')[0].items,
+              dictSummary: '2026–2027 P.3 First Term Final Exam Dictation Scope (6 sentences)'
+            },
+            {
               id: 'p3_eng_eval1', label: '📘 Term 1 Assessment 1 (Units 1–2 Vocab & Adverbs)',
               units: ['u1', 'u2'], wb: ['unit_vocab', 'freq_timetable'],
               vocabWords: ['farm', 'sheep', 'duck', 'picnic', 'sandwich', 'always', 'usually', 'sometimes', 'never'],
@@ -19909,6 +19953,18 @@ ${blocks}
           ];
         }
         return [
+          {
+            id: 'p6_eng_final_2027',
+            label: '🏆 2026–2027 First Term Final Exam (Parts A–I・100 marks)',
+            isEngFinalMock: true,
+            mockId: 'MOCK-P6_ENG-FINAL-2027',
+            vocabWords: ['part-time job', 'impolite', 'archaeologist', 'treasures', 'cotton', 'silk', 'junk food', 'diet', 'author', 'mystery'],
+            vocabNote: '不供詞填充（Units 1–5）・嚴格拼寫／全對才給分',
+            idiomWords: [],
+            pinyinDesc: 'Part A Vocabulary (Units 1–5, No word bank) · Part B Prepositions (made of/from/in/into, cut into, used for, tried on, mixed with, decorated with, taken out) · Part C Verb Forms & Tenses · Part D Parts of Speech (Units 3–5) · Part E used to / didn\'t use to · Part F Passive Voice (Fill + Rewrite: Present/Past/Will) · Part G Present Perfect Sentence Writing · Part H Reader (Food Around the World Ch.1–5) · Part I Writing (min. 3 paragraphs & 80 words)',
+            dictScope: getDictationOptions('p6', 'eng')[0].items,
+            dictSummary: '2026–2027 P.6 First Term Final Exam Unseen Dictation (5 passages)'
+          },
           {
             id: 'p6_eng_exam1', label: '🏆 Term 1 Exam Full Paper (Parts A–K・100 marks)',
             legacyGrade: 'eng_p6_term1_exam',
@@ -20081,6 +20137,122 @@ ${blocks}
         }
       }
 
+      const _engFinalMockCache = {};
+      function getEngFinalMockData(g) {
+        if (_engFinalMockCache[g]) return _engFinalMockCache[g];
+        if (g === 'p3' && window.CURRICULUM_P3?.eng?.finalExamMock) return window.CURRICULUM_P3.eng.finalExamMock;
+        if (g === 'p6' && window.CURRICULUM_P6?.eng?.finalExamMock) return window.CURRICULUM_P6.eng.finalExamMock;
+        return null;
+      }
+
+      // Async refresh from data/approved/*.json when running over HTTP/HTTPS (non-blocking, offline-safe)
+      function prefetchEngFinalMockJson(g) {
+        if (!/^https?:/.test(location.protocol) || _engFinalMockCache[g]) return;
+        const file = g === 'p3' ? './data/approved/p3_eng_final_exam.json' : './data/approved/p6_eng_final_exam.json';
+        fetch(`${file}?t=${Date.now()}`, { cache: 'no-store' })
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => {
+            if (data && Array.isArray(data.sections) && data.sections.length) {
+              _engFinalMockCache[g] = data;
+            }
+          })
+          .catch(() => {});
+      }
+
+      function generateEngFinalMockPaper(g) {
+        prefetchEngFinalMockJson(g);
+        const mock = getEngFinalMockData(g);
+        if (!mock || !Array.isArray(mock.sections)) {
+          showToast('找不到英文期考模擬試卷 JSON 資料！', '⚠️');
+          return;
+        }
+        const safeTitle = mock.hide_school_name ? '小學模擬練習卷' : (window.sanitizeSchoolTitle ? window.sanitizeSchoolTitle(mock.title, '小學模擬練習卷') : '小學模擬練習卷');
+        const questions = [];
+        const customSectionMeta = {};
+
+        mock.sections.forEach((sec, sIdx) => {
+          const partNum = sIdx + 1;
+          const isPartA = sec.section_id === 'A';
+          const strictTag = isPartA ? ' ・ No word bank / 嚴格拼寫／全對才給分' : '';
+          customSectionMeta[partNum] = {
+            title: `${sec.title} (${sec.marks} marks)${strictTag}`,
+            gridCols: 'grid-cols-1 gap-y-3'
+          };
+
+          const instrBoxHtml = sec.instructions
+            ? `<div class="mb-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-700 leading-relaxed"><strong>Instructions:</strong> ${escapeHtmlInline(sec.instructions)}${isPartA ? '<div class="mt-1 font-bold text-rose-700">⚠️ 不提供 Word Bank，須嚴格拼寫／全對才給分（strict_scoring: true）。</div>' : ''}</div>`
+            : '';
+
+          (sec.questions || []).forEach((item, qIdx) => {
+            const qNo = `${sec.section_id}${item.number}`;
+            const isStrict = Boolean(item.strict_scoring || isPartA);
+            const rawPrompt = String(item.prompt || '');
+            const blankCount = (rawPrompt.match(/_{4,}/g) || []).length;
+            let mappedType = 'single';
+            let mappedPrompt = rawPrompt;
+            let mappedAns = item.answer;
+            let wideInput = false;
+
+            if (item.type === 'essay') {
+              mappedType = 'essay';
+              wideInput = true;
+            } else if (Array.isArray(item.answer)) {
+              mappedType = 'multi';
+              let bi = 0;
+              mappedPrompt = rawPrompt.replace(/_{4,}/g, () => `[[${bi++}]]`);
+              // Safety: if answer array has more items than blanks, keep remaining placeholders clean
+              mappedAns = item.answer.map(x => String(x));
+            } else if (blankCount === 1) {
+              mappedType = 'single';
+              mappedPrompt = rawPrompt.replace(/_{4,}/, '[[0]]');
+              mappedAns = String(item.answer ?? '');
+            } else {
+              mappedType = 'single';
+              mappedAns = String(item.answer ?? '');
+              wideInput = ['short_answer', 'sentence_rewrite', 'sentence_writing'].includes(item.type);
+            }
+
+            const explainParts = [];
+            if (isStrict) explainParts.push('評分準則：嚴格拼寫／全對才給分');
+            if (item.type === 'essay') {
+              explainParts.push('開放式寫作題，請家長／老師按評分標準批改。');
+            } else {
+              explainParts.push(`Standard Answer: <strong>${escapeHtmlInline(Array.isArray(mappedAns) ? mappedAns.join(' / ') : mappedAns)}</strong>`);
+            }
+
+            const minWordMatch = rawPrompt.match(/min\.?\s*(\d+)\s*words/i) || String(sec.instructions || '').match(/at least\s*(\d+)\s*words/i);
+            questions.push({
+              no: qNo,
+              part: partNum,
+              marks: Number(item.marks) || 0,
+              type: mappedType,
+              prompt: mappedPrompt,
+              ans: mappedAns,
+              strictScoring: isStrict,
+              wideInput,
+              minWords: minWordMatch ? Number(minWordMatch[1]) : 0,
+              sectionHeaderHtml: qIdx === 0 ? instrBoxHtml : null,
+              explain: explainParts.join('｜')
+            });
+          });
+        });
+
+        appState.examGenMode = 'template';
+        appState.grade = g === 'p3' ? 'eng_p3u3' : 'eng_p6_term1_exam';
+        appState.currentPaper = {
+          seedId: mock.id || `MOCK-${g.toUpperCase()}_ENG-FINAL-2027`,
+          isEnglishPaper: true,
+          isEngFinalMock: true,
+          hideSchoolName: Boolean(mock.hide_school_name),
+          customTitle: safeTitle,
+          customSubtitle: `${g === 'p3' ? 'P.3' : 'P.6'} English First Term Final Mock Exam（${mock.full_marks || 100} marks・${mock.time_allowed_minutes || 45} mins）`,
+          durationMinutes: mock.time_allowed_minutes || (g === 'p3' ? 45 : 50),
+          maxMarks: mock.full_marks || 100,
+          customSectionMeta,
+          questions
+        };
+      }
+
       window.runCeMockGenerate = function() {
         const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
         const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
@@ -20100,7 +20272,9 @@ ${blocks}
           appState.pinyinDirection = domPyDir;
         }
 
-        if (cur.isTermPreset && s === 'chi') {
+        if (cur.isEngFinalMock && s === 'eng') {
+          generateEngFinalMockPaper(g);
+        } else if (cur.isTermPreset && s === 'chi') {
           appState.examGenMode = 'scope';
           appState.chiExamPresetActive = true;
           appState.chiExcludedWords = new Set();
@@ -21505,4 +21679,16 @@ ${blocks}
     })();
   </script>
 </body>
+</html>
+Pid === 'p3' ? 'p3' : 'p6';
+        appState.wizardSubject = 'chi';
+        UX.ceSubMode = 'mock';
+        window.setPrintFontSize(appState.printFontSize || '16pt', true);
+        window.syncWizardUI();
+        window.runCeMockGenerate();
+      };
+    })();
+  </script>
+</body>
+</html>
 </html>

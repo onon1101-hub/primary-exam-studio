@@ -20,6 +20,14 @@
       "focusTopics": ["五位數缺位補零與組數極值", "非零起點量尺轉mm", "12小時跨午時間推算", "多位數乘法巧算與文字陷阱"]
     },
     {
+      "grade": "P3",
+      "subject": "eng",
+      "blueprint": "syllabus/p3/eng.md",
+      "weight": 2,
+      "active": true,
+      "focusTopics": ["Part A不供詞填充(嚴格拼寫)", "Numbers 1-100及cm/kg/g完整拼寫", "Units 1-5文法與Mixed Tenses", "Frequency Adverbs及Reader: The Lost Key"]
+    },
+    {
       "grade": "P4",
       "subject": "chi",
       "blueprint": "syllabus/p4/chi.md",
@@ -66,6 +74,14 @@
       "weight": 2,
       "active": true,
       "focusTopics": ["百分數14大失分陷阱（老師特訓卷）", "容量體積5天特訓與排水法", "圓周與複合面積", "行程圖與往返平均速率陷阱"]
+    },
+    {
+      "grade": "P6",
+      "subject": "eng",
+      "blueprint": "syllabus/p6/eng.md",
+      "weight": 2,
+      "active": true,
+      "focusTopics": ["Part A不供詞填充(嚴格拼寫)", "Prepositions與Parts of Speech", "used to與Passive Voice(含改寫)", "Present Perfect造句與Reader: Food Around the World"]
     }
   ]
 }
