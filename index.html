@@ -19903,6 +19903,17 @@ ${blocks}
               dictSummary: '2026–2027 P.3 First Term Final Exam Dictation Scope (6 sentences)'
             },
             {
+              id: 'p3_eng_vocab_full_bank',
+              label: '📚 Vocabulary 不供詞填充全覆蓋卷（18 詞 × 5 份題庫池）',
+              isEngVocabFullBank: true,
+              vocabWords: (window.CURRICULUM_P3?.eng?.vocabBankPool?.target_words) || ['bottles', 'soft drink cans', 'Christmas', 'Mid-Autumn', 'turn off', 'goldfish', 'pick up', 'February'],
+              vocabNote: '全詞彙必出 1 題・不供詞填充・Fisher-Yates 洗牌・嚴格拼寫／全對才給分',
+              idiomWords: [],
+              pinyinDesc: '每次從未使用題庫池隨機抽取（18 詞 × 5 句 = 90 題），使用率 ≥ 80% 自動提示補充新一輪 5 份卷。',
+              dictScope: getDictationOptions('p3', 'eng')[0].items,
+              dictSummary: 'P.3 Exam Vocabulary List Full Coverage (18 words)'
+            },
+            {
               id: 'p3_eng_eval1', label: '📘 Term 1 Assessment 1 (Units 1–2 Vocab & Adverbs)',
               units: ['u1', 'u2'], wb: ['unit_vocab', 'freq_timetable'],
               vocabWords: ['farm', 'sheep', 'duck', 'picnic', 'sandwich', 'always', 'usually', 'sometimes', 'never'],
@@ -19964,6 +19975,17 @@ ${blocks}
             pinyinDesc: 'Part A Vocabulary (Units 1–5, No word bank) · Part B Prepositions (made of/from/in/into, cut into, used for, tried on, mixed with, decorated with, taken out) · Part C Verb Forms & Tenses · Part D Parts of Speech (Units 3–5) · Part E used to / didn\'t use to · Part F Passive Voice (Fill + Rewrite: Present/Past/Will) · Part G Present Perfect Sentence Writing · Part H Reader (Food Around the World Ch.1–5) · Part I Writing (min. 3 paragraphs & 80 words)',
             dictScope: getDictationOptions('p6', 'eng')[0].items,
             dictSummary: '2026–2027 P.6 First Term Final Exam Unseen Dictation (5 passages)'
+          },
+          {
+            id: 'p6_eng_vocab_full_bank',
+            label: '📚 Vocabulary 不供詞填充全覆蓋卷（20 詞 × 5 份題庫池）',
+            isEngVocabFullBank: true,
+            vocabWords: (window.CURRICULUM_P6?.eng?.vocabBankPool?.target_words) || ['part-time job', 'impolite', 'archaeologist', 'treasures', 'cotton', 'silk', 'junk food', 'diet', 'author', 'mystery'],
+            vocabNote: '全詞彙必出 1 題・不供詞填充・Fisher-Yates 洗牌・嚴格拼寫／全對才給分',
+            idiomWords: [],
+            pinyinDesc: '每次從未使用題庫池隨機抽取（20 詞 × 5 句 = 100 題），使用率 ≥ 80% 自動提示補充新一輪 5 份卷。',
+            dictScope: getDictationOptions('p6', 'eng')[0].items,
+            dictSummary: 'P.6 Units 1–5 Vocabulary Full Coverage (20 words)'
           },
           {
             id: 'p6_eng_exam1', label: '🏆 Term 1 Exam Full Paper (Parts A–K・100 marks)',
@@ -20061,6 +20083,13 @@ ${blocks}
             <div><strong class="text-slate-700">${s === 'chi' ? '📌 詞語範圍（不供詞填充）：' : '📌 Vocabulary Scope:'}</strong><br><span class="text-slate-600">${vocabText || '（涵蓋本試卷核心詞彙）'}</span></div>
             ${idiomText ? `<div class="pt-1 border-t border-slate-200/70"><strong class="text-slate-700">🏮 成語範圍（供詞選填・${g === 'p3' ? 'P3 專屬' : 'P6 專屬'}）：</strong><br><span class="text-slate-600">${idiomText}</span></div>` : ''}
             <div class="pt-1 border-t border-slate-200/70"><strong class="text-slate-700">${s === 'chi' ? '🗣️ 拼音／語文重點：' : '📝 Grammar & Skills:'}</strong><br><span class="text-slate-600">${cur.pinyinDesc || '—'}</span></div>
+            ${cur.isEngVocabFullBank && typeof window.getEngVocabPoolStats === 'function' ? (() => {
+              const st = window.getEngVocabPoolStats(g);
+              if (!st) return '';
+              return `<div class="pt-1 border-t border-slate-200/70 text-[11px] ${st.needsReplenish ? 'text-amber-700 font-bold' : 'text-emerald-700'}">
+                ${st.needsReplenish ? `⚠️ 此範圍題庫使用率已達 ${st.usagePct}%（${st.usedCount}/${st.totalItems} 題），需要生成新一輪 5 份卷的新題目！` : `📊 題庫池進度：已用 ${st.usedCount}/${st.totalItems} 題（${st.usagePct}%・剩餘 ${st.unusedCount} 題未出）`}
+              </div>`;
+            })() : ''}
             <div class="pt-1 border-t border-slate-200/70"><strong class="text-slate-700">🎙️ 考試默書範圍：</strong><br><span class="text-slate-600">${cur.dictSummary || '—'}</span></div>
           `;
         }
@@ -20253,6 +20282,324 @@ ${blocks}
         };
       }
 
+      // ---------- English Vocabulary Full-Coverage Bank Pool Engine (P3 & P6) ----------
+      const _engVocabBankCache = {};
+      const ENG_VOCAB_THRESHOLD = 0.8;
+
+      function fisherYatesShuffle(arr) {
+        const out = arr.slice();
+        for (let i = out.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = out[i];
+          out[i] = out[j];
+          out[j] = tmp;
+        }
+        return out;
+      }
+
+      function engVocabUsedKey(g) { return `pes_eng_vocab_used_${g}`; }
+      function engVocabCustomKey(g) { return `pes_eng_vocab_custom_${g}`; }
+
+      function getEngVocabUsedSet(g) {
+        try {
+          const raw = localStorage.getItem(engVocabUsedKey(g));
+          const arr = raw ? JSON.parse(raw) : [];
+          return new Set(Array.isArray(arr) ? arr : []);
+        } catch (e) {
+          return new Set();
+        }
+      }
+
+      function saveEngVocabUsedSet(g, set) {
+        try {
+          localStorage.setItem(engVocabUsedKey(g), JSON.stringify(Array.from(set)));
+        } catch (e) {}
+      }
+
+      function getEngVocabCustomItems(g) {
+        try {
+          const raw = localStorage.getItem(engVocabCustomKey(g));
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveEngVocabCustomItems(g, arr) {
+        try {
+          localStorage.setItem(engVocabCustomKey(g), JSON.stringify(arr));
+        } catch (e) {}
+      }
+
+      function prefetchEngVocabBankJson(g) {
+        if (!/^https?:/.test(location.protocol) || _engVocabBankCache[g]) return;
+        const file = g === 'p3' ? './data/approved/p3_eng_vocab_bank.json' : './data/approved/p6_eng_vocab_bank.json';
+        fetch(`${file}?t=${Date.now()}`, { cache: 'no-store' })
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => {
+            if (data && Array.isArray(data.items) && data.items.length) {
+              _engVocabBankCache[g] = data;
+            }
+          })
+          .catch(() => {});
+      }
+
+      function getMergedEngVocabPool(g) {
+        const base = _engVocabBankCache[g]
+          || (g === 'p3' ? window.CURRICULUM_P3?.eng?.vocabBankPool : window.CURRICULUM_P6?.eng?.vocabBankPool);
+        if (!base || !Array.isArray(base.items)) return null;
+        const custom = getEngVocabCustomItems(g);
+        const seenIds = new Set();
+        const mergedItems = [];
+        [...base.items, ...custom].forEach(it => {
+          if (!it || !it.question_id || seenIds.has(it.question_id)) return;
+          seenIds.add(it.question_id);
+          mergedItems.push(it);
+        });
+        const targetWords = Array.isArray(base.target_words) && base.target_words.length
+          ? base.target_words.slice()
+          : Array.from(new Set(mergedItems.map(x => x.target_word)));
+        return { ...base, target_words: targetWords, items: mergedItems };
+      }
+
+      window.getEngVocabPoolStats = function(g) {
+        const pool = getMergedEngVocabPool(g);
+        if (!pool) return null;
+        const usedSet = getEngVocabUsedSet(g);
+        const totalItems = pool.items.length;
+        let usedCount = 0;
+        const byWord = {};
+        pool.target_words.forEach(w => { byWord[w] = { total: 0, used: 0, unused: 0 }; });
+        pool.items.forEach(it => {
+          const w = it.target_word;
+          if (!byWord[w]) byWord[w] = { total: 0, used: 0, unused: 0 };
+          byWord[w].total++;
+          if (usedSet.has(it.question_id) || it.used === true) {
+            usedCount++;
+            byWord[w].used++;
+          } else {
+            byWord[w].unused++;
+          }
+        });
+        const usageRatio = totalItems > 0 ? usedCount / totalItems : 0;
+        const threshold = Number(pool.replenish_threshold) || ENG_VOCAB_THRESHOLD;
+        return {
+          grade: g.toUpperCase(),
+          totalWords: pool.target_words.length,
+          totalItems,
+          usedCount,
+          unusedCount: Math.max(0, totalItems - usedCount),
+          usageRatio,
+          usagePct: Math.round(usageRatio * 100),
+          thresholdPct: Math.round(threshold * 100),
+          needsReplenish: usageRatio >= threshold,
+          byWord
+        };
+      };
+
+      window.buildEngVocabReplenishPrompt = function(g) {
+        const pool = getMergedEngVocabPool(g);
+        if (!pool) return '';
+        const lines = [
+          `請為香港小學 ${g.toUpperCase()} 英文科「不供詞填充（Vocabulary）」題庫池，為以下每一個詞語各額外生成 5 條全新、語境與句型完全不同的填充題（即新一輪 5 份不重複試卷）。`,
+          `規則：`,
+          `1. 必須避開下方列出的所有舊例句，不可重複情境或句式。`,
+          `2. 每題不可提供 Word Bank，題面不可洩漏答案詞語，並保留長底線 __________________。`,
+          `3. 嚴格拼寫計分（strict_scoring: true），不可出現任何真實學校名稱或學生姓名。`,
+          `4. 只輸出合法 JSON 陣列（每項必須含 question_id, target_word, prompt, answer, marks, strict_scoring, used）：`,
+          `[{"question_id":"${g.toUpperCase()}-V-NEW-01","target_word":"...","prompt":"... __________________ ...","answer":"...","marks":2,"strict_scoring":true,"used":false}]`,
+          ``,
+          `待補充詞彙與需避開的舊例句：`
+        ];
+        pool.target_words.forEach(w => {
+          const olds = pool.items.filter(it => it.target_word === w).map(it => `  - ${it.prompt}`);
+          lines.push(`• ${w}（需新增 5 條全新句，避開以下 ${olds.length} 句）：`);
+          lines.push(...olds);
+        });
+        return lines.join('\n');
+      };
+
+      window.exportEngVocabReplenishPrompt = function(g) {
+        const text = window.buildEngVocabReplenishPrompt(g);
+        if (!text) return showToast('找不到題庫資料！', '⚠️');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${g}_eng_vocab_replenish_prompt.txt`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        showToast(`已匯出並複製 ${g.toUpperCase()} 待補充 Prompt（避開舊例句）！`, '📤');
+      };
+
+      window.importEngVocabBatchJson = function(g, rawText) {
+        const pool = getMergedEngVocabPool(g);
+        if (!pool) return { ok: false, added: 0, error: 'Missing base pool' };
+        let parsed;
+        try {
+          parsed = JSON.parse(String(rawText || '').trim());
+        } catch (e) {
+          return { ok: false, added: 0, error: `JSON 語法錯誤：${e.message}` };
+        }
+        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : null);
+        if (!arr || !arr.length) return { ok: false, added: 0, error: 'JSON 必須為非空題目陣列或含 items 陣列' };
+
+        const existingIds = new Set(pool.items.map(x => x.question_id));
+        const existingPrompts = new Set(pool.items.map(x => String(x.prompt || '').replace(/\s+/g, ' ').trim().toLowerCase()));
+        const custom = getEngVocabCustomItems(g);
+        let added = 0;
+
+        arr.forEach((it, idx) => {
+          if (!it || !it.target_word || !it.prompt || !it.answer) return;
+          const pSig = String(it.prompt).replace(/\s+/g, ' ').trim().toLowerCase();
+          if (existingPrompts.has(pSig)) return;
+          const qid = (it.question_id && !existingIds.has(it.question_id))
+            ? String(it.question_id)
+            : `${g.toUpperCase()}-V-IMP-${Date.now()}-${idx}`;
+          existingIds.add(qid);
+          existingPrompts.add(pSig);
+          custom.push({
+            question_id: qid,
+            target_word: String(it.target_word).trim(),
+            prompt: String(it.prompt).trim(),
+            answer: String(it.answer).trim(),
+            marks: Number(it.marks) || 2,
+            strict_scoring: true,
+            used: false
+          });
+          added++;
+        });
+        saveEngVocabCustomItems(g, custom);
+        return { ok: true, added, stats: window.getEngVocabPoolStats(g) };
+      };
+
+      window.triggerEngVocabBatchImport = function(g) {
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = '.json,application/json';
+        inp.onchange = async () => {
+          const file = inp.files?.[0];
+          if (!file) return;
+          const text = await file.text();
+          const res = window.importEngVocabBatchJson(g, text);
+          if (!res.ok) {
+            showToast(res.error || '匯入失敗', '⚠️');
+          } else {
+            showToast(`已成功追加 ${res.added} 條新題目（目前總題數：${res.stats?.totalItems || 0}，使用率：${res.stats?.usagePct || 0}%）！`, '📥');
+            renderCeMockPanel();
+          }
+        };
+        inp.click();
+      };
+
+      window.resetEngVocabUsed = function(g) {
+        saveEngVocabUsedSet(g, new Set());
+        showToast(`已重置 ${g.toUpperCase()} 英文詞彙題庫已用紀錄！`, '↺');
+        renderCeMockPanel();
+      };
+
+      function buildEngVocabReplenishBannerHtml(g, stats) {
+        if (!stats) return '';
+        if (stats.needsReplenish) {
+          return `
+            <div class="mb-3 p-3 rounded-xl bg-amber-50 border-2 border-amber-400 text-amber-950 text-xs space-y-2 no-print">
+              <div class="font-black text-amber-900">⚠️ 此範圍題庫使用率已達 ${stats.usagePct}%（已用 ${stats.usedCount} / ${stats.totalItems} 題，門檻 ${stats.thresholdPct}%），需要生成新一輪 5 份卷的新題目！</div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="window.exportEngVocabReplenishPrompt('${g}')" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold transition">📤 匯出／複製待補充 Prompt（避開舊例句）</button>
+                <button type="button" onclick="window.triggerEngVocabBatchImport('${g}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">📥 匯入補充 JSON（追加題庫）</button>
+                <button type="button" onclick="window.resetEngVocabUsed('${g}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold transition">↺ 重置已用紀錄</button>
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="mb-3 p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-200 text-emerald-900 text-xs flex flex-wrap items-center justify-between gap-2 no-print">
+            <span>📊 題庫池狀態：已用 <strong>${stats.usedCount} / ${stats.totalItems}</strong> 題（使用率 <strong>${stats.usagePct}%</strong>・剩餘 ${stats.unusedCount} 題未出・達 ${stats.thresholdPct}% 自動提醒補充）</span>
+            <button type="button" onclick="window.triggerEngVocabBatchImport('${g}')" class="px-2 py-0.5 rounded bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold transition">📥 追加新題 JSON</button>
+          </div>`;
+      }
+
+      function generateEngVocabFullBankPaper(g) {
+        prefetchEngVocabBankJson(g);
+        const pool = getMergedEngVocabPool(g);
+        if (!pool || !Array.isArray(pool.items) || !pool.items.length) {
+          showToast('找不到英文詞彙題庫池資料！', '⚠️');
+          return;
+        }
+        const usedSet = getEngVocabUsedSet(g);
+        const picked = [];
+        let exhaustedWords = 0;
+
+        pool.target_words.forEach(word => {
+          const candidates = pool.items.filter(it => it.target_word === word);
+          if (!candidates.length) return;
+          const unused = candidates.filter(it => !usedSet.has(it.question_id) && it.used !== true);
+          let chosen;
+          if (unused.length > 0) {
+            chosen = unused[Math.floor(Math.random() * unused.length)];
+          } else {
+            exhaustedWords++;
+            chosen = candidates[Math.floor(Math.random() * candidates.length)];
+          }
+          picked.push(chosen);
+          usedSet.add(chosen.question_id);
+        });
+
+        saveEngVocabUsedSet(g, usedSet);
+        const shuffled = fisherYatesShuffle(picked);
+        const stats = window.getEngVocabPoolStats(g);
+        const headerHtml = buildEngVocabReplenishBannerHtml(g, stats)
+          + `<div class="mb-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-700 leading-relaxed"><strong>Instructions:</strong> Fill in each blank with the most suitable word. <strong>No word bank is provided.</strong> Every vocabulary item in the scope is tested once in random order.<div class="mt-1 font-bold text-rose-700">⚠️ 不設 Word Bank，須嚴格拼寫／全對才給分（strict_scoring: true）。${exhaustedWords ? `（有 ${exhaustedWords} 個詞語已完成全部舊題，請匯入新一輪補充題庫）` : ''}</div></div>`;
+
+        const questions = shuffled.map((it, idx) => {
+          const qNo = String(idx + 1);
+          const rawPrompt = String(it.prompt || '');
+          const mappedPrompt = rawPrompt.replace(/_{4,}/, '[[0]]');
+          return {
+            no: qNo,
+            part: 1,
+            marks: Number(it.marks) || 2,
+            type: 'single',
+            prompt: mappedPrompt,
+            ans: String(it.answer || it.target_word),
+            strictScoring: true,
+            questionId: it.question_id,
+            targetWord: it.target_word,
+            sectionHeaderHtml: idx === 0 ? headerHtml : null,
+            explain: `ID: <code>${escapeHtmlInline(it.question_id)}</code>｜目標詞彙：<strong>${escapeHtmlInline(it.target_word)}</strong>｜評分準則：嚴格拼寫／全對才給分`
+          };
+        });
+
+        const totalMarks = questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0);
+        const roundNo = Math.max(1, Math.min(5, Math.ceil((stats?.usedCount || 1) / Math.max(1, pool.target_words.length))));
+
+        appState.examGenMode = 'template';
+        appState.grade = g === 'p3' ? 'eng_p3u3' : 'eng_p6_term1_exam';
+        appState.currentPaper = {
+          seedId: `VOCAB-${g.toUpperCase()}-R${roundNo}-${Date.now().toString().slice(-4)}`,
+          isEnglishPaper: true,
+          isEngVocabFullBank: true,
+          hideSchoolName: true,
+          customTitle: '小學模擬練習卷',
+          customSubtitle: `${g === 'p3' ? 'P.3 Exam Vocabulary List' : 'P.6 Units 1–5 Vocabulary'} — 不供詞填充全覆蓋卷（${questions.length} 詞全出・${totalMarks} marks・題庫使用率 ${stats?.usagePct || 0}%）`,
+          durationMinutes: g === 'p3' ? 20 : 25,
+          maxMarks: totalMarks,
+          customSectionMeta: {
+            1: {
+              title: `Part A: Vocabulary — Full Coverage (${questions.length} questions, ${totalMarks} marks) ・ No word bank / 嚴格拼寫／全對才給分`,
+              gridCols: 'grid-cols-1 gap-y-3'
+            }
+          },
+          questions
+        };
+
+        if (stats && stats.needsReplenish) {
+          showToast(`⚠️ 此範圍題庫使用率已達 ${stats.usagePct}%（≥80%），需要生成新一輪 5 份卷的新題目！`, '⚠️');
+        }
+      }
+
       window.runCeMockGenerate = function() {
         const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
         const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
@@ -20272,7 +20619,9 @@ ${blocks}
           appState.pinyinDirection = domPyDir;
         }
 
-        if (cur.isEngFinalMock && s === 'eng') {
+        if (cur.isEngVocabFullBank && s === 'eng') {
+          generateEngVocabFullBankPaper(g);
+        } else if (cur.isEngFinalMock && s === 'eng') {
           generateEngFinalMockPaper(g);
         } else if (cur.isTermPreset && s === 'chi') {
           appState.examGenMode = 'scope';
