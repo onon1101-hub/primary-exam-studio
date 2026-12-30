@@ -5,3 +5,5 @@ desktop/app/
 _site/
 .DS_Store
 *.log
+reference/
+*.pdf

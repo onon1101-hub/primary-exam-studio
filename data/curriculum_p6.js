@@ -842,6 +842,1171 @@
   };
 
   // ---------------------------------------------------------------------------
+  // 【作文廿四味】結構化中文作文題庫 (P6_CHI_WRITING_BANK)
+  // 僅提取寫作題目、結構重點、審題避雷、詳略大綱與佳詞諺語（嚴禁抄襲整篇範文）
+  const P6_CHI_WRITING_BANK = {
+  "practical": [
+    {
+      "id": "p6_prac_01",
+      "genre": "practical",
+      "subType": "書信",
+      "targetRole": "平輩",
+      "recipient": "表哥",
+      "selfRole": "表弟／表妹",
+      "title": "給在外國留學表哥的信（問候與假期分享）",
+      "requirement": "你聽說到英國讀書的表哥最近生病了。試寫一封書信，關心表哥的身體並提醒他多休息，分享你在剛過去假期的充實活動，最後告訴他暑假會去探望他。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：寫給表哥屬於平輩（用「你」），內容須涵蓋「問候生病＋勸慰休息」、「分享假期活動」、「預告暑假探望」三個任務；注意書信格式：「祝」入兩格、祝願語頂格、階梯式下款及日期。",
+      "outline": [
+        {
+          "stage": "上款＋問候與目的",
+          "guide": "頂格稱呼表哥加冒號；空兩格關懷他生病的情況，叮囑按時吃藥、多喝溫水。",
+          "vocab": "掛念、操勞、按時、保重",
+          "detail": "略寫"
+        },
+        {
+          "stage": "正文一：假期活動詳寫",
+          "guide": "詳寫一項最充實的假期活動（如遠足或參觀展覽），描寫過程與所見所感。",
+          "vocab": "充實、流連忘返、心曠神怡、印象深刻",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "正文二：預告探望與期盼",
+          "guide": "分享暑假探望的計劃，表達期待重聚之情並邀請回信。",
+          "vocab": "期待、重聚、別忘記、回覆",
+          "detail": "略寫"
+        },
+        {
+          "stage": "祝頌語＋下款日期",
+          "guide": "「祝」字入兩格；祝願語「早日康復！」或「學業進步！」頂格；靠右階梯式下款。",
+          "vocab": "早日康復、學業進步",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "掛念",
+        "操勞",
+        "充實",
+        "流連忘返",
+        "心曠神怡",
+        "期待",
+        "重聚",
+        "早日康復"
+      ],
+      "proverbs": [
+        "身體是革命的本錢。",
+        "讀萬卷書，不如行萬里路。"
+      ],
+      "checklist": [
+        "書信五大格式位置完全正確",
+        "同時表達了對表哥健康的關心與具體叮囑",
+        "具體描寫假期活動而非流水帳",
+        "提及暑假探望計劃"
+      ],
+      "openingTip": "萬能開首：你好嗎？聽說你最近身體不舒服，我十分擔心，所以特意寫信來問候你。",
+      "endingTip": "結尾公式：我們全家都很期待暑假到英國探望你。請好好保重，期待你的回信！祝 早日康復！"
+    },
+    {
+      "id": "p6_prac_02",
+      "genre": "practical",
+      "subType": "書信",
+      "targetRole": "師長",
+      "recipient": "校長",
+      "selfRole": "學生",
+      "title": "給校長的信：建議增設校園新職位",
+      "requirement": "學校正收集同學對改善校園生活的意見。試寫一封信給校長，建議增設一個新職位（例如「環保大使」或「圖書推介大使」），說明提出建議的原因、該職位的工作內容及預期成效。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：對象是校長，語氣必須莊重有禮，全程使用敬稱「您」；建議必須具體可行（有背景原因＋職責＋成效），切勿空喊口號，並嚴禁寫上任何真實學校名稱或校長真名。",
+      "outline": [
+        {
+          "stage": "上款＋問候與目的",
+          "guide": "頂格寫「尊敬的校長：」；空兩格問候並開門見山提出增設新職位的建議。",
+          "vocab": "繁重、建議、增設、衷心",
+          "detail": "略寫"
+        },
+        {
+          "stage": "正文一：問題現況與原因",
+          "guide": "說明校園目前觀察到的問題（如資源浪費或閱讀氣氛不足），帶出增設職位的必要性。",
+          "vocab": "觀察、浪費、有見及此、改善",
+          "detail": "略寫"
+        },
+        {
+          "stage": "正文二：工作內容與成效",
+          "guide": "分點詳述新職位的具體職責，並分析實施後對學校的正面好處。",
+          "vocab": "首先、其次、督導、風氣、事半功倍",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "結尾＋祝頌語下款",
+          "guide": "禮貌表示希望校長考慮建議；「祝」入兩格，祝願語用「教安！」或「身體健康！」。",
+          "vocab": "考慮、敬候佳音、教安",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "繁重",
+        "建議",
+        "增設",
+        "觀察",
+        "有見及此",
+        "督導",
+        "事半功倍",
+        "敬候佳音"
+      ],
+      "proverbs": [
+        "勿以善小而不為。",
+        "凡事預則立，不預則廢。"
+      ],
+      "checklist": [
+        "使用敬稱「您」及得體書面語",
+        "沒有出現任何真實校名或校長真名",
+        "有分析校園問題並列出具體職責",
+        "「祝」字入兩格、階梯式下款「學生敬上」"
+      ],
+      "openingTip": "萬能開首：校長您好！您近來公務繁重嗎？我寫這封信給您，是希望能為本校提出一個改善建議。",
+      "endingTip": "結尾公式：以上是我的一些淺見，希望校長您能予以考慮。敬候佳音！祝 教安！"
+    },
+    {
+      "id": "p6_prac_03",
+      "genre": "practical",
+      "subType": "日記",
+      "title": "停電的一個晚上",
+      "requirement": "晚飯時家裏突然停電，四周陷入一片漆黑。在沒有冷氣、電視和手機訊號的情況下，你和家人一起度過了一個意想不到的晚上。試寫一篇日記，記錄當時的情景、家人的互動和你的深層感受。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：日記第一行必須置中寫「日期、星期、天氣」；高小寫日記切勿寫成單純的「開電燈—吃飯—睡覺」流水帳，要寫出停電前後的氣氛對比，並由事件帶出對科技依賴或珍惜親情的反思。",
+      "outline": [
+        {
+          "stage": "日記格式行＋開首",
+          "guide": "置中寫日期、星期、天氣；開首點明停電令人難以忘懷。",
+          "vocab": "驟然、漆黑一片、難以忘懷",
+          "detail": "略寫"
+        },
+        {
+          "stage": "1. 停電瞬間的反應",
+          "guide": "描寫燈光閃滅的一刻、家人最初的驚慌與手忙腳亂找電筒。",
+          "vocab": "閃爍、伸手不見五指、手忙腳亂",
+          "detail": "略寫"
+        },
+        {
+          "stage": "2. 燭光下的溫馨互動",
+          "guide": "詳寫點起蠟燭後，家人放下電子產品聊天、講故事或玩影子遊戲的溫情畫面。",
+          "vocab": "搖曳、娓娓道來、笑聲迴盪、溫馨",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "3. 恢復供電與反思",
+          "guide": "燈亮了，但我卻依依不捨，反思平日沉迷電子產品忽略了彼此。",
+          "vocab": "豁然開朗、依依不捨、恍然大悟、珍惜",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "漆黑一片",
+        "伸手不見五指",
+        "手忙腳亂",
+        "搖曳",
+        "娓娓道來",
+        "笑聲迴盪",
+        "恍然大悟",
+        "珍惜"
+      ],
+      "proverbs": [
+        "塞翁失馬，焉知非福。",
+        "家和萬事興。"
+      ],
+      "checklist": [
+        "第一行置中寫日期＋星期＋天氣",
+        "有運用環境描寫營造漆黑與燭光的對比",
+        "詳寫了家人的對話與溫馨互動",
+        "結尾有反思科技與親情的立意昇華"
+      ],
+      "openingTip": "萬能開首：今天晚飯時突然停電，全屋陷入一片黑暗，卻意外地成了我最難忘的一個晚上。",
+      "endingTip": "結尾公式：原來我們平常太依賴電子產品，反而少了與家人談天。這場停電真是「塞翁失馬，焉知非福」啊！"
+    },
+    {
+      "id": "p6_prac_04",
+      "genre": "practical",
+      "subType": "週記",
+      "title": "幫親戚照顧寵物一星期",
+      "requirement": "這星期叔叔一家到外地旅行，把可愛的小狗託付給你照顧。試寫一篇週記，記錄這七天照顧牠的經歷（可重點挑選其中最深刻的三件事），並寫出你對責任心的體會。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：週記第一行必須置中寫出完整的七日日期範圍（例如：一月七日至一月十三日），切勿只寫一天日期！內容忌用「星期一……星期二……星期三……」流水帳，應精選最具代表性的事件詳寫。",
+      "outline": [
+        {
+          "stage": "週記格式行＋開首",
+          "guide": "置中寫七日日期範圍；開首交代時間、人物、託管原因與最初的心情。",
+          "vocab": "託付、興致勃勃、躍躍欲試",
+          "detail": "略寫"
+        },
+        {
+          "stage": "1. 初遇與適應",
+          "guide": "簡寫小狗剛來時的表現，以及自己的準備。",
+          "vocab": "機靈、東張西望、忐忑不安",
+          "detail": "略寫"
+        },
+        {
+          "stage": "2. 精選深刻事件",
+          "guide": "詳寫照顧時遇到的挑戰（如半夜吠叫或打翻食物）與後來建立默契的快樂瞬間。",
+          "vocab": "手忙腳亂、耐心安撫、默契、活蹦亂跳",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "3. 總結感受與道理",
+          "guide": "叔叔接回小狗時的不捨，總結這星期的成長與責任感。",
+          "vocab": "依依不捨、責任感、獲益良多",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "託付",
+        "興致勃勃",
+        "忐忑不安",
+        "手忙腳亂",
+        "耐心安撫",
+        "默契",
+        "依依不捨",
+        "責任感"
+      ],
+      "proverbs": [
+        "愛護生命，責無旁貸。",
+        "一分耕耘，一分收穫。"
+      ],
+      "checklist": [
+        "第一行置中寫完整七日日期範圍",
+        "沒有寫成七天流水帳，有詳略取捨",
+        "有具體動作與小狗神態描寫",
+        "結尾點明對責任心的體會"
+      ],
+      "openingTip": "萬能開首：這星期叔叔一家到日本旅行，於是把小狗託付給我照顧，展開了我充實又難忘的「小主人」一週。",
+      "endingTip": "結尾公式：總結這一星期的經歷，我體會到照顧生命需要極大的耐性與責任感，令我獲益良多。"
+    },
+    {
+      "id": "p6_prac_05",
+      "genre": "practical",
+      "subType": "週記",
+      "title": "預備考試的一週",
+      "requirement": "下星期就是學期考試，這一週你每天都在安排溫習和克服懶散。試寫一篇週記，挑選其中最深刻的兩至三天溫習經歷，並寫出你對時間管理與學習態度的領悟。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：週記日期必須涵蓋整整七日；寫溫習過程切勿只重複「我溫中文、我溫數學」，要寫出心理掙扎（如想玩手機 vs 堅持專注）與具體改善方法（訂時間表、請教老師）。",
+      "outline": [
+        {
+          "stage": "週記格式行＋開首",
+          "guide": "置中寫七日日期範圍；交代考試將近的緊張氣氛。",
+          "vocab": "迫在眉睫、如坐針氈、決心",
+          "detail": "略寫"
+        },
+        {
+          "stage": "1. 遇上誘惑與低潮",
+          "guide": "簡寫最初進度緩慢、分心或遇到難題的挫折感。",
+          "vocab": "分心、焦頭爛額、灰心",
+          "detail": "略寫"
+        },
+        {
+          "stage": "2. 調整心態與堅持",
+          "guide": "詳寫怎樣痛定思痛、關掉干擾、按時間表攻克難題的微動作與心理轉變。",
+          "vocab": "痛定思痛、聚精會神、迎刃而解、豁然開朗",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "3. 總結領悟與期盼",
+          "guide": "總結這週的收穫，點出平日勤奮與時間管理的重要。",
+          "vocab": "胸有成竹、持之以恆、收穫",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "迫在眉睫",
+        "焦頭爛額",
+        "痛定思痛",
+        "聚精會神",
+        "迎刃而解",
+        "豁然開朗",
+        "胸有成竹",
+        "持之以恆"
+      ],
+      "proverbs": [
+        "一寸光陰一寸金，寸金難買寸光陰。",
+        "書山有路勤為徑，學海無涯苦作舟。"
+      ],
+      "checklist": [
+        "週記日期範圍為連續七天",
+        "避開每日流水帳，集中寫心理轉變",
+        "交代了具體有效的溫習策略",
+        "結尾引用名言或諺語作結"
+      ],
+      "openingTip": "萬能開首：考試迫在眉睫，這星期我經歷了一場與「懶惰」和「分心」的激烈較量。",
+      "endingTip": "結尾公式：這星期讓我深刻明白「一寸光陰一寸金」，唯有平日持之以恆，臨考時才能胸有成竹。"
+    },
+    {
+      "id": "p6_prac_06",
+      "genre": "practical",
+      "subType": "通告",
+      "title": "學校「環保舊物交換日」活動通告",
+      "requirement": "學校環保大使團將於下月舉辦「環保舊物交換日」，鼓勵高年級同學把整潔的舊圖書或文具帶回校交換，減少浪費。試以校方名義撰寫一則結構完整、條理分明的通告。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：必須包含通告所有標準要素（置中標題、稱呼、活動宗旨、條列式詳情、注意事項、查詢方法、署名「謹啟」及日期）；嚴禁出現真實學校名稱。",
+      "outline": [
+        {
+          "stage": "標題與稱呼",
+          "guide": "置中寫「通告：環保舊物交換日」；頂格寫「各位家長及同學：」。",
+          "vocab": "謹此通知、宗旨、鼓勵",
+          "detail": "略寫"
+        },
+        {
+          "stage": "活動詳情（條列）",
+          "guide": "清晰列明日期、時間、地點、對象及交換規則（例如每件物品換取一張換領券）。",
+          "vocab": "舉行、禮堂、規則、換領",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "注意事項與查詢",
+          "guide": "列出物品要求（清潔完好、不可含危險品）、回條截止日期及查詢途徑。",
+          "vocab": "注意事項、完整無缺、截止、查詢",
+          "detail": "略寫"
+        },
+        {
+          "stage": "結語＋署名日期",
+          "guide": "禮貌呼籲踴躍參與；靠右寫「校務處謹啟」與日期。",
+          "vocab": "敬希、踴躍支持、謹啟",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "宗旨",
+        "鼓勵",
+        "交換",
+        "規則",
+        "完整無缺",
+        "截止",
+        "踴躍支持",
+        "謹啟"
+      ],
+      "proverbs": [
+        "資源有限，循環再用。",
+        "保護環境，由我做起。"
+      ],
+      "checklist": [
+        "標題置中，語氣客觀莊重",
+        "日期、時間、地點、規則條列清楚",
+        "有寫明回條截止與物品安全要求",
+        "沒有任何真實學校名稱",
+        "靠右正確寫出「謹啟」及日期"
+      ],
+      "openingTip": "萬能開首：為提升同學的環保意識，減少資源浪費，本校特舉辦「環保舊物交換日」，詳情如下：",
+      "endingTip": "結尾公式：如有查詢，歡迎聯絡班主任。敬希各位家長及同學踴躍支持！校務處謹啟"
+    }
+  ],
+  "narrative": [
+    {
+      "id": "p6_nar_01",
+      "genre": "narrative",
+      "subType": "記敘文（經歷）",
+      "title": "一次誤會人的經歷",
+      "requirement": "寫一件你因為未了解真相而誤會了同學或家人的經歷。重點詳寫產生誤會時的心理變化、揭開真相的一刻，以及你學會的道理。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：不要把誤會寫得太兒戲或草率解決！關鍵在於先寫「表面證據令你深信不疑」，再透過「一個小細節／對話」讓真相大白，突出內疚與反省的轉折。",
+      "outline": [
+        {
+          "stage": "開首（倒敘）",
+          "guide": "看到某件物品（如新筆盒或道歉卡），不禁想起那次令自己愧疚不已的誤會。",
+          "vocab": "歷歷在目、愧疚不已、記憶猶新",
+          "detail": "略寫"
+        },
+        {
+          "stage": "1. 起因「起」",
+          "guide": "交代遺失物品或發生小爭執的經過，線索似乎都指向對方。",
+          "vocab": "無影無蹤、嫌疑、認定",
+          "detail": "略寫"
+        },
+        {
+          "stage": "2. 經過「承、轉」",
+          "guide": "詳寫當面質問或冷戰時的動作、語氣與心理掙扎，再揭開意想不到的真相。",
+          "vocab": "氣憤、冷漠、恍然大悟、無地自容",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "3. 結果與感想「合」",
+          "guide": "主動真誠道歉、重修舊好，引出不可只憑表面判斷的道理。",
+          "vocab": "誠懇、重修舊好、銘記於心",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "歷歷在目",
+        "愧疚不已",
+        "無影無蹤",
+        "氣憤",
+        "恍然大悟",
+        "無地自容",
+        "重修舊好",
+        "銘記於心"
+      ],
+      "proverbs": [
+        "耳聽為虛，眼見為實。",
+        "知錯能改，善莫大焉。"
+      ],
+      "checklist": [
+        "運用倒敘法或點題法自然開首",
+        "有詳寫衝突或冷戰時的對話與心理活動",
+        "真相揭露合情合理",
+        "結尾反思深度足夠（不僅是「下次不誤會」）"
+      ],
+      "openingTip": "萬能開首（倒敘）：每當看見筆袋裏那張寫着「沒關係」的小卡片，我就會想起那次誤會好友的經歷……",
+      "endingTip": "結尾公式：這次經歷令我銘記於心：在未查明真相前，切勿輕易懷疑別人，因為「知錯能改，善莫大焉」。"
+    },
+    {
+      "id": "p6_nar_02",
+      "genre": "narrative",
+      "subType": "記敘文（經歷）",
+      "title": "一次難忘的比賽",
+      "requirement": "寫一次令你印象最深刻的比賽（如運動接力、辯論、朗誦或常識問答），詳寫比賽最緊張的高潮瞬間、你的臨場反應及賽後的體會。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：切忌用一半篇幅寫報名與乘車去比賽場地！比賽「關鍵一分鐘」必須用慢動作分解寫法（心跳、掌心汗、觀眾反應、眼神與最後決定）。",
+      "outline": [
+        {
+          "stage": "開首（倒敘）",
+          "guide": "翻開獎狀或舊相片，把思緒拉回那場扣人心弦的比賽。",
+          "vocab": "記憶猶新、扣人心弦",
+          "detail": "略寫"
+        },
+        {
+          "stage": "1. 起因「起」",
+          "guide": "交代比賽項目、賽前的緊張氣氛與自己的目標。",
+          "vocab": "忐忑不安、摩拳擦掌、準備就緒",
+          "detail": "略寫"
+        },
+        {
+          "stage": "2. 經過「承、轉」",
+          "guide": "詳寫途中遇上危機（如一度落後或忘詞），運用慢動作描寫如何冷靜應對並逆轉局勢。",
+          "vocab": "屏息凝神、汗流浹背、咬緊牙關、反敗為勝",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "3. 結果與感想「合」",
+          "guide": "公布賽果的歡呼或遺憾，點出比賽的真正意義在於過程與堅持。",
+          "vocab": "如釋重負、獲益良多、永不言棄",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "扣人心弦",
+        "忐忑不安",
+        "摩拳擦掌",
+        "屏息凝神",
+        "汗流浹背",
+        "咬緊牙關",
+        "如釋重負",
+        "永不言棄"
+      ],
+      "proverbs": [
+        "台上一分鐘，台下十年功。",
+        "友誼第一，比賽第二。"
+      ],
+      "checklist": [
+        "重點篇幅放在比賽高潮，沒有頭重腳輕",
+        "運用慢動作、心理或環境氣氛渲染緊張感",
+        "有描寫身體反應（心跳、手心冒汗等）",
+        "立意超越「贏了很開心」，談及堅持或體育精神"
+      ],
+      "openingTip": "萬能開首：每當望見書架上那枚閃閃發亮的銅牌，那場扣人心弦的接力賽便再次浮現在眼前……",
+      "endingTip": "結尾公式：直到現在，我仍記得終點線前那一刻的熱血。這場比賽讓我明白，結果固然重要，但永不言棄的精神更珍貴。"
+    },
+    {
+      "id": "p6_nar_03",
+      "genre": "narrative",
+      "subType": "記敘文（經歷）",
+      "title": "一次被人責備的經歷",
+      "requirement": "寫一次你因為一時疏忽、貪玩或說謊而被父母或師長嚴厲責備的經歷，重點描寫你從「委屈／生氣」到「反省／認錯」的心理轉折。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：高分關鍵在於寫出真實的「心理變化層次」——不能一被罵就立刻變聖人；先有不甘或委屈，冷靜過後再明白對方的苦心。",
+      "outline": [
+        {
+          "stage": "開首（環境＋心情）",
+          "guide": "用當時陰沉的天氣或安靜的環境烘托難過與羞愧的心情，點出被責備的經歷。",
+          "vocab": "陰霾、刻骨銘心、懊悔",
+          "detail": "略寫"
+        },
+        {
+          "stage": "1. 起因「起」",
+          "guide": "交代自己犯了甚麼錯（如為了玩遊戲忘了完成重要任務）。",
+          "vocab": "一時貪玩、僥倖、釀成",
+          "detail": "略寫"
+        },
+        {
+          "stage": "2. 經過「承、轉」",
+          "guide": "詳寫長輩嚴厲責備時的表情與說話，再寫自己躲進房間從委屈到反思明白苦心。",
+          "vocab": "臉色一沉、啞口無言、淚流滿面、苦口婆心",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "3. 結果與感想「合」",
+          "guide": "主動認錯並得到諒解，明白忠言逆耳的道理。",
+          "vocab": "痛改前非、冰釋前嫌、終身受用",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "刻骨銘心",
+        "懊悔",
+        "僥倖",
+        "臉色一沉",
+        "啞口無言",
+        "苦口婆心",
+        "痛改前非",
+        "終身受用"
+      ],
+      "proverbs": [
+        "良藥苦口利於病，忠言逆耳利於行。",
+        "不經一事，不長一智。"
+      ],
+      "checklist": [
+        "交代清楚犯錯的原因",
+        "有寫出長輩的神態、動作與責備對話",
+        "完整呈現由不服氣／委屈到反省明白的心理轉折",
+        "結尾引用合適名言或諺語"
+      ],
+      "openingTip": "萬能開首：窗外下着毛毛細雨，我的心情也同樣低落，因為我剛剛經歷了一次刻骨銘心的責備。",
+      "endingTip": "結尾公式：正如古語所說「良藥苦口利於病，忠言逆耳利於行」，那次責備成為我成長中珍貴的提醒。"
+    },
+    {
+      "id": "p6_nar_04",
+      "genre": "narrative",
+      "subType": "記敘文（經歷）",
+      "title": "一次先苦後甜的經歷",
+      "requirement": "寫一件你在高小生活中先經歷磨練與挫敗（苦），經過不懈努力與調整方法後，終於迎來成功與突破（甜）的經歷。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：「苦」與「甜」必須形成鮮明對比，而且「由苦轉甜」的轉捩點（你是如何改變方法、克服困難）必須寫得具體可信，不可憑空突然成功。",
+      "outline": [
+        {
+          "stage": "開首（點題／對比）",
+          "guide": "直接點出成功背後往往藏着汗水，帶出這段先苦後甜的經歷。",
+          "vocab": "甘之如飴、磨練、難以忘懷",
+          "detail": "略寫"
+        },
+        {
+          "stage": "1. 起因與初挫「起、承」",
+          "guide": "詳寫剛開始面臨的困難、身體疲累與多次失敗的沮喪（苦）。",
+          "vocab": "枯燥乏味、屢戰屢敗、精疲力竭、垂頭喪氣",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "2. 轉機與突破「轉」",
+          "guide": "在家人或師長啟發下調整方法，堅持反覆練習，終於迎來成功（甜）。",
+          "vocab": "豁然開朗、持之以恆、漸入佳境、喜極而泣",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "3. 結果與感想「合」",
+          "guide": "前後呼應，昇華出「不經一番寒徹骨，怎得梅花撲鼻香」的感悟。",
+          "vocab": "收穫、蛻變、銘記於心",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "甘之如飴",
+        "枯燥乏味",
+        "屢戰屢敗",
+        "精疲力竭",
+        "豁然開朗",
+        "持之以恆",
+        "漸入佳境",
+        "喜極而泣"
+      ],
+      "proverbs": [
+        "不經一番寒徹骨，怎得梅花撲鼻香。",
+        "世上無難事，只怕有心人。"
+      ],
+      "checklist": [
+        "「苦」的困難與「甜」的喜悅對比鮮明",
+        "有清楚交代克服困難的具體方法",
+        "能善用四字成語描寫情緒變化",
+        "結尾昇華道理並首尾呼應"
+      ],
+      "openingTip": "萬能開首：有人說成功就像果實，先要經過風雨的洗禮才能甜美。這段經歷讓我深深體會了「先苦後甜」的滋味。",
+      "endingTip": "結尾公式：正所謂「不經一番寒徹骨，怎得梅花撲鼻香」，這份用汗水換來的甜美，將永遠伴我前行。"
+    },
+    {
+      "id": "p6_nar_05",
+      "genre": "narrative",
+      "subType": "記敘文（成長）",
+      "title": "小學六年最深刻的一件事",
+      "requirement": "回顧六年小學生涯，挑選一件最令你成長或最值得回味的事（如一次團隊服務、小六畢業營挑戰或為學校爭光的經歷），表達你對成長與同窗情誼的感悟。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：切勿將六年來的大事全部寫成目錄簡介！必須「以小見大」，集中筆墨精細描寫「一件事」，寫出它如何令你變得更成熟、更有擔當。",
+      "outline": [
+        {
+          "stage": "開首（倒敘／抒情）",
+          "guide": "望著校園熟悉的風景或紀念冊，回憶定格在六年中最深刻的那一天。",
+          "vocab": "時光荏苒、歷歷在目、定格",
+          "detail": "略寫"
+        },
+        {
+          "stage": "1. 起因「起」",
+          "guide": "交代事件背景、時間及面對的挑戰。",
+          "vocab": "難得、齊聚、躍躍欲試",
+          "detail": "略寫"
+        },
+        {
+          "stage": "2. 經過「承、轉」",
+          "guide": "詳寫挑戰當中最具張力的一幕，突出彼此扶持與突破自我的動作及對話。",
+          "vocab": "畏縮不前、並肩作戰、鼓勵、突破",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "3. 結果與感想「合」",
+          "guide": "總結這件事帶來的成長蛻變，表達對小學時光與師友的珍惜。",
+          "vocab": "蛻變、依依不捨、珍藏、啟航",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "時光荏苒",
+        "歷歷在目",
+        "並肩作戰",
+        "畏縮不前",
+        "突破",
+        "蛻變",
+        "依依不捨",
+        "珍藏"
+      ],
+      "proverbs": [
+        "光陰似箭，日月如梭。",
+        "千里之行，始於足下。"
+      ],
+      "checklist": [
+        "只集中精寫「一件事」，沒有變成大事記",
+        "突出自己從中學到的成熟或擔當",
+        "有細節描寫（環境、對話、微動作）",
+        "結尾流露對小學生活的真摯情感"
+      ],
+      "openingTip": "萬能開首：時光荏苒，六年小學生涯轉眼來到尾聲。在眾多回憶中，有一件事卻始終深深烙印在我心底。",
+      "endingTip": "結尾公式：雖然畢業在即，但我會把這份並肩作戰的勇氣珍藏在心，勇敢迎接中學的新篇章。"
+    },
+    {
+      "id": "p6_nar_06",
+      "genre": "narrative",
+      "subType": "記敘文（人物／抒情）",
+      "title": "我最欣賞的師長",
+      "requirement": "寫一位你最欣賞或最感激的老師，運用肖像描寫結合一至兩件具體事例，展現他／她的教學態度與高尚品格，並抒發敬愛之情。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：切勿空洞讚美「老師很溫柔、很好人」！必須透過「具體事例」（如放學留校耐心解答難題、默默鼓勵失落的你）去印證老師的優點；嚴禁寫出真實老師全名或校名。",
+      "outline": [
+        {
+          "stage": "開首（設問／肖像引入）",
+          "guide": "描寫師長的標誌性外貌與神態，自然點題。",
+          "vocab": "和藹可親、神采奕奕、春風化雨",
+          "detail": "略寫"
+        },
+        {
+          "stage": "1. 整體印象與性格",
+          "guide": "簡要概括師長令你最欣賞的性格特質。",
+          "vocab": "循循善誘、一絲不苟、耐心",
+          "detail": "略寫"
+        },
+        {
+          "stage": "2. 具體事例（詳寫）",
+          "guide": "詳寫一件師長在你失意或遇到難題時，用行動與言語啟發你的經過。",
+          "vocab": "垂頭喪氣、輕拍肩膀、耐心開導、重拾信心",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "3. 結尾抒情",
+          "guide": "表達敬佩與感激之情，期盼將來成為像他一樣溫暖的人。",
+          "vocab": "銘記於心、敬佩、榜樣、報答",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "和藹可親",
+        "春風化雨",
+        "循循善誘",
+        "一絲不苟",
+        "耐心開導",
+        "重拾信心",
+        "銘記於心",
+        "榜樣"
+      ],
+      "proverbs": [
+        "春蠶到死絲方盡，蠟炬成灰淚始乾。",
+        "經師易遇，人師難遭。"
+      ],
+      "checklist": [
+        "包含肖像描寫與性格特點",
+        "用具體事例印證優點，而非空泛形容詞",
+        "沒有出現真實學校或老師全名",
+        "結尾真誠表達敬愛與學習榜樣的心意"
+      ],
+      "openingTip": "萬能開首：每當我遇到學習難題而快要放棄時，腦海總會浮現出那一雙溫柔而堅定的眼睛——那就是我最欣賞的老師。",
+      "endingTip": "結尾公式：老師的言行猶如春風化雨，潤物無聲。我會以您為榜樣，努力成為一個對社會有貢獻的人。"
+    },
+    {
+      "id": "p6_nar_07",
+      "genre": "narrative",
+      "subType": "記敘文（經歷）",
+      "title": "那次，我鼓起了勇氣",
+      "requirement": "寫一次你突破心理恐懼或害羞，勇敢跨出第一步的經歷（例如主動舉手發言、承認錯誤、在眾人面前演講或挑戰高難度活動）。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：高分關鍵在於「內心衝突」與「環境氣氛對比」（如別人輕鬆歡笑 vs 自己內心忐忑不安），必須細寫跨出第一步之前那幾秒鐘的猶豫與決心。",
+      "outline": [
+        {
+          "stage": "開首（倒敘）",
+          "guide": "看見眼前熟悉的場景，喚起自己成功戰勝恐懼的那一刻。",
+          "vocab": "記憶猶新、感慨萬千",
+          "detail": "略寫"
+        },
+        {
+          "stage": "1. 猶豫與恐懼「起」",
+          "guide": "運用對比描寫周圍輕鬆氣氛與自己內心的擔憂。",
+          "vocab": "畏縮不前、猶豫不決、心驚膽戰",
+          "detail": "略寫"
+        },
+        {
+          "stage": "2. 跨出第一步「承、轉」",
+          "guide": "詳寫內心掙扎、深呼吸與鼓起勇氣行動的慢動作分解。",
+          "vocab": "屏息凝神、咬緊牙關、豁然開朗、穩定",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "3. 結果與感悟「合」",
+          "guide": "寫出完成後的如釋重負與自信提升，點出勇氣的價值。",
+          "vocab": "如釋重負、信心倍增、勇往直前",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "感慨萬千",
+        "畏縮不前",
+        "猶豫不決",
+        "心驚膽戰",
+        "屏息凝神",
+        "咬緊牙關",
+        "豁然開朗",
+        "如釋重負"
+      ],
+      "proverbs": [
+        "千里之行，始於足下。",
+        "世上無難事，只怕有心人。"
+      ],
+      "checklist": [
+        "有運用環境氣氛與內心狀態對比",
+        "細緻寫出行動前的心理掙扎",
+        "詳寫鼓起勇氣的具體動作",
+        "結尾點明勇氣帶來的長遠意義"
+      ],
+      "openingTip": "萬能開首：人生總會遇見讓人卻步的高牆，而那一次鼓起勇氣跨出第一步，徹底改變了我的想法。",
+      "endingTip": "結尾公式：這次經歷印證了「千里之行，始於足下」。只要勇敢面對恐懼，一切困難終會迎刃而解。"
+    }
+  ],
+  "expository": [
+    {
+      "id": "p6_exp_01",
+      "genre": "expository",
+      "subType": "說明文（方法）",
+      "title": "如何實踐環保生活",
+      "methods": "設問、舉例子、列數字、作比較",
+      "requirement": "現今環境污染與氣候變化問題日益嚴重。試寫一篇說明文，從「個人習慣」、「家庭節能」和「校園減廢」三個方面，有條理地說明如何將環保理念轉化為實際行動。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：切忌整篇變成情緒化的環保演講（議論文）；說明文須保持客觀清晰，每段用「中心句＋說明方法＋小結」結構，並運用至少三種說明方法。",
+      "outline": [
+        {
+          "stage": "第一段：總述點題",
+          "guide": "由全球環保現況引入，用設問帶出從三方面實踐環保。",
+          "vocab": "日益加劇、接踵而至、實踐",
+          "detail": "略寫"
+        },
+        {
+          "stage": "第二段：個人生活習慣",
+          "guide": "從衣食住行說明減塑、自備餐具水壺（舉例子／列數字）。",
+          "vocab": "首先、自備、即棄塑膠、顯著",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "第三段：家庭與校園行動",
+          "guide": "說明節約能源（冷氣溫度比較）及做好廢物分類回收（作比較／分類別）。",
+          "vocab": "其次、此外、節能、循環再用",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "第四段：總結與呼籲",
+          "guide": "總結三大層面，首尾呼應並以反問或鼓勵呼籲行動。",
+          "vocab": "總括而言、綠色未來、貢獻力量",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "日益加劇",
+        "接踵而至",
+        "實踐",
+        "即棄塑膠",
+        "顯著",
+        "循環再用",
+        "綠色未來",
+        "貢獻力量"
+      ],
+      "proverbs": [
+        "勿以善小而不為。",
+        "前人種樹，後人乘涼。"
+      ],
+      "checklist": [
+        "結構符合「總—分（二至三層）—總」",
+        "每段均有清晰的標示語與中心句",
+        "運用了至少兩種說明方法（如舉例子、列數字、作比較）",
+        "語氣客觀平實，沒有流於空喊口號"
+      ],
+      "openingTip": "萬能開首：如今環境問題日益加劇，資源短缺等挑戰接踵而至。那麼，我們該如何將環保理念轉化為實際行動呢？",
+      "endingTip": "結尾公式：總括而言，我們可從個人、家庭和學校三方面實踐環保。你願意為地球的綠色未來貢獻一份力量嗎？"
+    },
+    {
+      "id": "p6_exp_02",
+      "genre": "expository",
+      "subType": "說明文（方法）",
+      "title": "如何紓緩學習壓力",
+      "methods": "舉例子、引用名言、作比較、分類別",
+      "requirement": "高小同學面對測驗與呈分試，難免感到壓力。試寫一篇說明文，介紹三個健康又有效的減壓方法（例如運動、時間規劃、向人傾訴）。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：題目聚焦「健康有效的方法」，切勿花太多篇幅抱怨功課多；介紹每個方法時，應說明「怎麼做」和「為什麼有效」。",
+      "outline": [
+        {
+          "stage": "第一段：總述點題",
+          "guide": "點出現今小學生面對學業壓力的現況，帶出三個紓緩方法。",
+          "vocab": "繁重、適度、紓緩、身心健康",
+          "detail": "略寫"
+        },
+        {
+          "stage": "第二段：適度運動與作息",
+          "guide": "說明運動如何促進放鬆，以及規律睡眠的重要性（舉例子／列數字）。",
+          "vocab": "首先、釋放、專注力、精力充沛",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "第三段：規劃時間與傾訴",
+          "guide": "說明制定時間表避免臨時抱佛腳，以及向家人師友傾訴的好處（作比較）。",
+          "vocab": "其次、有條不紊、傾訴、如釋重負",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "第四段：總結呼應",
+          "guide": "總結積極面對壓力的態度，鼓勵同學勞逸結合。",
+          "vocab": "總括而言、勞逸結合、迎刃而解",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "繁重",
+        "紓緩",
+        "釋放",
+        "精力充沛",
+        "有條不紊",
+        "傾訴",
+        "勞逸結合",
+        "迎刃而解"
+      ],
+      "proverbs": [
+        "休息是為了走更長遠的路。",
+        "一張一弛，文武之道。"
+      ],
+      "checklist": [
+        "提出並具體解釋至少兩至三個減壓方法",
+        "運用了「首先、其次、此外」使層次分明",
+        "有說明方法（舉例子、作比較、引用等）",
+        "語氣理性正面，結尾有鼓勵"
+      ],
+      "openingTip": "萬能開首：隨着學業日益繁重，不少同學都會感到壓力。以下將介紹三個健康而有效的紓緩壓力方法。",
+      "endingTip": "結尾公式：總括而言，只要懂得勞逸結合，壓力便不再是阻礙，而是推動我們進步的動力！"
+    },
+    {
+      "id": "p6_exp_03",
+      "genre": "expository",
+      "subType": "說明文（方法）",
+      "title": "如何與朋友和睦相處",
+      "methods": "舉例子、引用名言、作比較",
+      "requirement": "真摯的友誼需要用心維繫。試寫一篇說明文，從「互相尊重」、「學會傾聽」和「誠信待人」等方面，說明與朋友和睦相處的秘訣。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：不要變成只寫「我和好朋友昨天去打波」的記敘文！重點在於歸納出「適用於所有人的相處之道」，例子只用於輔助說明。",
+      "outline": [
+        {
+          "stage": "第一段：總述點題",
+          "guide": "引用友誼名言或從日常相處現況切入，帶出和睦相處之道。",
+          "vocab": "彌足珍貴、維繫、摩擦",
+          "detail": "略寫"
+        },
+        {
+          "stage": "第二段：尊重與包容",
+          "guide": "說明每個人想法不同，應尊重差異、避免斤斤計較（舉例子）。",
+          "vocab": "首先、尊重、求同存異、包容",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "第三段：傾聽與誠信",
+          "guide": "說明耐心傾聽與信守承諾如何建立長久信任（作比較／引用）。",
+          "vocab": "其次、耐心傾聽、守信、互信",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "第四段：總結呼應",
+          "guide": "總結友誼經營重點，呼籲同學用心珍惜身邊朋友。",
+          "vocab": "總括而言、患難與共、珍惜",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "彌足珍貴",
+        "維繫",
+        "求同存異",
+        "包容",
+        "耐心傾聽",
+        "守信",
+        "患難與共",
+        "珍惜"
+      ],
+      "proverbs": [
+        "己所不欲，勿施於人。",
+        "海內存知己，天涯若比鄰。"
+      ],
+      "checklist": [
+        "層次清晰，沒有變成純個人故事",
+        "包含具體生活例子作佐證",
+        "正確引用至少一句關於相處或友誼的名言",
+        "結尾能總結並呼應主題"
+      ],
+      "openingTip": "萬能開首：友誼是成長路上彌足珍貴的禮物。然而，人與人之間難免有意見不合，我們應如何與朋友和睦相處呢？",
+      "endingTip": "結尾公式：總括而言，尊重、傾聽與誠信是友誼的基石。願大家都能收穫長久而真摯的友情！"
+    },
+    {
+      "id": "p6_exp_04",
+      "genre": "expository",
+      "subType": "說明文（好處）",
+      "title": "閱讀課外書的好處",
+      "methods": "引用名言、舉例子、作比較、分類別",
+      "requirement": "現今不少人沉迷短片與電子遊戲，忽略了閱讀。試寫一篇說明文，從「增廣見聞」、「提升寫作能力」和「培養品格與思維」三方面，說明閱讀課外書帶來的益處。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：切忌只寫「看書很有趣」或推介某一本書的劇情！必須多角度分析閱讀帶來的具體好處，並配合說明方法加強說服力。",
+      "outline": [
+        {
+          "stage": "第一段：總述點題",
+          "guide": "對比現今電子娛樂普及的現況，點明閱讀課外書不可或缺。",
+          "vocab": "普及、不可或缺、益處",
+          "detail": "略寫"
+        },
+        {
+          "stage": "第二段：增廣見聞與語文能力",
+          "guide": "說明閱讀歷史、科普與文學書籍如何擴闊視野並累積詞彙（舉例子／分類別）。",
+          "vocab": "首先、擴闊視野、潛移默化、得心應手",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "第三段：培養思維與品格",
+          "guide": "說明靜心閱讀與滑手機的分別，培養專注力與同理心（作比較）。",
+          "vocab": "其次、專注力、同理心、獨立思考",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "第四段：總結呼應",
+          "guide": "總結閱讀的長遠價值，鼓勵同學每天抽時間親近書本。",
+          "vocab": "總括而言、良師益友、養成習慣",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "不可或缺",
+        "擴闊視野",
+        "潛移默化",
+        "得心應手",
+        "專注力",
+        "同理心",
+        "獨立思考",
+        "良師益友"
+      ],
+      "proverbs": [
+        "書中自有黃金屋。",
+        "讀書破萬卷，下筆如有神。"
+      ],
+      "checklist": [
+        "從至少兩至三個明確角度說明好處",
+        "運用了引用名言、舉例子或作比較",
+        "每段結構完整（中心句＋說明＋小結）",
+        "結尾能提出具體閱讀建議"
+      ],
+      "openingTip": "萬能開首：近年智能手機普及，但閱讀課外書依然是滋養心靈的最佳途徑，它為我們帶來多方面的好處。",
+      "endingTip": "結尾公式：總括而言，書籍是人類最忠實的良師益友。讓我們今天起放下手機，一起在書海中遨遊吧！"
+    },
+    {
+      "id": "p6_exp_05",
+      "genre": "expository",
+      "subType": "說明文（事物／生態）",
+      "title": "中華白海豚的自述（保護瀕危動物）",
+      "methods": "下定義、列數字、舉例子、擬人自述",
+      "requirement": "試以「中華白海豚」的第一人稱「我」自述，客觀而形象化地介紹自己的外形與體型變化、生活習性，以及正面對的威脅與保育建議。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：雖然採用第一人稱「我」的擬人自述，但文體依然是「說明文」而非童話冒險故事！必須包含科學準確的特徵資料（如哺乳動物、體長體重數字、棲息威脅）。",
+      "outline": [
+        {
+          "stage": "第一段：定義與自我介紹",
+          "guide": "以「我」自述，交代俗稱「水上大熊貓」及屬於哺乳動物（下定義）。",
+          "vocab": "哺乳動物、綽號、棲息、暢遊",
+          "detail": "略寫"
+        },
+        {
+          "stage": "第二段：外形與體色變化",
+          "guide": "說明皮膚顏色隨成長由灰黑轉為粉白，並介紹成年體長與體重（列數字）。",
+          "vocab": "光滑、流線型、成長階段、約……米",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "第三段：生存威脅與保育",
+          "guide": "說明海洋垃圾、噪音與填海如何影響棲息，並提出具體保育方法（舉例子）。",
+          "vocab": "威脅、污染、銳減、設立保護區",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "第四段：總結與呼籲",
+          "guide": "以誠摯語氣呼籲人類愛護海洋，與大自然和諧共處。",
+          "vocab": "和諧共處、珍惜、迫在眉睫",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "哺乳動物",
+        "棲息",
+        "流線型",
+        "成長階段",
+        "威脅",
+        "銳減",
+        "保護區",
+        "和諧共處"
+      ],
+      "proverbs": [
+        "水能載舟，亦能覆舟。",
+        "愛護自然，就是愛護人類自己。"
+      ],
+      "checklist": [
+        "全程保持「我」（中華白海豚）的自述口吻",
+        "包含下定義與列數字等客觀說明資料",
+        "清楚指出人類活動造成的威脅與保護方法",
+        "沒有偏離成純虛構童話故事"
+      ],
+      "openingTip": "萬能開首：大家好！我是暢遊在中國南海的中華白海豚，也有人親切地稱我為「水上大熊貓」。",
+      "endingTip": "結尾公式：希望人類能減少海洋污染、珍惜我們共同的家園，讓我們世世代代都能在蔚藍的大海中自由穿梭！"
+    },
+    {
+      "id": "p6_exp_06",
+      "genre": "expository",
+      "subType": "說明文（事物／科技）",
+      "title": "人工智能與日常生活",
+      "methods": "下定義、舉例子、作比較、分類別",
+      "requirement": "科技日新月異，人工智能（AI）已融入我們的生活。試寫一篇說明文，介紹人工智能的基本概念、它在學習與日常生活中的應用，以及使用時應注意的事項。（350–400 字，包括標點符號）",
+      "wordRange": "350–400 字",
+      "gridRows": 20,
+      "gridTotal": 400,
+      "gridLabel": "400 格",
+      "trapNote": "審題避雷：內容須兼顧「定義＋應用＋注意事項」，切忌只空談「AI 很厲害、會取代人類」；表達需保持客觀冷靜，讓沒學過編程的人也看得明白。",
+      "outline": [
+        {
+          "stage": "第一段：總述與定義",
+          "guide": "介紹科技發展現況，用淺白語言說明什麼是人工智能（下定義）。",
+          "vocab": "日新月異、模擬、分析、普及",
+          "detail": "略寫"
+        },
+        {
+          "stage": "第二段：日常與學習應用",
+          "guide": "分點舉出語音助手、地圖導航、智能翻譯或學習輔助工具（舉例子／分類別）。",
+          "vocab": "首先、便利、導航、事半功倍",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "第三段：使用時的注意事項",
+          "guide": "提醒不可盲目依賴或抄襲答案，須保持獨立思考與保護私隱（作比較）。",
+          "vocab": "然而、核實、獨立思考、私隱",
+          "detail": "詳寫"
+        },
+        {
+          "stage": "第四段：總結呼應",
+          "guide": "總結善用科技的重要性，讓工具真正服務人類。",
+          "vocab": "總括而言、工具、善用、創造",
+          "detail": "略寫"
+        }
+      ],
+      "vocab": [
+        "日新月異",
+        "模擬",
+        "普及",
+        "便利",
+        "事半功倍",
+        "核實",
+        "獨立思考",
+        "私隱"
+      ],
+      "proverbs": [
+        "工欲善其事，必先利其器。",
+        "科技始終來自於人性。"
+      ],
+      "checklist": [
+        "用淺白準確的語言交代 AI 基本概念",
+        "舉出至少兩個貼近生活的應用例子",
+        "客觀提醒使用時應注意的原則（如核實與私隱）",
+        "結構完整，符合總—分—總框架"
+      ],
+      "openingTip": "萬能開首：隨着科技日新月異，人工智能早已不再是科幻電影中的情節，而是走進了我們的日常生活。",
+      "endingTip": "結尾公式：總括而言，人工智能是一把強大的工具。只要我們保持獨立思考並善加運用，就能讓生活變得更美好！"
+    }
+  ]
+};
+  // END P6_CHI_WRITING_BANK
+
   // 3. 匯出 window.CURRICULUM_P6
   // ---------------------------------------------------------------------------
   window.CURRICULUM_P6 = {
@@ -875,7 +2040,8 @@
       idiomsP6: P6_CHI_IDIOMS,
       pinyinBank: P6_CHI_PINYIN_BANK,
       pinyinSentences: P6_CHI_PINYIN_SENTENCES,
-      termExamPreset: P6_TERM_EXAM_PRESET
+      termExamPreset: P6_TERM_EXAM_PRESET,
+      writingBank: P6_CHI_WRITING_BANK
     },
     eng: { units: [], templates: [], vocabBankPool: {"schemaVersion":"1.0","id":"BANK-P6_ENG-VOCAB-POOL","grade":"P6","subject":"English","title":"小學模擬練習卷","description":"P.6 English Units 1–5 Vocabulary (不供詞填充・20詞×5句=100題)","hide_school_name":true,"strict_scoring":true,"no_word_bank":true,"replenish_threshold":0.8,"prompts_per_word_target":5,"total_words":20,"total_items":100,"target_words":["part-time job","impolite","archaeologist","treasures","cotton","silk","junk food","diet","author","mystery","athlete","stuntman","architect","harness","gym","successful","safari","endangered","responsibility","adventure"],"items":[{"question_id":"P6-V-01-part_time_job-R1","target_word":"part-time job","prompt":"During the summer holiday, my elder brother took a __________________ at a bakery to save money.","answer":"part-time job","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-01-part_time_job-R2","target_word":"part-time job","prompt":"Working a weekend __________________ taught Karen how to serve customers politely and manage time.","answer":"part-time job","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-01-part_time_job-R3","target_word":"part-time job","prompt":"Students who apply for a __________________ at a bookshop must get permission from their parents.","answer":"part-time job","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-01-part_time_job-R4","target_word":"part-time job","prompt":"Tom earns extra pocket money by doing a __________________ walking dogs in his neighbourhood.","answer":"part-time job","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-01-part_time_job-R5","target_word":"part-time job","prompt":"Before starting her first __________________ as a library helper, Mina attended a short briefing.","answer":"part-time job","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-02-impolite-R1","target_word":"impolite","prompt":"Interrupting someone while they are speaking is considered very __________________ behaviour.","answer":"impolite","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-02-impolite-R2","target_word":"impolite","prompt":"It is __________________ to keep staring at your phone while your grandparents talk to you.","answer":"impolite","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-02-impolite-R3","target_word":"impolite","prompt":"The guide reminded visitors that pointing fingers at strangers can look __________________.","answer":"impolite","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-02-impolite-R4","target_word":"impolite","prompt":"Leaving the dinner table without thanking the host is thought to be __________________.","answer":"impolite","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-02-impolite-R5","target_word":"impolite","prompt":"Our teacher gently explained why shouting back at a classmate sounds __________________.","answer":"impolite","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-03-archaeologist-R1","target_word":"archaeologist","prompt":"The patient __________________ brushed dry sand off a broken pottery vase in the desert.","answer":"archaeologist","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-03-archaeologist-R2","target_word":"archaeologist","prompt":"After years of studying ancient ruins, the __________________ discovered a royal stone gate.","answer":"archaeologist","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-03-archaeologist-R3","target_word":"archaeologist","prompt":"An __________________ examines old coins and tools to learn how people lived centuries ago.","answer":"archaeologist","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-03-archaeologist-R4","target_word":"archaeologist","prompt":"In the museum video, a young __________________ carefully mapped every tunnel beneath the temple.","answer":"archaeologist","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-03-archaeologist-R5","target_word":"archaeologist","prompt":"Our History guest speaker is a famous __________________ who worked on digs in Egypt.","answer":"archaeologist","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-04-treasures-R1","target_word":"treasures","prompt":"Pirates in the adventure novel hid golden __________________ inside a secret seaside cave.","answer":"treasures","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-04-treasures-R2","target_word":"treasures","prompt":"The museum gallery displays priceless royal __________________ recovered from an ancient tomb.","answer":"treasures","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-04-treasures-R3","target_word":"treasures","prompt":"Divers searched the sunken wooden ship looking for lost silver __________________.","answer":"treasures","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-04-treasures-R4","target_word":"treasures","prompt":"During the exhibition, children gasped at the sparkling crowns and other historic __________________.","answer":"treasures","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-04-treasures-R5","target_word":"treasures","prompt":"Protecting cultural __________________ helps future generations understand their country’s heritage.","answer":"treasures","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-05-cotton-R1","target_word":"cotton","prompt":"This lightweight summer T-shirt is woven from soft white __________________ that breathes easily.","answer":"cotton","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-05-cotton-R2","target_word":"cotton","prompt":"Farmers harvest fluffy bolls of __________________ from tall green fields every autumn.","answer":"cotton","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-05-cotton-R3","target_word":"cotton","prompt":"Babies wear pyjamas made of pure __________________ because it feels gentle against the skin.","answer":"cotton","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-05-cotton-R4","target_word":"cotton","prompt":"My bedsheets are stitched from smooth __________________ so I stay cool on humid nights.","answer":"cotton","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-05-cotton-R5","target_word":"cotton","prompt":"Before sewing the school uniforms, the factory dyed large rolls of organic __________________.","answer":"cotton","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-06-silk-R1","target_word":"silk","prompt":"The empress wore a shimmering robe tailored from fine golden __________________.","answer":"silk","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-06-silk-R2","target_word":"silk","prompt":"Ancient merchants travelled thousands of miles along a trade route to sell Chinese __________________.","answer":"silk","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-06-silk-R3","target_word":"silk","prompt":"Smooth purple __________________ scarves make thoughtful souvenirs for overseas visitors.","answer":"silk","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-06-silk-R4","target_word":"silk","prompt":"A delicate thread produced by silkworms is spun together to weave glossy __________________.","answer":"silk","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-06-silk-R5","target_word":"silk","prompt":"Mum gently hand-washes her favourite __________________ blouse in cool soapy water.","answer":"silk","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-07-junk_food-R1","target_word":"junk food","prompt":"Eating too much salty __________________ like crisps and instant noodles harms your health.","answer":"junk food","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-07-junk_food-R2","target_word":"junk food","prompt":"The school nurse advised pupils to swap sugary __________________ for fresh apples and nuts.","answer":"junk food","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-07-junk_food-R3","target_word":"junk food","prompt":"Doctors warn that advertising __________________ encourages teenagers to skip proper meals.","answer":"junk food","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-07-junk_food-R4","target_word":"junk food","prompt":"Having fast-food snacks every evening fills your stomach with greasy __________________.","answer":"junk food","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-07-junk_food-R5","target_word":"junk food","prompt":"Our PE teacher encouraged the basketball team to cut down on fizzy drinks and __________________.","answer":"junk food","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-08-diet-R1","target_word":"diet","prompt":"Athletes follow a balanced __________________ rich in vegetables, whole grains and protein.","answer":"diet","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-08-diet-R2","target_word":"diet","prompt":"Drinking enough water is an essential part of a healthy daily __________________.","answer":"diet","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-08-diet-R3","target_word":"diet","prompt":"Too much sugar in a child’s __________________ can lead to tooth decay and low energy.","answer":"diet","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-08-diet-R4","target_word":"diet","prompt":"The nutritionist helped my uncle design a low-salt __________________ after his check-up.","answer":"diet","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-08-diet-R5","target_word":"diet","prompt":"Eating colourful fruits every day adds important vitamins to your __________________.","answer":"diet","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-09-author-R1","target_word":"author","prompt":"The bestselling __________________ signed fifty copies of her new fantasy novel at the fair.","answer":"author","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-09-author-R2","target_word":"author","prompt":"Before becoming a full-time __________________ of children’s books, Mr. Lee taught English.","answer":"author","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-09-author-R3","target_word":"author","prompt":"Students wrote fan letters thanking the __________________ for creating such brave characters.","answer":"author","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-09-author-R4","target_word":"author","prompt":"In the back of the paperback, the __________________ explains what inspired the story.","answer":"author","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-09-author-R5","target_word":"author","prompt":"An imaginative __________________ spent two years researching marine life for her latest book.","answer":"author","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-10-mystery-R1","target_word":"mystery","prompt":"Detective fans love solving every clue in a clever __________________ story before the final page.","answer":"mystery","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-10-mystery-R2","target_word":"mystery","prompt":"Why the old lighthouse flashed at midnight remained a puzzling __________________ for decades.","answer":"mystery","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-10-mystery-R3","target_word":"mystery","prompt":"Our book club chose a thrilling __________________ novel about a missing museum painting.","answer":"mystery","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-10-mystery-R4","target_word":"mystery","prompt":"Scientists worked hard to uncover the __________________ behind the strange deep-sea sounds.","answer":"mystery","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-10-mystery-R5","target_word":"mystery","prompt":"No one could explain the locked-room __________________ until the clever inspector arrived.","answer":"mystery","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-11-athlete-R1","target_word":"athlete","prompt":"The dedicated __________________ wakes up at five o’clock daily to train on the running track.","answer":"athlete","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-11-athlete-R2","target_word":"athlete","prompt":"Every Olympic __________________ hopes to break a personal record in front of the crowd.","answer":"athlete","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-11-athlete-R3","target_word":"athlete","prompt":"After winning the silver medal, the young __________________ thanked her coach and family.","answer":"athlete","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-11-athlete-R4","target_word":"athlete","prompt":"A top track __________________ stretches carefully before sprinting to prevent muscle injury.","answer":"athlete","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-11-athlete-R5","target_word":"athlete","prompt":"The sports magazine interviewed a Paralympic __________________ who inspires millions.","answer":"athlete","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-12-stuntman-R1","target_word":"stuntman","prompt":"In the action film, a brave __________________ leaped across two moving rooftops safely.","answer":"stuntman","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-12-stuntman-R2","target_word":"stuntman","prompt":"The experienced __________________ checked his cables carefully before filming the car scene.","answer":"stuntman","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-12-stuntman-R3","target_word":"stuntman","prompt":"A trained __________________ replaces the lead actor whenever a scene involves dangerous falls.","answer":"stuntman","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-12-stuntman-R4","target_word":"stuntman","prompt":"Movie crews applauded after the __________________ completed the high-wire jump in one take.","answer":"stuntman","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-12-stuntman-R5","target_word":"stuntman","prompt":"Every professional __________________ wears hidden padding under his costume during filming.","answer":"stuntman","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-13-architect-R1","target_word":"architect","prompt":"The creative __________________ sketched a curved glass library that lets natural sunlight in.","answer":"architect","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-13-architect-R2","target_word":"architect","prompt":"Before builders pour concrete, the __________________ must approve every floor plan drawing.","answer":"architect","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-13-architect-R3","target_word":"architect","prompt":"An eco-friendly __________________ designed our city’s new park bridge using recycled steel.","answer":"architect","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-13-architect-R4","target_word":"architect","prompt":"My aunt works as an __________________ who turns tiny empty lots into cosy community homes.","answer":"architect","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-13-architect-R5","target_word":"architect","prompt":"The prize-winning __________________ built a scale model of the stadium out of white card.","answer":"architect","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-14-harness-R1","target_word":"harness","prompt":"Before climbing the tall rock wall, every camper fastened a safety __________________ tightly.","answer":"harness","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-14-harness-R2","target_word":"harness","prompt":"The window cleaner clipped his heavy rope directly onto his strong chest __________________.","answer":"harness","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-14-harness-R3","target_word":"harness","prompt":"Instructors double-checked each child’s waist __________________ before starting the zip-line.","answer":"harness","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-14-harness-R4","target_word":"harness","prompt":"A reliable climbing __________________ keeps a mountaineer secure if a foot slips on ice.","answer":"harness","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-14-harness-R5","target_word":"harness","prompt":"During stage rehearsal, the performer floated above the crowd wearing a hidden flying __________________.","answer":"harness","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-15-gym-R1","target_word":"gym","prompt":"When it pours outside, our PE lessons move indoors to the spacious school __________________.","answer":"gym","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-15-gym-R2","target_word":"gym","prompt":"My father lifts light weights at the neighbourhood __________________ every Tuesday evening.","answer":"gym","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-15-gym-R3","target_word":"gym","prompt":"After stretching on the mats, the gymnastics team practised vaults inside the __________________.","answer":"gym","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-15-gym-R4","target_word":"gym","prompt":"Remember to wear clean rubber-soled trainers before entering the wooden-floor __________________.","answer":"gym","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-15-gym-R5","target_word":"gym","prompt":"New rowing machines and exercise bikes were installed inside the community __________________.","answer":"gym","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-16-successful-R1","target_word":"successful","prompt":"Thanks to careful teamwork and practice, the charity funfair was extremely __________________.","answer":"successful","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-16-successful-R2","target_word":"successful","prompt":"Even after failing twice, the determined inventor became very __________________ on her third try.","answer":"successful","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-16-successful-R3","target_word":"successful","prompt":"Planning ahead is the key to a __________________ group presentation in front of the whole class.","answer":"successful","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-16-successful-R4","target_word":"successful","prompt":"The young pianist felt proud after giving a __________________ concert at the town hall.","answer":"successful","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-16-successful-R5","target_word":"successful","prompt":"Hard work and curiosity help turn big dreams into a __________________ career.","answer":"successful","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-17-safari-R1","target_word":"safari","prompt":"During our family holiday in Kenya, we took a guided __________________ to spot wild elephants.","answer":"safari","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-17-safari-R2","target_word":"safari","prompt":"Visitors on a jeep __________________ must stay seated quietly while lions walk nearby.","answer":"safari","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-17-safari-R3","target_word":"safari","prompt":"Dad packed binoculars and a telephoto camera for our thrilling morning __________________.","answer":"safari","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-17-safari-R4","target_word":"safari","prompt":"Going on a wildlife __________________ teaches travellers why grasslands must be protected.","answer":"safari","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-17-safari-R5","target_word":"safari","prompt":"From the open roof of the truck, our __________________ guide pointed out three sleeping cheetahs.","answer":"safari","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-18-endangered-R1","target_word":"endangered","prompt":"Giant pandas and sea turtles are __________________ species that urgently need protection.","answer":"endangered","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-18-endangered-R2","target_word":"endangered","prompt":"Strict laws help save __________________ wildlife from illegal hunters and habitat loss.","answer":"endangered","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-18-endangered-R3","target_word":"endangered","prompt":"Our class raised funds for a charity that rescues __________________ rainforest birds.","answer":"endangered","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-18-endangered-R4","target_word":"endangered","prompt":"Pollution in the ocean puts many __________________ dolphins at serious risk.","answer":"endangered","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-18-endangered-R5","target_word":"endangered","prompt":"Zoos join breeding programmes so rare __________________ animals do not disappear forever.","answer":"endangered","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-19-responsibility-R1","target_word":"responsibility","prompt":"Protecting public parks and beaches is a shared __________________ for every citizen.","answer":"responsibility","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-19-responsibility-R2","target_word":"responsibility","prompt":"Owning a pet brings the daily __________________ of feeding, cleaning and walking it.","answer":"responsibility","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-19-responsibility-R3","target_word":"responsibility","prompt":"As class monitor, Alice takes her __________________ for collecting homework very seriously.","answer":"responsibility","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-19-responsibility-R4","target_word":"responsibility","prompt":"Reducing single-use plastic is an important environmental __________________ we all share.","answer":"responsibility","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-19-responsibility-R5","target_word":"responsibility","prompt":"Parents teach children that honesty and punctuality show personal __________________.","answer":"responsibility","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-20-adventure-R1","target_word":"adventure","prompt":"Camping overnight beneath the desert stars felt like an unforgettable __________________.","answer":"adventure","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-20-adventure-R2","target_word":"adventure","prompt":"In the storybook, two cousins set off on a sailing __________________ across the Pacific.","answer":"adventure","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-20-adventure-R3","target_word":"adventure","prompt":"Hiking along the misty mountain ridge turned our weekend trip into a real __________________.","answer":"adventure","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-20-adventure-R4","target_word":"adventure","prompt":"Leo loves reading thrilling __________________ books filled with maps and hidden islands.","answer":"adventure","marks":2,"strict_scoring":true,"used":false},{"question_id":"P6-V-20-adventure-R5","target_word":"adventure","prompt":"Moving to a new city was a challenging but exciting __________________ for the whole family.","answer":"adventure","marks":2,"strict_scoring":true,"used":false}]}, finalExamMock: {"id":"MOCK-P6_ENG-FINAL-2027","title":"小學模擬練習卷 (P.6 English First Term Final Mock Exam)","subject":"English","grade":"P6","term":"First Term Final","time_allowed_minutes":50,"full_marks":100,"hide_school_name":true,"sections":[{"section_id":"A","title":"Part A: Vocabulary","instructions":"Fill in the blanks with the most suitable words from Units 1–5. No word bank is provided. Change the form of the word if necessary.","marks":12,"questions":[{"number":1,"type":"fill_in_the_blank","prompt":"My elder brother took a __________________ at a café during the summer holiday to earn some pocket money.","answer":"part-time job","marks":2,"strict_scoring":true},{"number":2,"type":"fill_in_the_blank","prompt":"When you visit a foreign country, it is __________________ to point at people with your fingers.","answer":"impolite","marks":2,"strict_scoring":true},{"number":3,"type":"fill_in_the_blank","prompt":"The famous __________________ spent three years in the desert looking for ancient gold and __________________ buried under the sand.","answer":["archaeologist","treasures"],"marks":2,"strict_scoring":true},{"number":4,"type":"fill_in_the_blank","prompt":"This winter coat is made of warm __________________ and soft __________________ inside, so it feels very comfortable.","answer":["cotton","silk"],"marks":2,"strict_scoring":true},{"number":5,"type":"fill_in_the_blank","prompt":"Eating too much __________________ like hamburgers and French fries is bad for our health. We should have a balanced __________________.","answer":["junk food","diet"],"marks":2,"strict_scoring":true},{"number":6,"type":"fill_in_the_blank","prompt":"J.K. Rowling is a well-known __________________ who writes exciting fantasy and __________________ novels.","answer":["author","mystery"],"marks":2,"strict_scoring":true}]},{"section_id":"B","title":"Part B: Prepositions","instructions":"Fill in the blanks with the correct prepositions (made of, made from, made in, made into, cut into, used for, tried on, mixed with, decorated with, taken out).","marks":10,"questions":[{"number":1,"type":"fill_in_the_blank","prompt":"Look at this wooden chair. It is __________________ oak wood.","answer":"made of","marks":2},{"number":2,"type":"fill_in_the_blank","prompt":"Paper is __________________ trees through a special chemical process.","answer":"made from","marks":2},{"number":3,"type":"fill_in_the_blank","prompt":"Before baking, the flour must be __________________ eggs, sugar and milk in a large bowl.","answer":"mixed with","marks":2},{"number":4,"type":"fill_in_the_blank","prompt":"The birthday cake was __________________ fresh strawberries and chocolate chips.","answer":"decorated with","marks":2},{"number":5,"type":"fill_in_the_blank","prompt":"Alice __________________ the silk dress at the boutique, but it was too tight for her.","answer":"tried on","marks":2}]},{"section_id":"C","title":"Part C: Verb Forms & Tenses","instructions":"Fill in the blanks with the correct forms of the verbs in brackets.","marks":16,"questions":[{"number":1,"type":"fill_in_the_blank","prompt":"Andy loves travelling. He __________________ (already / visit) four countries since he was ten years old.","answer":"has already visited","marks":2},{"number":2,"type":"fill_in_the_blank","prompt":"Last summer, his family __________________ (fly) to Italy.","answer":"flew","marks":2},{"number":3,"type":"fill_in_the_blank","prompt":"While they __________________ (walk) near the Colosseum,","answer":"were walking","marks":2},{"number":4,"type":"fill_in_the_blank","prompt":"they __________________ (meet) a friendly street photographer.","answer":"met","marks":2},{"number":5,"type":"fill_in_the_blank","prompt":"Right now, Andy __________________ (prepare) a presentation about Italian culture for his classmates.","answer":"is preparing","marks":2},{"number":6,"type":"fill_in_the_blank","prompt":"He enjoys __________________ (learn) about different countries.","answer":"learning","marks":2},{"number":7,"type":"fill_in_the_blank","prompt":"He must __________________ (finish) his slides before Friday.","answer":"finish","marks":2},{"number":8,"type":"fill_in_the_blank","prompt":"Next week, he __________________ (share) his travel photos with the whole class.","answer":"will share","marks":2}]},{"section_id":"D","title":"Part D: Parts of Speech","instructions":"Fill in the blanks with the correct form of the words in brackets.","marks":10,"questions":[{"number":1,"type":"fill_in_the_blank","prompt":"It is __________________ (usual) for Hong Kong to have snow in winter.","answer":"unusual","marks":2},{"number":2,"type":"fill_in_the_blank","prompt":"Please tie your seatbelt __________________ (tight) before the plane takes off.","answer":"tightly","marks":2},{"number":3,"type":"fill_in_the_blank","prompt":"Hong Kong is a very __________________ (populate) city with more than seven million people.","answer":"populous","marks":2},{"number":4,"type":"fill_in_the_blank","prompt":"The five-star hotel provides a __________________ (luxury) swimming pool and gym for its guests.","answer":"luxurious","marks":2},{"number":5,"type":"fill_in_the_blank","prompt":"Andy has just __________________ (complete) finished his Science project on time.","answer":"completely","marks":2}]},{"section_id":"E","title":"Part E: Used to / Didn't use to","instructions":"Complete the sentences using used to or didn't use to and the verbs in brackets.","marks":6,"questions":[{"number":1,"type":"fill_in_the_blank","prompt":"There __________________ (be) any motorways in this village fifty years ago, but now there are three.","answer":"didn't use to be","marks":2},{"number":2,"type":"fill_in_the_blank","prompt":"My grandfather __________________ (ride) a bicycle to work every day when he was young.","answer":"used to ride","marks":2},{"number":3,"type":"fill_in_the_blank","prompt":"Alice __________________ (like) spicy food, but now she loves eating curry.","answer":"didn't use to like","marks":2}]},{"section_id":"F","title":"Part F: Passive Voice","instructions":"(a) Fill in the blanks with the correct passive form. (b) Rewrite from Active to Passive Voice.","marks":16,"questions":[{"number":1,"type":"fill_in_the_blank","prompt":"Millions of plastic bottles __________________ (throw) away around the world every day.","answer":"are thrown","marks":2},{"number":2,"type":"fill_in_the_blank","prompt":"The ancient treasure box __________________ (find) by an archaeologist in Egypt last year.","answer":"was found","marks":2},{"number":3,"type":"fill_in_the_blank","prompt":"A new sports gym __________________ (build) in our district next year.","answer":"will be built","marks":2},{"number":4,"type":"fill_in_the_blank","prompt":"In Korea, kimchi __________________ (serve) with almost every meal.","answer":"is served","marks":2},{"number":5,"type":"sentence_rewrite","prompt":"Active: The stuntman wears a tight harness during the show.","answer":"A tight harness is worn by the stuntman during the show.","marks":4},{"number":6,"type":"sentence_rewrite","prompt":"Active: Native people of Central America invented chocolate about 2,000 years ago.","answer":"Chocolate was invented by native people of Central America about 2,000 years ago.","marks":4}]},{"section_id":"G","title":"Part G: Present Perfect Tense — Sentence Writing","instructions":"Write complete sentences using the prompts and the Present Perfect Tense.","marks":8,"questions":[{"number":1,"type":"sentence_writing","prompt":"Andy / not / finish / his Maths homework / yet","answer":"Andy has not finished his Maths homework yet.","marks":4},{"number":2,"type":"sentence_writing","prompt":"you / ever / drink / Indian lassi / ?","answer":"Have you ever drunk Indian lassi?","marks":4}]},{"section_id":"H","title":"Part H: Reader — Food Around the World (Chapters 1–5)","instructions":"Fill in the blanks with the correct information from the Reader.","marks":10,"questions":[{"number":1,"type":"fill_in_the_blank","prompt":"In Morocco, people cook a delicious dish called __________________ in a special pot.","answer":"tajine","marks":2},{"number":2,"type":"fill_in_the_blank","prompt":"__________________ is a sweet dessert drink from Korea, while __________________ is a sour juice from Egypt.","answer":["Sikhye","tamarind juice"],"marks":2},{"number":3,"type":"fill_in_the_blank","prompt":"Farmers who grow crops are called __________________ farmers, and farmers who raise animals are called __________________ farmers.","answer":["arable","livestock"],"marks":2},{"number":4,"type":"fill_in_the_blank","prompt":"Proteins from dairy products help us ____________________________________.","answer":"build muscles","marks":2},{"number":5,"type":"fill_in_the_blank","prompt":"Our bodies need carbohydrates from rice and bread to ____________________________________.","answer":"give our bodies energy","marks":2}]},{"section_id":"I","title":"Part I: Writing","instructions":"Write a short story or diary entry about an unforgettable cultural food experience or a trip to a foreign country. Write at least 3 paragraphs and at least 80 words.","marks":12,"questions":[{"number":1,"type":"essay","prompt":"Write about an unforgettable cultural food experience or a trip to a foreign country (min. 3 paragraphs, 80 words). Suggested words: traditional, spices, culture, luxurious, modern, offer, award.","answer":"Open-ended (Content: 5, Language: 5, Organisation: 2)","marks":12}]}]} },
     hum: { units: [], templates: [] },

@@ -20730,7 +20730,8 @@ ${blocks}
             const track = `${g}_chi`;
             total = (typeof READING_HUB_LIBRARY !== 'undefined' && READING_HUB_LIBRARY[track]) ? READING_HUB_LIBRARY[track].length : 3;
           } else if (cat === 'writing') {
-            total = 12;
+            const wb = g === 'p3' ? P3?.chi?.writingBank : P6?.chi?.writingBank;
+            total = wb ? ((wb.practical?.length || 0) + (wb.narrative?.length || 0) + (wb.expository?.length || 0)) : 12;
           } else {
             const vLen = (g === 'p3' ? P3_CHI_VOCAB_BANK : P6_CHI_VOCAB_BANK).length;
             const iLen = g === 'p3'
@@ -20789,13 +20790,22 @@ ${blocks}
           } else if (s === 'chi' && activeCat === 'writing') {
             if (!UX.cePracticeSub[subKey]) UX.cePracticeSub[subKey] = 'letter';
             const wType = UX.cePracticeSub[subKey];
-            const gridBadge = g === 'p3' ? '300格稿紙' : '400格稿紙';
+            const wb = g === 'p3' ? window.CURRICULUM_P3?.chi?.writingBank : window.CURRICULUM_P6?.chi?.writingBank;
+            const pCnt = wb?.practical?.length || 0;
+            const nCnt = wb?.narrative?.length || 0;
+            const eCnt = wb?.expository?.length || 0;
+            const gridBadge = g === 'p3' ? '250–300格稿紙' : '400格稿紙';
+            const wordBadge = g === 'p3' ? '200–250字' : '350–400字';
+            const pracTypes = g === 'p3' ? '書信／日記／便條／通告' : '書信／日記／週記／通告';
             const types = [
-              { id: 'letter', label: `✉️ 實用文（書信寫作＋${gridBadge}）` },
-              { id: 'narrative', label: `📖 記敘文（詳略結構＋${gridBadge}）` },
-              { id: 'expository', label: `🔍 說明文（說明方法＋${gridBadge}）` }
+              { id: 'letter', label: `✉️ 實用文（${pracTypes}・${pCnt}題）` },
+              { id: 'narrative', label: `📖 記敘文（詳略結構＋避雷・${nCnt}題）` },
+              { id: 'expository', label: `🔍 說明文（說明方法＋指引・${eCnt}題）` }
             ];
-            subBox.innerHTML = `<div class="text-[11px] font-bold text-slate-600">選擇文體指引：</div>
+            subBox.innerHTML = `<div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+                <span>選擇文體指引（隨機洗牌・不重複）：</span>
+                <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${wordBadge}・${gridBadge}</span>
+              </div>
               <div class="space-y-1.5">${types.map(t => `
                 <button type="button" onclick="window.setCePracticeSubVal('${subKey}', '${t.id}')" class="w-full py-1.5 px-2.5 rounded-lg border text-left text-xs font-bold transition ${wType === t.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'}">${t.label}</button>`).join('')}</div>`;
           } else if (s === 'chi' && activeCat === 'vocab_idiom') {
@@ -21069,6 +21079,297 @@ ${blocks}
         };
       }
 
+      // ---------- Unified Chinese Writing Bank Renderer (實用文／記敘文／說明文) ----------
+      window.updateWbCharCount = function(targetMin) {
+        const ids = ['wb_salutation', 'wb_greeting', 'wb_body', 'wb_wish1', 'wb_wish2', 'wb_role', 'wb_name', 'wb_date'];
+        let total = 0;
+        let foundAny = false;
+        ids.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) { foundAny = true; total += (el.value || '').replace(/\s+/g, '').length; }
+        });
+        if (!foundAny) return;
+        const el = document.getElementById('wbCharCount');
+        if (el) {
+          el.textContent = String(total);
+          el.className = total >= targetMin ? 'font-black text-emerald-700' : 'font-black text-amber-600';
+        }
+      };
+
+      window.checkWbEssayNow = function(targetMin, rangeText, subType, proverbsJson) {
+        const isLetter = subType === '書信';
+        let text = '';
+        const issues = [];
+        if (isLetter) {
+          const sal = (document.getElementById('wb_salutation')?.value || '').trim();
+          const gr = (document.getElementById('wb_greeting')?.value || '').trim();
+          const body = (document.getElementById('wb_body')?.value || '').trim();
+          const w1 = (document.getElementById('wb_wish1')?.value || '').trim();
+          const w2 = (document.getElementById('wb_wish2')?.value || '').trim();
+          const role = (document.getElementById('wb_role')?.value || '').trim();
+          const name = (document.getElementById('wb_name')?.value || '').trim();
+          const date = (document.getElementById('wb_date')?.value || '').trim();
+          text = [sal, gr, body, w1, w2, role, name, date].join('\n');
+          if (!sal || !(sal.endsWith('：') || sal.endsWith(':'))) issues.push('❌ 上款須頂格寫並加上冒號（：）。');
+          if (!gr) issues.push('❌ 缺乏問候語（另起一行空 2 格）。');
+          if (!w1 || !w2) issues.push('❌ 祝頌語不完整（「祝」字入 2 格，祝願語另起一行頂格）。');
+          if (!role || !name || !date) issues.push('❌ 階梯式下款或日期不完整。');
+        } else {
+          text = (document.getElementById('wb_body')?.value || '').trim();
+        }
+        const chars = text.replace(/\s+/g, '').length;
+        const paras = (document.getElementById('wb_body')?.value || '').split(/\n+/).filter(p => p.trim().length > 0).length;
+        let proverbs = [];
+        try { proverbs = JSON.parse(decodeURIComponent(proverbsJson || '%5B%5D')); } catch (_) {}
+        const hasProverb = proverbs.length === 0 || proverbs.some(pv => text.includes(pv.slice(0, 4)));
+
+        if (chars < targetMin) {
+          issues.push(`⚠️ 目前字數 ${chars} 字，距離目標下限（${rangeText}）還差 ${targetMin - chars} 字，建議補充細節與感受！`);
+        }
+        const minParas = subType === '便條' ? 1 : (targetMin <= 200 ? 3 : 4);
+        if (paras < minParas) {
+          issues.push(`⚠️ 正文目前僅分為 ${paras} 段，建議按大綱規劃至少分為 ${minParas} 段。`);
+        }
+        if (!hasProverb && subType !== '便條' && subType !== '通告') {
+          issues.push(`⚠️ 尚未偵測到必用諺語／佳句，建議自然引用：「${proverbs.join('」或「')}」。`);
+        }
+        const box = document.getElementById('wbCheckBox');
+        if (box) {
+          box.classList.remove('hidden');
+          if (issues.length === 0) {
+            box.className = 'mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-900 space-y-1 no-print';
+            box.innerHTML = `<div class="font-bold text-sm">🎉 結構與字數全部達標（${chars} 字，符合 ${rangeText}｜正文 ${paras} 段）！</div><div>建議最後覆查錯別字及標點符號。</div>`;
+          } else {
+            box.className = 'mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 space-y-1 no-print';
+            box.innerHTML = `<div class="font-bold text-sm">📋 寫作自檢結果（${chars} 字｜正文 ${paras} 段）：</div>` + issues.map(i => `<div>${i}</div>`).join('');
+          }
+        }
+        showToast(`寫作自檢完成：${chars} 字`, '✍️');
+      };
+
+      function getPracticalFormatHintHtml(item) {
+        if (item.subType === '書信') {
+          return `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-3 avoid-break">
+              <div>
+                <div class="font-bold text-slate-900 mb-1">📌 書信五大必考格式</div>
+                <ul class="list-disc pl-4 space-y-0.5">
+                  <li><strong>上款</strong>：第一行頂格寫，末尾加冒號（：）</li>
+                  <li><strong>問候語</strong>：另起一行空 2 格（對長輩用「您」）</li>
+                  <li><strong>祝頌語</strong>：「祝」字另起一行<strong>入 2 格</strong>；祝願語另起一行<strong>頂格</strong></li>
+                  <li><strong>階梯式下款＋日期</strong>：靠右錯開三行（自稱 ↘ 姓名上 ↘ 日期）</li>
+                </ul>
+              </div>
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200 font-serif text-[11.5px] leading-snug">
+                <div class="font-bold text-blue-800">親愛的${item.recipient || '朋友'}： <span class="text-slate-400 font-sans">← 頂格＋冒號</span></div>
+                <div class="pl-6">${item.targetRole === '平輩' ? '你好嗎？' : '您好嗎？'}…… <span class="text-slate-400 font-sans">← 空 2 格</span></div>
+                <div class="pl-6 mt-1 font-bold text-emerald-700">祝 <span class="text-slate-400 font-sans">← 入 2 格</span></div>
+                <div class="font-bold text-emerald-700">${item.targetRole === '平輩' ? '學業進步！' : '身體健康！'} <span class="text-slate-400 font-sans">← 頂格</span></div>
+                <div class="text-right pr-10 font-bold text-purple-700">${item.selfRole || '晚輩'} <span class="text-slate-400 font-sans">← 階梯式下款</span></div>
+                <div class="text-right pr-4 font-bold text-purple-700">姓名${item.targetRole === '平輩' ? '上' : '敬上'}</div>
+                <div class="text-right pr-3 text-slate-600">十一月二十一日</div>
+              </div>
+            </div>`;
+        }
+        if (item.subType === '日記') {
+          return `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-700 avoid-break">
+              <div class="font-bold text-slate-900 mb-1">📌 日記標準格式（置中寫日期、星期、天氣）</div>
+              <div class="bg-white p-2 rounded-lg border border-slate-200 text-center font-serif font-bold text-blue-800">二月二十三日　　星期一　　晴</div>
+              <div class="mt-1 text-slate-600">切勿誤寫上款、下款或祝頌語；以第一人稱「我」寫出當天感受與體會。</div>
+            </div>`;
+        }
+        if (item.subType === '週記') {
+          return `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-700 avoid-break">
+              <div class="font-bold text-slate-900 mb-1">📌 週記標準格式（置中寫完整七日日期範圍）</div>
+              <div class="bg-white p-2 rounded-lg border border-slate-200 text-center font-serif font-bold text-blue-800">一月七日至一月十三日</div>
+              <div class="mt-1 text-slate-600">精選一週內最深刻的一至三件事詳寫，切忌寫成七天流水帳。</div>
+            </div>`;
+        }
+        if (item.subType === '便條') {
+          return `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-700 avoid-break">
+              <div class="font-bold text-slate-900 mb-1">📌 便條標準格式（簡潔明確・毋須冗長問候）</div>
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200 font-serif text-[11.5px] leading-snug">
+                <div class="font-bold text-blue-800">媽媽： <span class="text-slate-400 font-sans">← 頂格＋冒號</span></div>
+                <div class="pl-6 text-slate-700">正文直接寫明時間、原因與需要幫忙的事……</div>
+                <div class="text-right pr-6 font-bold text-purple-700">女兒／兒子　小明</div>
+                <div class="text-right pr-4 text-slate-600">三月五日　下午二時</div>
+              </div>
+            </div>`;
+        }
+        if (item.subType === '通告') {
+          return `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-700 avoid-break">
+              <div class="font-bold text-slate-900 mb-1">📌 通告標準格式（不可使用真實學校名稱）</div>
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200 font-serif text-[11.5px] leading-snug">
+                <div class="text-center font-bold text-blue-800">通告：活動名稱 <span class="text-slate-400 font-sans">← 標題置中</span></div>
+                <div class="font-bold text-slate-800">各位家長及同學： <span class="text-slate-400 font-sans">← 稱呼頂格＋冒號</span></div>
+                <div class="pl-6 text-slate-700">列明宗旨、日期、時間、地點、活動詳情與注意事項……</div>
+                <div class="text-right pr-6 font-bold text-purple-700">校務處謹啟 <span class="text-slate-400 font-sans">← 靠右署名</span></div>
+                <div class="text-right pr-4 text-slate-600">三月十日</div>
+              </div>
+            </div>`;
+        }
+        return '';
+      }
+
+      function generateChiWritingBankPaper(g, item) {
+        const isP3 = g === 'p3';
+        const targetMin = isP3 ? 200 : 350;
+        const wordRangeText = item.wordRange || (isP3 ? '200–250 字' : '350–400 字');
+        const gridRowCount = item.gridRows || (isP3 ? 15 : 20);
+        const gridTotal = item.gridTotal || (gridRowCount * 20);
+        const gridLabel = item.gridLabel || (isP3 ? '250–300 格' : '400 格');
+        const isPractical = item.genre === 'practical';
+        const isExpository = item.genre === 'expository';
+        const themeBg = isPractical ? 'bg-amber-50/80 border-amber-300 text-amber-950' : (isExpository ? 'bg-sky-50/80 border-sky-300 text-sky-950' : 'bg-indigo-50/80 border-indigo-200 text-indigo-950');
+        const icon = isPractical ? '✉️' : (isExpository ? '🔍' : '📝');
+        const genreTitle = isPractical ? `實用文・${item.subType}` : (isExpository ? item.subType : item.subType);
+        const proverbsEnc = encodeURIComponent(JSON.stringify(item.proverbs || []));
+        const gridRows = Array.from({ length: gridRowCount }, () => '<tr>' + '<td></td>'.repeat(20) + '</tr>').join('');
+
+        const outlineRows = (item.outline || []).map(row => {
+          const isDetail = row.detail === '詳寫';
+          return `
+            <tr class="${isDetail ? 'bg-amber-50/40' : ''}">
+              <td class="border border-slate-700 p-2 font-bold text-center ${isDetail ? 'text-amber-900' : ''}">${row.stage}</td>
+              <td class="border border-slate-700 p-1.5">
+                <div class="text-[11px] text-slate-600 mb-1">${row.guide}</div>
+                <input type="text" placeholder="可在此記下你的構思重點……" class="w-full text-xs px-2 py-1 bg-white rounded border border-slate-200 no-print">
+              </td>
+              <td class="border border-slate-700 p-2 ${isDetail ? 'text-amber-900 font-semibold' : 'text-blue-800'}">${row.vocab}</td>
+              <td class="border border-slate-700 p-2 text-center ${isDetail ? 'font-black text-rose-700' : ''}">${row.detail}</td>
+            </tr>`;
+        }).join('');
+
+        const interactivePad = (item.subType === '書信') ? `
+          <div class="no-print p-4 rounded-xl bg-white border-2 border-blue-200 space-y-2.5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <span class="font-bold text-sm text-blue-900">✍️ 互動書信格式寫作區</span>
+              <div class="flex items-center gap-3 text-xs">
+                <span>字數：<span id="wbCharCount" class="font-black text-amber-600">0</span> / ${wordRangeText}</span>
+                <button type="button" onclick="window.checkWbEssayNow(${targetMin}, '${wordRangeText}', '${item.subType}', '${proverbsEnc}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">✅ 檢測格式與字數</button>
+              </div>
+            </div>
+            <div><input id="wb_salutation" oninput="window.updateWbCharCount(${targetMin})" type="text" placeholder="上款（頂格＋冒號，例：親愛的${item.recipient || '朋友'}：）" class="w-full sm:w-2/3 px-3 py-1.5 text-sm border border-slate-300 rounded-lg font-semibold"></div>
+            <div class="pl-6"><input id="wb_greeting" oninput="window.updateWbCharCount(${targetMin})" type="text" placeholder="問候語（空 2 格）" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg"></div>
+            <div><textarea id="wb_body" oninput="window.updateWbCharCount(${targetMin})" rows="${isP3 ? 6 : 8}" placeholder="正文（請按上方大綱分段寫作，每段換行）" class="w-full p-3 text-sm border border-slate-300 rounded-lg leading-relaxed"></textarea></div>
+            <div class="space-y-1">
+              <div class="pl-6"><input id="wb_wish1" oninput="window.updateWbCharCount(${targetMin})" type="text" value="祝" class="w-20 px-2 py-1 text-sm border border-slate-300 rounded-lg font-bold text-center"> <span class="text-xs text-slate-400">（入 2 格）</span></div>
+              <div><input id="wb_wish2" oninput="window.updateWbCharCount(${targetMin})" type="text" placeholder="祝願語（頂格，例：身體健康！／學業進步！）" class="w-64 px-3 py-1 text-sm border border-slate-300 rounded-lg"></div>
+            </div>
+            <div class="flex flex-col items-end space-y-1 pt-1">
+              <div class="pr-12"><input id="wb_role" oninput="window.updateWbCharCount(${targetMin})" type="text" placeholder="自稱（如：${item.selfRole || '晚輩'}）" class="w-36 px-2.5 py-1 text-sm border border-slate-300 rounded-lg text-center"></div>
+              <div class="pr-4"><input id="wb_name" oninput="window.updateWbCharCount(${targetMin})" type="text" placeholder="姓名＋上／敬上" class="w-36 px-2.5 py-1 text-sm border border-slate-300 rounded-lg text-center"></div>
+              <div class="pr-2"><input id="wb_date" oninput="window.updateWbCharCount(${targetMin})" type="text" placeholder="日期（如：十一月廿一日）" class="w-36 px-2.5 py-1 text-sm border border-slate-300 rounded-lg text-center"></div>
+            </div>
+            <div id="wbCheckBox" class="hidden"></div>
+          </div>` : `
+          <div class="no-print p-4 rounded-xl bg-white border-2 border-indigo-200 space-y-2.5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-sm text-indigo-900">✍️ 互動寫作區（建議按上方大綱分段換行）</span>
+              <div class="flex items-center gap-3 text-xs">
+                <span>字數：<span id="wbCharCount" class="font-black text-amber-600">0</span> / ${wordRangeText}</span>
+                <button type="button" onclick="window.checkWbEssayNow(${targetMin}, '${wordRangeText}', '${item.subType}', '${proverbsEnc}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">✅ 檢測段數、字數與諺語</button>
+              </div>
+            </div>
+            <textarea id="wb_body" oninput="window.updateWbCharCount(${targetMin})" rows="${isP3 ? 7 : 9}" placeholder="請按上方「段落寫作大綱規劃表」動筆寫作……" class="w-full p-3 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-600 leading-relaxed"></textarea>
+            <div id="wbCheckBox" class="hidden"></div>
+          </div>`;
+
+        const checklistHtml = (item.checklist || []).map(c => `<label class="flex items-center gap-1.5"><input type="checkbox" class="accent-slate-800"> <span>${c}</span></label>`).join('');
+        const rubricHtml = isPractical
+          ? `<table class="w-full border-collapse border border-slate-500 text-center text-[11px]"><thead><tr class="bg-slate-100"><th class="border border-slate-500 p-1">內容</th><th class="border border-slate-500 p-1">文句</th><th class="border border-slate-500 p-1">格式</th><th class="border border-slate-500 p-1">標點</th><th class="border border-slate-500 p-1">錯別字</th><th class="border border-slate-500 p-1">總分</th></tr></thead><tbody><tr><td class="border border-slate-500 p-1.5">/10</td><td class="border border-slate-500 p-1.5">/9</td><td class="border border-slate-500 p-1.5">/8</td><td class="border border-slate-500 p-1.5">/3</td><td class="border border-slate-500 p-1.5">最多-3</td><td class="border border-slate-500 p-1.5 font-bold">/30</td></tr></tbody></table>`
+          : `<table class="w-full border-collapse border border-slate-500 text-center text-[11px]"><thead><tr class="bg-slate-100"><th class="border border-slate-500 p-1">內容</th><th class="border border-slate-500 p-1">結構</th><th class="border border-slate-500 p-1">文句</th><th class="border border-slate-500 p-1">詞語運用</th><th class="border border-slate-500 p-1">標點</th><th class="border border-slate-500 p-1">錯別字</th><th class="border border-slate-500 p-1">總分</th></tr></thead><tbody><tr><td class="border border-slate-500 p-1.5">/30</td><td class="border border-slate-500 p-1.5">/30</td><td class="border border-slate-500 p-1.5">/15</td><td class="border border-slate-500 p-1.5">/15</td><td class="border border-slate-500 p-1.5">/10</td><td class="border border-slate-500 p-1.5">最多-5</td><td class="border border-slate-500 p-1.5 font-bold">/100</td></tr></tbody></table>`;
+
+        const sectionHtml = `
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl border-2 ${themeBg} text-sm space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-black text-base">${icon} 【${genreTitle}】《${item.title}》</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-white border border-slate-300 text-slate-800 font-bold">字數：${wordRangeText}</span>
+                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-white border border-slate-300 text-slate-800 font-bold">稿紙：${gridLabel}</span>
+                </div>
+              </div>
+              <p class="text-slate-800 font-medium leading-relaxed">${item.requirement}</p>
+              ${item.methods ? `<div class="text-xs text-sky-900"><strong>🔧 建議說明方法：</strong><span class="px-2 py-0.5 rounded bg-white border border-sky-300 font-bold">${item.methods}</span></div>` : ''}
+              <div class="text-xs text-rose-700 font-semibold">⚠️ ${item.trapNote}</div>
+              <div class="pt-2 border-t border-slate-300/60 text-xs space-y-1">
+                <div><strong>✨ 參考佳詞：</strong>${(item.vocab || []).map(v => `<span class="inline-block bg-white border border-slate-300 px-2 py-0.5 rounded mr-1.5 mt-1 font-semibold text-slate-800">${v}</span>`).join('')}</div>
+                <div class="pt-1"><strong>📌 必用諺語／名言（最少選用一句）：</strong>${(item.proverbs || []).map(p => `<span class="inline-block bg-white border border-indigo-300 px-2 py-0.5 rounded mr-1.5 mt-1 font-bold text-indigo-900">${p}</span>`).join('')}</div>
+              </div>
+            </div>
+
+            ${isPractical ? getPracticalFormatHintHtml(item) : ''}
+
+            <div class="overflow-x-auto avoid-break">
+              <div class="text-xs font-bold text-slate-800 mb-1.5">🗺️ 段落寫作大綱規劃表（先規劃詳略，再動筆寫作）：</div>
+              <table class="w-full border-collapse border border-slate-700 text-xs">
+                <thead>
+                  <tr class="bg-slate-100 font-bold text-center">
+                    <th class="border border-slate-700 p-2 w-28">段落</th>
+                    <th class="border border-slate-700 p-2">寫作指引與構思</th>
+                    <th class="border border-slate-700 p-2 w-36">參考佳詞</th>
+                    <th class="border border-slate-700 p-2 w-16">詳／略</th>
+                  </tr>
+                </thead>
+                <tbody>${outlineRows}</tbody>
+              </table>
+            </div>
+
+            ${interactivePad}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 avoid-break text-xs">
+              <div class="p-3 rounded-xl border border-slate-400 bg-white">
+                <div class="font-bold text-slate-900 mb-1.5">✅ 自我檢測清單：</div>
+                <div class="space-y-1">${checklistHtml}</div>
+              </div>
+              <div class="p-3 rounded-xl border border-slate-400 bg-white">
+                <div class="font-bold text-slate-900 mb-1.5">📊 評分參考（滿分 ${isPractical ? '30' : '100'} 分）：</div>
+                ${rubricHtml}
+              </div>
+            </div>
+
+            <div class="page-break-before pt-2">
+              <div class="text-sm font-bold mb-2">${genreTitle}原稿紙（每行 20 格 × ${gridRowCount} 行 = ${gridTotal} 格，字數要求 ${wordRangeText}）：</div>
+              <table class="w-full border-collapse" style="table-layout:fixed;">
+                <style>.wb-grid-table td { border: 1px solid #475569; height: 26px; }</style>
+                <tbody class="wb-grid-table">${gridRows}</tbody>
+              </table>
+            </div>
+          </div>`;
+
+        appState.currentPaper = {
+          grade: isPractical ? 'chi_letter' : (isExpository ? 'chi_expository' : 'chi_narrative'),
+          customTitle: `${isP3 ? '小學三年級' : '小學六年級'}中文科・${genreTitle}寫作工作紙`,
+          customSubtitle: `題目：《${item.title}》（字數要求：${wordRangeText}・附 ${gridTotal} 格原稿紙）`,
+          maxMarks: isPractical ? 30 : 100,
+          durationMinutes: isPractical ? 30 : 45,
+          seedId: `#${item.id.toUpperCase()}`,
+          questions: [{
+            no: '作文',
+            part: 1,
+            marks: isPractical ? 30 : 100,
+            type: 'single',
+            wideInput: true,
+            openEnded: true,
+            sectionHeaderHtml: sectionHtml,
+            prompt: '（完成上方大綱與正文後，可按「檢測」，或按「顯示答案詳解」查閱開首／結尾寫作結構公式提示）',
+            ans: '見寫作結構公式與審題提示（本系統嚴守版權原則，不附整篇範文）',
+            explain: `<div class="mt-1 p-3 bg-white rounded border border-blue-200 leading-relaxed text-slate-800 space-y-2">
+              <div><strong>🚀 開首結構提示：</strong>${item.openingTip || '按大綱開首段自然點題。'}</div>
+              <div><strong>🎯 結尾結構提示：</strong>${item.endingTip || '總結全文重點並首尾呼應。'}</div>
+              <div><strong>⚠️ 審題避雷重點：</strong>${item.trapNote}</div>
+              <div><strong>📌 建議引用諺語／佳句：</strong>${(item.proverbs || []).join(' ／ ')}</div>
+            </div>`
+          }]
+        };
+      }
+      window.generateChiWritingBankPaper = generateChiWritingBankPaper;
+
       window.runCePracticeGenerate = function() {
         const g = appState.wizardGrade === 'p3' ? 'p3' : 'p6';
         const s = appState.wizardSubject === 'eng' ? 'eng' : 'chi';
@@ -21101,6 +21402,19 @@ ${blocks}
 
         if (s === 'chi' && cat === 'writing') {
           const wType = UX.cePracticeSub[subKey] || 'letter';
+          const wb = g === 'p3' ? P3?.chi?.writingBank : P6?.chi?.writingBank;
+          const bankKey = wType === 'letter' ? 'practical' : (wType === 'narrative' ? 'narrative' : 'expository');
+          const pool = Array.isArray(wb?.[bankKey]) ? wb[bankKey] : [];
+          if (pool.length) {
+            const [pickedItem] = pickWithTracker(bucketKey, pool, 1, it => it.id);
+            appState.examGenMode = 'template';
+            generateChiWritingBankPaper(g, pickedItem);
+            renderPaper();
+            renderCePracticePanel();
+            showToast(`已隨機抽出【${pickedItem.subType}】《${pickedItem.title}》！`, '✍️');
+            return;
+          }
+          // Fallback to legacy generators
           markItemsSeen(bucketKey, [`${wType}_${appState.paperCount}`]);
           if (wType === 'letter') {
             appState.examGenMode = 'template'; appState.grade = 'chi_letter';
